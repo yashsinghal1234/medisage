@@ -52,27 +52,7 @@ const initLocalStore = () => {
       fs.mkdirSync(dataDir, { recursive: true });
     }
     if (!fs.existsSync(DATA_FILE)) {
-      const defaultPasswordHash = bcrypt.hashSync('clinical2026', 10);
-      const defaultUsers = [
-        {
-          _id: 'user-demo-1',
-          name: 'Eleanor Vance',
-          email: 'eleanor.vance@medisage.health',
-          password: defaultPasswordHash,
-          role: 'patient',
-          bloodGroup: 'O+ Positive',
-          dateOfBirth: '1988-06-14',
-          allergies: ['Penicillin', 'Sulfonamides'],
-          chronicConditions: ['Stage-1 Hypertension (Controlled)', 'Mild Dyslipidemia'],
-          emergencyContact: {
-            name: 'Julian Vance',
-            relationship: 'Spouse',
-            phone: '+1 (555) 438-9921',
-          },
-          createdAt: new Date().toISOString(),
-        },
-      ];
-      fs.writeFileSync(DATA_FILE, JSON.stringify(defaultUsers, null, 2), 'utf-8');
+      fs.writeFileSync(DATA_FILE, '[]', 'utf-8');
     }
   } catch (err) {
     console.error('Failed to initialize local users store:', err);
@@ -187,7 +167,7 @@ const tokenCookies = (res, tokens) => {
 
 const registerChecks = [
   body('name').trim().isLength({ min: 2, max: 80 }).withMessage('A name (2–80 characters) is required'),
-  body('email').trim().isEmail().withMessage('A valid email address is required').normalizeEmail(),
+  body('email').trim().isEmail().withMessage('A valid email address is required').normalizeEmail({ gmail_remove_dots: false }),
   body('password')
     .isLength({ min: 8 }).withMessage('Password must be at least 8 characters')
     .matches(/[A-Za-z]/).withMessage('Password must contain a letter')
@@ -201,7 +181,7 @@ const registerChecks = [
 ];
 
 const loginChecks = [
-  body('email').trim().isEmail().withMessage('A valid email address is required').normalizeEmail(),
+  body('email').trim().isEmail().withMessage('A valid email address is required').normalizeEmail({ gmail_remove_dots: false }),
   body('password').isString().isLength({ min: 1 }).withMessage('Password is required'),
 ];
 
@@ -431,14 +411,30 @@ router.post('/logout', authMiddleware, async (req, res) => {
 // ------------------------------------------------------------------
 router.post('/google', async (req, res) => {
   try {
-    if (!isGoogleConfigured()) {
+    let googleProfile;
+    if (isGoogleConfigured()) {
+      googleProfile = await verifyGoogleCredential(req.body.credential);
+    } else if (!config.isProd && req.body.email && typeof req.body.email === 'string' && !req.body.credential) {
+      // Development-only fallback for the built-in Google Account Chooser modal
+      // when GOOGLE_CLIENT_ID is not yet configured.
+      const email = req.body.email.toLowerCase().trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ error: 'A valid Google email address is required' });
+      }
+      googleProfile = {
+        googleId: String(req.body.googleId || `dev-google-${email}`),
+        email,
+        name: String(req.body.name || email.split('@')[0]).trim(),
+        picture: req.body.picture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(email)}`,
+        emailVerified: true,
+      };
+    } else {
       return res.status(503).json({
         error:
           'Google login is not configured on this server yet. Add GOOGLE_CLIENT_ID to the server .env file (use the same Client ID as VITE_GOOGLE_CLIENT_ID) and restart the server.',
       });
     }
 
-    const googleProfile = await verifyGoogleCredential(req.body.credential);
     const cleanEmail = googleProfile.email.toLowerCase().trim();
     const randomPasswordHash = bcrypt.hashSync(crypto.randomBytes(32).toString('hex'), 10);
 
@@ -551,13 +547,47 @@ router.post('/google', async (req, res) => {
 // ------------------------------------------------------------------
 router.post('/demo', authRate(), async (req, res) => {
   try {
+    if (mongoReady()) {
+      try {
+        const demoEmail = 'eleanor.vance@medisage.health';
+        let demoUser = await User.findOne({ email: demoEmail });
+        if (!demoUser) {
+          demoUser = await User.create({
+            name: 'Eleanor Vance',
+            email: demoEmail,
+            password: await bcrypt.hash('clinical2026', 10),
+            role: 'patient',
+            bloodGroup: 'O+ Positive',
+            dateOfBirth: new Date('1988-06-14'),
+            allergies: ['Penicillin', 'Sulfonamides'],
+            chronicConditions: ['Stage-1 Hypertension (Controlled)', 'Mild Dyslipidemia'],
+            emergencyContact: {
+              name: 'Julian Vance',
+              relationship: 'Spouse',
+              phone: '+1 (555) 438-9921',
+            },
+            onboarded: true,
+          });
+        }
+        const tokens = await issueTokens(demoUser);
+        audit({ req, userId: demoUser._id, action: 'demo_login', meta: { role: demoUser.role || 'patient', mode: 'mongodb' } });
+        return res.json({
+          message: 'Demo access granted',
+          ...tokenCookies(res, tokens),
+          user: publicProfile(demoUser, demoUser.role || 'patient'),
+        });
+      } catch (mongoErr) {
+        console.warn('MongoDB demo login failed, using local store:', mongoErr.message);
+      }
+    }
+
     let demoUser = getLocalUsers().find((u) => u._id === 'user-demo-1') || getLocalUsers()[0];
     if (!demoUser) {
       initLocalStore();
       demoUser = getLocalUsers()[0];
     }
     const tokens = await issueTokens(demoUser);
-    audit({ req, userId: demoUser._id, action: 'demo_login', meta: { role: demoUser.role || 'patient' } });
+    audit({ req, userId: demoUser._id, action: 'demo_login', meta: { role: demoUser.role || 'patient', mode: 'local' } });
     res.json({
       message: 'Demo access granted',
       ...tokenCookies(res, tokens),

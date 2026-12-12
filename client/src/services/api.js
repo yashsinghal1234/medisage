@@ -379,8 +379,9 @@ export const authService = {
     try {
       const res = await api.post('/auth/login', { email, password });
       if (res.data && res.data.token) {
-        // Session cookie was set by the server (httpOnly). Only the public
-        // profile is cached locally — never the raw token.
+        // Session cookie was set by the server (httpOnly). Clear any stale
+        // Bearer token so it never overrides the fresh cookie.
+        localStorage.removeItem('medisage_token');
         localStorage.setItem('medisage_user', JSON.stringify(res.data.user));
         return res.data;
       }
@@ -395,6 +396,7 @@ export const authService = {
     try {
       const res = await api.post('/auth/register', data);
       if (res.data && res.data.token) {
+        localStorage.removeItem('medisage_token');
         localStorage.setItem('medisage_user', JSON.stringify(res.data.user));
         return res.data;
       }
@@ -409,6 +411,7 @@ export const authService = {
     try {
       const res = await api.post('/auth/google', googleData);
       if (res.data && res.data.token) {
+        localStorage.removeItem('medisage_token');
         localStorage.setItem('medisage_user', JSON.stringify(res.data.user));
         return res.data;
       }
@@ -445,6 +448,7 @@ export const authService = {
     try {
       const res = await api.post('/auth/demo');
       if (res.data && res.data.token) {
+        localStorage.removeItem('medisage_token');
         localStorage.setItem('medisage_user', JSON.stringify(res.data.user));
         return res.data;
       }

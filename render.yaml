@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: medisage-api
+    runtime: node
+    plan: free # Switch to 'starter' for native 24/7 uptime without keep-alive pings
+    buildCommand: npm install
+    startCommand: node server/server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: RATE_LIMITS_DISABLED
+        value: "false"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FILE_ENCRYPTION_KEY
+        sync: false
+      - key: ADMIN_SEED_EMAIL
+        sync: false
+      - key: ADMIN_SEED_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false # Set to your Vercel URL, e.g. https://medisage.vercel.app
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false

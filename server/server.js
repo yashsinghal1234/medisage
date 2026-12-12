@@ -54,20 +54,39 @@ app.use(cookieParser());
 mongoose.set('bufferCommands', false);
 let isMongoConnected = false;
 
-mongoose
-  .connect(config.MONGODB_URI, {
-    serverSelectionTimeoutMS: 4000,
-  })
-  .then(() => {
+const LOCAL_MONGO_URI = 'mongodb://127.0.0.1:27017/medisage';
+
+async function connectMongo() {
+  const opts = { serverSelectionTimeoutMS: 8000 };
+  const onConnected = () => {
     isMongoConnected = true;
     console.log('[OK] MongoDB connected successfully to MediSage database');
-    // Idempotent first-admin bootstrap (dev: random password printed once)
+    // Idempotent first-admin bootstrap
     require('./services/adminSeed')();
-  })
-  .catch((err) => {
+  };
+
+  try {
+    await mongoose.connect(config.MONGODB_URI, opts);
+    onConnected();
+  } catch (err) {
+    const isAlreadyLocal = /127\.0\.0\.1|localhost/.test(config.MONGODB_URI);
+    if (!isAlreadyLocal) {
+      console.warn('[WARN] Primary MongoDB unreachable, trying local MongoDB:', err.message);
+      try {
+        await mongoose.connect(LOCAL_MONGO_URI, opts);
+        onConnected();
+        return;
+      } catch (localErr) {
+        console.warn('[WARN] Local MongoDB connection failed:', localErr.message);
+      }
+    } else {
+      console.warn('[WARN] MongoDB connection warning (running in resilient local storage mode):', err.message);
+    }
     isMongoConnected = false;
-    console.warn('[WARN] MongoDB connection warning (running in resilient local storage mode):', err.message);
-  });
+  }
+}
+
+connectMongo();
 
 mongoose.connection.on('disconnected', () => {
   isMongoConnected = false;

@@ -104,7 +104,6 @@ export const Login = () => {
   // Custom Google Account State in Modal
   const [customGoogleName, setCustomGoogleName] = useState('');
   const [customGoogleEmail, setCustomGoogleEmail] = useState('');
-  const [showCustomGoogleInput, setShowCustomGoogleInput] = useState(false);
 
   // Password strength helper
   const getPasswordStrength = (pass) => {
@@ -1094,231 +1093,81 @@ export const Login = () => {
               </div>
             </div>
 
-            {/* Account List */}
+            {/* Google Account Form */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
-              {/* Account 1: Eleanor Vance */}
-              <button
-                type="button"
-                onClick={() =>
-                  handleSelectGoogleProfile({
-                    name: 'Eleanor Vance',
-                    email: 'eleanor.vance@gmail.com',
-                    picture: '/alex_avatar.jpg',
-                    googleId: 'google-eleanor-vance-1',
-                  })
-                }
+              <form
+                onSubmit={handleCustomGoogleSubmit}
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '12px 14px',
+                  padding: '14px',
                   borderRadius: '12px',
-                  border: '1px solid #dadce0',
-                  backgroundColor: '#ffffff',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  transition: 'all 0.15s ease',
-                  width: '100%',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#f8fafd';
-                  e.currentTarget.style.borderColor = '#0f3e17';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#ffffff';
-                  e.currentTarget.style.borderColor = '#dadce0';
+                  border: '1.5px solid #0f3e17',
+                  backgroundColor: '#fbfdfb',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
                 }}
               >
-                <div
+                <div style={{ fontSize: '12px', fontWeight: 700, color: '#0f3e17' }}>Enter Google Account Details</div>
+                <input
+                  type="text"
+                  placeholder="Your Full Name"
+                  value={customGoogleName}
+                  onChange={(e) => setCustomGoogleName(e.target.value)}
                   style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '50%',
-                    backgroundColor: '#1b4332',
-                    color: '#ffffff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: 700,
-                    fontSize: '15px',
-                    flexShrink: 0,
+                    padding: '8px 10px',
+                    borderRadius: '8px',
+                    border: '1px solid #d0dcd2',
+                    fontSize: '12.5px',
+                    outline: 'none',
                   }}
-                >
-                  EV
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#202124' }}>Eleanor Vance</div>
-                  <div style={{ fontSize: '12px', color: '#5f6368', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    eleanor.vance@gmail.com
-                  </div>
-                </div>
-                <span style={{ fontSize: '11px', color: '#0f3e17', fontWeight: 700, backgroundColor: '#eaf4ec', padding: '3px 8px', borderRadius: '6px' }}>
-                  Patient
-                </span>
-              </button>
-
-              {/* Account 2: Dr. Julian Vance */}
-              <button
-                type="button"
-                onClick={() =>
-                  handleSelectGoogleProfile({
-                    name: 'Dr. Julian Vance, MD',
-                    email: 'dr.julian.vance@gmail.com',
-                    picture: '/michael_avatar.jpg',
-                    googleId: 'google-dr-vance-2',
-                  })
-                }
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '12px 14px',
-                  borderRadius: '12px',
-                  border: '1px solid #dadce0',
-                  backgroundColor: '#ffffff',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  transition: 'all 0.15s ease',
-                  width: '100%',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#f8fafd';
-                  e.currentTarget.style.borderColor = '#0f3e17';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#ffffff';
-                  e.currentTarget.style.borderColor = '#dadce0';
-                }}
-              >
-                <div
+                />
+                <input
+                  type="email"
+                  required
+                  placeholder="name@gmail.com"
+                  value={customGoogleEmail}
+                  onChange={(e) => setCustomGoogleEmail(e.target.value)}
                   style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '50%',
-                    backgroundColor: '#0f3e17',
-                    color: '#a9d4b2',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: 700,
-                    fontSize: '15px',
-                    flexShrink: 0,
+                    padding: '8px 10px',
+                    borderRadius: '8px',
+                    border: '1px solid #d0dcd2',
+                    fontSize: '12.5px',
+                    outline: 'none',
                   }}
-                >
-                  JV
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#202124' }}>Dr. Julian Vance, MD</div>
-                  <div style={{ fontSize: '12px', color: '#5f6368', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    dr.julian.vance@gmail.com
-                  </div>
-                </div>
-                <span style={{ fontSize: '11px', color: '#0f3e17', fontWeight: 700, backgroundColor: '#eaf4ec', padding: '3px 8px', borderRadius: '6px' }}>
-                  Clinician
-                </span>
-              </button>
-
-              {/* Custom Google Account Option */}
-              {!showCustomGoogleInput ? (
-                <button
-                  type="button"
-                  onClick={() => setShowCustomGoogleInput(true)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '12px',
-                    padding: '11px 14px',
-                    borderRadius: '12px',
-                    border: '1px dashed #b8c8bc',
-                    backgroundColor: '#fafcf9',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    color: '#0f3e17',
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    transition: 'all 0.15s ease',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#edf6ee')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#fafcf9')}
-                >
-                  <User size={18} color="#0f3e17" />
-                  <span>Use another Google account...</span>
-                </button>
-              ) : (
-                <form
-                  onSubmit={handleCustomGoogleSubmit}
-                  style={{
-                    padding: '14px',
-                    borderRadius: '12px',
-                    border: '1.5px solid #0f3e17',
-                    backgroundColor: '#fbfdfb',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '10px',
-                  }}
-                >
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#0f3e17' }}>Enter Google Account Details</div>
-                  <input
-                    type="text"
-                    placeholder="Your Full Name"
-                    value={customGoogleName}
-                    onChange={(e) => setCustomGoogleName(e.target.value)}
+                />
+                <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowGoogleModal(false)}
                     style={{
-                      padding: '8px 10px',
-                      borderRadius: '8px',
-                      border: '1px solid #d0dcd2',
-                      fontSize: '12.5px',
-                      outline: 'none',
+                      padding: '6px 12px',
+                      borderRadius: '6px',
+                      border: 'none',
+                      background: 'transparent',
+                      fontSize: '12px',
+                      cursor: 'pointer',
+                      color: '#666',
                     }}
-                  />
-                  <input
-                    type="email"
-                    required
-                    placeholder="name@gmail.com"
-                    value={customGoogleEmail}
-                    onChange={(e) => setCustomGoogleEmail(e.target.value)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
                     style={{
-                      padding: '8px 10px',
-                      borderRadius: '8px',
-                      border: '1px solid #d0dcd2',
-                      fontSize: '12.5px',
-                      outline: 'none',
+                      padding: '6px 14px',
+                      borderRadius: '6px',
+                      border: 'none',
+                      backgroundColor: '#0f3e17',
+                      color: '#ffffff',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
                     }}
-                  />
-                  <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                    <button
-                      type="button"
-                      onClick={() => setShowCustomGoogleInput(false)}
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: '6px',
-                        border: 'none',
-                        background: 'transparent',
-                        fontSize: '12px',
-                        cursor: 'pointer',
-                        color: '#666',
-                      }}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      style={{
-                        padding: '6px 14px',
-                        borderRadius: '6px',
-                        border: 'none',
-                        backgroundColor: '#0f3e17',
-                        color: '#ffffff',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
                     >
                       Continue
                     </button>
                   </div>
                 </form>
-              )}
             </div>
 
             {/* Disclaimer */}
