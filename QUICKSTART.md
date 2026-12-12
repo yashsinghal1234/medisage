@@ -5,7 +5,7 @@ This guide will help you get MediSage up and running quickly.
 ## Prerequisites Check
 
 Before starting, ensure you have:
-- ✅ Node.js (v14 or higher) installed: `node --version`
+- ✅ Node.js (v18 or higher) installed: `node --version`
 - ✅ MongoDB installed and running: `mongod --version`
 - ✅ Git installed: `git --version`
 
@@ -113,18 +113,25 @@ npm run client
 
 ## Testing
 
-### Test Backend API
+### Run unit and module tests
 ```bash
-npm run test:api
+npm test
 ```
 
-This will test:
-- Health check
-- User registration
-- User login
-- Profile management
-- Document retrieval
-- AI endpoint availability
+The built-in Node.js test runner exercises the clinical interaction engine,
+FHIR serializer, and encrypted file vault. These tests are local and do not
+require MongoDB, a running server, or AI credentials.
+
+### Run non-AI integration tests
+Start MongoDB and the backend server in separate terminals, then run:
+```bash
+npm run test:integration
+```
+
+This suite exercises the API workflows without calling AI endpoints. The
+existing `backend-tests.js` suite includes AI checks and is not part of this
+run while AI is out of scope. Use the test cases and result fields in
+`MediSage_Test_Report.pdf` to record evidence and any additional manual checks.
 
 ## Common Issues
 
