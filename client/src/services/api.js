@@ -374,6 +374,14 @@ Based on your consolidated medical records (Metabolic Panel, Cardiology Consulta
   }
 };
 
+const extractApiError = (err, fallback) => {
+  const raw = err?.response?.data?.error;
+  if (typeof raw === 'string' && raw.trim()) return raw;
+  if (raw && typeof raw === 'object' && typeof raw.message === 'string') return raw.message;
+  if (typeof err?.response?.data?.message === 'string') return err.response.data.message;
+  return err?.message || fallback;
+};
+
 export const authService = {
   async login(email, password) {
     try {
@@ -387,8 +395,7 @@ export const authService = {
       }
       throw new Error(res.data?.error || 'Authentication failed');
     } catch (err) {
-      const errMsg = err.response?.data?.error || err.message || 'Login failed. Please check your credentials.';
-      throw new Error(errMsg);
+      throw new Error(extractApiError(err, 'Login failed. Please check your credentials.'));
     }
   },
 
@@ -402,8 +409,7 @@ export const authService = {
       }
       throw new Error(res.data?.error || 'Registration failed');
     } catch (err) {
-      const errMsg = err.response?.data?.error || err.message || 'Registration failed. Please check your details.';
-      throw new Error(errMsg);
+      throw new Error(extractApiError(err, 'Registration failed. Please check your details.'));
     }
   },
 
@@ -420,7 +426,7 @@ export const authService = {
       console.warn('Google backend auth notice:', err);
       // If server returned a distinct client error, throw it
       if (err.response?.data?.error) {
-        throw new Error(err.response.data.error);
+        throw new Error(extractApiError(err, 'Google authentication failed.'));
       }
       // Resilient local fallback ONLY when the server itself is unreachable
       // (offline demo mode). Real auth failures above are never masked.
