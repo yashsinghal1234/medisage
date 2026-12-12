@@ -93,13 +93,15 @@ export const Dashboard = () => {
 
   useEffect(() => {
     let cancelled = false;
-    auditService.getSelfAudit(6)
-      .then((res) => {
-        if (cancelled) return;
-        const entries = Array.isArray(res?.entries) ? res.entries : [];
-        setRecentActivity(entries);
-      })
-      .catch(() => {});
+    if (typeof auditService?.getMyAudit === 'function') {
+      auditService.getMyAudit({ limit: 6 })
+        .then((res) => {
+          if (cancelled) return;
+          const entries = Array.isArray(res?.entries) ? res.entries : [];
+          setRecentActivity(entries);
+        })
+        .catch(() => {});
+    }
     return () => { cancelled = true; };
   }, []);
 
