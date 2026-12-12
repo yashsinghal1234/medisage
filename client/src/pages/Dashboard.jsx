@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { 
   FileText, Activity, Pill, Eye, LayoutGrid, List, 
   Search, ShieldCheck, Download, Trash2, ArrowRight, Sparkles, ChevronRight, Stethoscope,
@@ -16,50 +16,84 @@ import { documentService, auditService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 const FolderIllustration = ({ primary = '#0f3e17', secondary = '#2d6a38', badgeText = '0 files' }) => (
-  <div style={{ position: 'relative', width: '132px', height: '94px', margin: '0 auto' }}>
-    {/* Back folder tab */}
-    <div style={{ position: 'absolute', top: '6px', left: '10px', width: '44px', height: '14px', borderRadius: '6px 6px 0 0', backgroundColor: secondary, opacity: 0.7 }} />
-    {/* Peeking paper sheets */}
-    <div style={{ position: 'absolute', top: '12px', left: '18px', width: '48px', height: '56px', borderRadius: '6px', backgroundColor: '#ffffff', border: '1px solid #dce8df', transform: 'rotate(-7deg)', boxShadow: '0 2px 6px rgba(0,0,0,0.06)' }}>
-      <div style={{ width: '28px', height: '3px', backgroundColor: '#d5e6d8', margin: '10px 8px 5px', borderRadius: '2px' }} />
-      <div style={{ width: '22px', height: '3px', backgroundColor: '#e6efe7', margin: '0 8px', borderRadius: '2px' }} />
-    </div>
-    <div style={{ position: 'absolute', top: '10px', right: '18px', width: '48px', height: '56px', borderRadius: '6px', backgroundColor: '#ffffff', border: '1px solid #dce8df', transform: 'rotate(7deg)', boxShadow: '0 2px 6px rgba(0,0,0,0.06)' }}>
-      <div style={{ width: '28px', height: '3px', backgroundColor: '#d5e6d8', margin: '10px 8px 5px', borderRadius: '2px' }} />
-      <div style={{ width: '20px', height: '3px', backgroundColor: '#e6efe7', margin: '0 8px', borderRadius: '2px' }} />
-    </div>
-    {/* Front folder pocket */}
-    <div
+  <div style={{ position: 'relative', width: '148px', height: '104px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <svg width="148" height="104" viewBox="0 0 148 104" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ overflow: 'visible' }}>
+      <defs>
+        <linearGradient id={`fg-${primary.replace('#', '')}`} x1="14" y1="30" x2="134" y2="96" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={secondary} />
+          <stop offset="100%" stopColor={primary} />
+        </linearGradient>
+        <filter id="fshadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#0f3e17" floodOpacity="0.16" />
+        </filter>
+      </defs>
+
+      {/* Back Folder Shell & Tab */}
+      <path
+        d="M14 22C14 16.4772 18.4772 12 24 12H54C58.2 12 61.5 14.2 63.8 17.5L66.5 21H124C129.523 21 134 25.4772 134 31V82C134 87.5228 129.523 92 124 92H24C18.4772 92 14 87.5228 14 82V22Z"
+        fill={primary}
+        fillOpacity="0.82"
+      />
+
+      {/* Left Peeking Document */}
+      <g transform="rotate(-7 48 44)">
+        <rect x="26" y="16" width="52" height="58" rx="7" fill="#ffffff" stroke="#dbe7dd" strokeWidth="1.2" />
+        <rect x="34" y="26" width="28" height="4" rx="2" fill="#cfe0d2" />
+        <rect x="34" y="34" width="36" height="3" rx="1.5" fill="#e6efe8" />
+        <rect x="34" y="41" width="24" height="3" rx="1.5" fill="#e6efe8" />
+      </g>
+
+      {/* Right Peeking Document */}
+      <g transform="rotate(6 98 44)">
+        <rect x="70" y="15" width="52" height="58" rx="7" fill="#ffffff" stroke="#dbe7dd" strokeWidth="1.2" />
+        <rect x="78" y="25" width="26" height="4" rx="2" fill="#cfe0d2" />
+        <rect x="78" y="33" width="34" height="3" rx="1.5" fill="#e6efe8" />
+        <rect x="78" y="40" width="28" height="3" rx="1.5" fill="#e6efe8" />
+      </g>
+
+      {/* Front Folder Pocket */}
+      <rect
+        x="12"
+        y="34"
+        width="124"
+        height="60"
+        rx="14"
+        fill={`url(#fg-${primary.replace('#', '')})`}
+        filter="url(#fshadow)"
+      />
+      {/* Subtle Top Highlight Edge */}
+      <path d="M26 35H122" stroke="rgba(255,255,255,0.32)" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+
+    {/* Bottom-right pill badge */}
+    <span
       style={{
         position: 'absolute',
-        bottom: '4px',
-        left: '6px',
-        right: '6px',
-        height: '58px',
-        borderRadius: '14px',
-        background: `linear-gradient(155deg, ${secondary} 0%, ${primary} 100%)`,
-        boxShadow: '0 8px 18px rgba(15, 62, 23, 0.18)',
-        display: 'flex',
-        alignItems: 'flex-end',
-        justifyContent: 'space-between',
-        padding: '8px 10px',
-        boxSizing: 'border-box',
+        bottom: '16px',
+        right: '20px',
+        fontSize: '10px',
+        fontWeight: 600,
+        color: '#ffffff',
+        backgroundColor: 'rgba(255, 255, 255, 0.2)',
+        backdropFilter: 'blur(4px)',
+        border: '1px solid rgba(255, 255, 255, 0.25)',
+        padding: '2px 8px',
+        borderRadius: '999px',
+        letterSpacing: '0.02em',
       }}
     >
-      <div style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.2)', border: '1px solid rgba(255,255,255,0.3)' }} />
-      <span style={{ fontSize: '10px', fontWeight: 600, color: '#ffffff', backgroundColor: 'rgba(255,255,255,0.18)', padding: '2px 7px', borderRadius: '999px' }}>
-        {badgeText}
-      </span>
-    </div>
+      {badgeText}
+    </span>
   </div>
 );
 
 export const Dashboard = () => {
   const { user, activeMemberId, isViewingDependent } = useAuth();
-  const [documents, setDocuments] = useState([]);
+  const [searchParams] = useSearchParams();
+  const [allDocuments, setAllDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedType, setSelectedType] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedType, setSelectedType] = useState(() => searchParams.get('type') || 'all');
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
   const [viewMode, setViewMode] = useState('table'); // 'table' | 'grid'
   const [recentActivity, setRecentActivity] = useState([]);
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
@@ -88,8 +122,15 @@ export const Dashboard = () => {
   }, [user]);
 
   useEffect(() => {
+    const urlType = searchParams.get('type');
+    const urlQ = searchParams.get('q');
+    if (urlType) setSelectedType(urlType);
+    if (urlQ !== null) setSearchQuery(urlQ);
+  }, [searchParams]);
+
+  useEffect(() => {
     loadDocs();
-  }, [selectedType, searchQuery, activeMemberId]);
+  }, [activeMemberId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -109,18 +150,30 @@ export const Dashboard = () => {
     setLoading(true);
     try {
       const data = await documentService.getAll({
-        type: selectedType,
-        search: searchQuery,
-        // Server-side scoping while a dependent profile is being viewed
         member: isViewingDependent && activeMemberId ? activeMemberId : undefined,
       });
-      setDocuments(data || []);
+      setAllDocuments(data || []);
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
     }
   };
+
+  const documents = allDocuments.filter((doc) => {
+    if (selectedType !== 'all' && doc.documentType !== selectedType) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const hit =
+        (doc.title || '').toLowerCase().includes(q) ||
+        (doc.description || '').toLowerCase().includes(q) ||
+        (doc.metadata?.doctor || '').toLowerCase().includes(q) ||
+        (doc.metadata?.hospital || '').toLowerCase().includes(q) ||
+        (doc.metadata?.diagnosis || '').toLowerCase().includes(q);
+      if (!hit) return false;
+    }
+    return true;
+  });
 
   const handleDelete = async (id, e) => {
     e.stopPropagation();
@@ -131,12 +184,12 @@ export const Dashboard = () => {
     }
   };
 
-  // Stats calculation
-  const totalDocs = documents.length;
-  const rxCount = documents.filter((d) => d.documentType === 'prescription').length;
-  const labCount = documents.filter((d) => d.documentType === 'lab-report').length;
-  const scanCount = documents.filter((d) => d.documentType === 'scan').length;
-  const dischargeCount = documents.filter((d) => d.documentType === 'discharge-summary').length;
+  // Stats calculation across all vault documents so folder counts stay accurate
+  const totalDocs = allDocuments.length;
+  const rxCount = allDocuments.filter((d) => d.documentType === 'prescription').length;
+  const labCount = allDocuments.filter((d) => d.documentType === 'lab-report').length;
+  const scanCount = allDocuments.filter((d) => d.documentType === 'scan').length;
+  const dischargeCount = allDocuments.filter((d) => d.documentType === 'discharge-summary').length;
 
   const formatBytes = (bytes) => {
     if (!bytes) return '0 KB';
@@ -145,10 +198,10 @@ export const Dashboard = () => {
   };
 
   const folderCards = [
-    { id: 'lab-report', label: 'Lab Reports', count: labCount, size: formatBytes(documents.filter((d) => d.documentType === 'lab-report').reduce((s, d) => s + (d.fileSize || 0), 0)), primary: '#0f3e17', secondary: '#2f6f44', wash: '#eef5ef' },
-    { id: 'prescription', label: 'Prescriptions', count: rxCount, size: formatBytes(documents.filter((d) => d.documentType === 'prescription').reduce((s, d) => s + (d.fileSize || 0), 0)), primary: '#1e5631', secondary: '#45875a', wash: '#f1f6f1' },
-    { id: 'scan', label: 'Radiology Scans', count: scanCount, size: formatBytes(documents.filter((d) => d.documentType === 'scan').reduce((s, d) => s + (d.fileSize || 0), 0)), primary: '#115e59', secondary: '#2d8a84', wash: '#edf5f4' },
-    { id: 'discharge-summary', label: 'Discharge Summaries', count: dischargeCount, size: formatBytes(documents.filter((d) => d.documentType === 'discharge-summary').reduce((s, d) => s + (d.fileSize || 0), 0)), primary: '#7c5318', secondary: '#b37a2b', wash: '#f7f3eb' },
+    { id: 'lab-report', label: 'Lab Reports', count: labCount, size: formatBytes(allDocuments.filter((d) => d.documentType === 'lab-report').reduce((s, d) => s + (d.fileSize || 0), 0)), primary: '#0f3e17', secondary: '#2f6f44', wash: '#eef5ef' },
+    { id: 'prescription', label: 'Prescriptions', count: rxCount, size: formatBytes(allDocuments.filter((d) => d.documentType === 'prescription').reduce((s, d) => s + (d.fileSize || 0), 0)), primary: '#1e5631', secondary: '#45875a', wash: '#f1f6f1' },
+    { id: 'scan', label: 'Radiology Scans', count: scanCount, size: formatBytes(allDocuments.filter((d) => d.documentType === 'scan').reduce((s, d) => s + (d.fileSize || 0), 0)), primary: '#115e59', secondary: '#2d8a84', wash: '#edf5f4' },
+    { id: 'discharge-summary', label: 'Discharge Summaries', count: dischargeCount, size: formatBytes(allDocuments.filter((d) => d.documentType === 'discharge-summary').reduce((s, d) => s + (d.fileSize || 0), 0)), primary: '#7c5318', secondary: '#b37a2b', wash: '#f7f3eb' },
   ];
 
   const activeCategoryLabel = filterTabs.find((t) => t.id === selectedType)?.label || 'General Records';

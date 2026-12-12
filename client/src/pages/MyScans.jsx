@@ -737,12 +737,11 @@ export const MyScans = () => {
         )}
 
         {/* Pixel Provenance Modal for inspecting document */}
-        {activeDocForViewer && (
-          <DocumentProvenanceViewer
-            document={activeDocForViewer}
-            onClose={() => setActiveDocForViewer(null)}
-          />
-        )}
+        <DocumentProvenanceViewer
+          isOpen={Boolean(activeDocForViewer)}
+          initialDocId={activeDocForViewer?._id}
+          onClose={() => setActiveDocForViewer(null)}
+        />
       </div>
     </div>
     </VaultLayout>
