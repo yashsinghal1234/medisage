@@ -4,6 +4,7 @@ import { PillBadge, PrimaryButton } from '../components/PillBadge';
 import { FeatureCard } from '../components/FeatureCard';
 import { BiomarkerTrajectoryDashboard } from '../components/BiomarkerTrajectoryDashboard';
 import { DocumentProvenanceViewer } from '../components/DocumentProvenanceViewer';
+import { DrugSafetyGuard } from '../components/DrugSafetyGuard';
 import { Search, RefreshCw } from 'lucide-react';
 import { aiService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
