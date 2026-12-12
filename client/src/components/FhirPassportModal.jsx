@@ -1,129 +1,95 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   FileCode, Download, Printer, CheckCircle2, ShieldCheck, 
   X, Copy, Check, Hospital, User, Calendar, ExternalLink, QrCode, FileText, AlertTriangle
 } from 'lucide-react';
+import { api } from '../services/api';
 
 export const FhirPassportModal = ({ user, isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState('passport'); // 'passport' | 'fhir-json'
   const [copied, setCopied] = useState(false);
+  const [serverBundle, setServerBundle] = useState(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    api.get('/fhir/bundle')
+      .then((res) => {
+        if (!cancelled && res.data?.resourceType === 'Bundle') {
+          setServerBundle(res.data);
+        }
+      })
+      .catch(() => {
+        // Fallback to client-built bundle from real user profile
+      });
+    return () => { cancelled = true; };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const patientName = user?.name || 'Eleanor Vance';
-  const bloodGroup = user?.bloodGroup || 'O+ Positive';
-  const dob = user?.dateOfBirth || '1988-06-14';
+  const patientName = user?.name || 'Patient';
+  const nameParts = patientName.trim().split(/\s+/);
+  const givenName = nameParts[0] || 'Patient';
+  const familyName = nameParts.slice(1).join(' ') || '';
+  const bloodGroup = user?.bloodGroup || 'Not specified';
+  const dob = user?.dateOfBirth ? String(user.dateOfBirth).slice(0, 10) : '';
+  const patientId = user?._id || user?.id || 'vault-patient';
+  const userAllergies = Array.isArray(user?.allergies) ? user.allergies : [];
 
-  // Construct official HL7 FHIR R4 Bundle
-  const fhirBundle = {
+  const fallbackBundle = {
     resourceType: 'Bundle',
-    id: 'medisage-patient-vault-bundle-ms984210',
+    id: `medisage-patient-vault-bundle-${patientId}`,
     type: 'document',
     timestamp: new Date().toISOString(),
     meta: {
       profile: ['http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient'],
       lastUpdated: new Date().toISOString(),
     },
-    identifier: {
-      system: 'urn:ietf:rfc:3986',
-      value: 'urn:uuid:f0418a3d-6609-4eb0-9933-9d309840ceb4',
-    },
     entry: [
       {
         resource: {
           resourceType: 'Patient',
-          id: 'patient-ms984210',
-          identifier: [
-            { system: 'https://medisage.health/patients', value: 'MS-984210' }
-          ],
-          name: [{ use: 'official', family: 'Vance', given: ['Eleanor'] }],
-          gender: 'female',
-          birthDate: dob,
+          id: `patient-${patientId}`,
+          name: [{ use: 'official', family: familyName, given: [givenName] }],
+          ...(dob ? { birthDate: dob } : {}),
           extension: [
             {
               url: 'https://medisage.health/fhir/StructureDefinition/blood-group',
-              valueString: bloodGroup
-            }
+              valueString: bloodGroup,
+            },
           ],
-          contact: [
-            {
-              relationship: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0131', code: 'C', display: 'Emergency Contact' }] }],
-              name: { family: 'Vance', given: ['Julian'] },
-              telecom: [{ system: 'phone', value: '+1-555-438-9921', use: 'mobile' }]
-            }
-          ]
-        }
+          ...(user?.emergencyContact?.name
+            ? {
+                contact: [
+                  {
+                    relationship: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0131', code: 'C', display: 'Emergency Contact' }] }],
+                    name: { text: user.emergencyContact.name },
+                    telecom: user.emergencyContact.phone
+                      ? [{ system: 'phone', value: user.emergencyContact.phone, use: 'mobile' }]
+                      : [],
+                  },
+                ],
+              }
+            : {}),
+        },
       },
-      {
-        resource: {
-          resourceType: 'Observation',
-          id: 'obs-loinc-2093-3',
-          status: 'final',
-          category: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/observation-category', code: 'laboratory' }] }],
-          code: { coding: [{ system: 'http://loinc.org', code: '2093-3', display: 'Cholesterol, Total' }] },
-          valueQuantity: { value: 194, unit: 'mg/dL', system: 'http://unitsofmeasure.org', code: 'mg/dL' },
-          referenceRange: [{ high: { value: 200, unit: 'mg/dL' } }],
-          interpretation: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation', code: 'N', display: 'Normal' }] }]
-        }
-      },
-      {
-        resource: {
-          resourceType: 'Observation',
-          id: 'obs-loinc-18262-6',
-          status: 'final',
-          code: { coding: [{ system: 'http://loinc.org', code: '18262-6', display: 'LDL Cholesterol (Calculated)' }] },
-          valueQuantity: { value: 118, unit: 'mg/dL', system: 'http://unitsofmeasure.org', code: 'mg/dL' },
-          referenceRange: [{ high: { value: 100, unit: 'mg/dL' } }],
-          interpretation: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation', code: 'H', display: 'Borderline High' }] }]
-        }
-      },
-      {
-        resource: {
-          resourceType: 'Observation',
-          id: 'obs-loinc-17856-6',
-          status: 'final',
-          code: { coding: [{ system: 'http://loinc.org', code: '17856-6', display: 'Hemoglobin A1c (HbA1c)' }] },
-          valueQuantity: { value: 5.8, unit: '%', system: 'http://unitsofmeasure.org', code: '%' },
-          referenceRange: [{ high: { value: 5.7, unit: '%' } }],
-          interpretation: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation', code: 'H', display: 'Pre-diabetic' }] }]
-        }
-      },
-      {
-        resource: {
-          resourceType: 'MedicationStatement',
-          id: 'med-rxnorm-316152',
-          status: 'active',
-          medicationCodeableConcept: {
-            coding: [{ system: 'http://www.nlm.nih.gov/research/umls/rxnorm', code: '316152', display: 'Telmisartan 20mg Oral Tablet' }]
-          },
-          dosage: [{ text: '1 tablet once daily in the morning', timing: { repeat: { frequency: 1, period: 1, periodUnit: 'd' } } }]
-        }
-      },
-      {
-        resource: {
-          resourceType: 'MedicationStatement',
-          id: 'med-rxnorm-617314',
-          status: 'active',
-          medicationCodeableConcept: {
-            coding: [{ system: 'http://www.nlm.nih.gov/research/umls/rxnorm', code: '617314', display: 'Atorvastatin 10mg Oral Tablet' }]
-          },
-          dosage: [{ text: '1 tablet at bedtime', timing: { repeat: { frequency: 1, period: 1, periodUnit: 'd' } } }]
-        }
-      },
-      {
+      ...userAllergies.map((allergy, idx) => ({
         resource: {
           resourceType: 'AllergyIntolerance',
-          id: 'allergy-penicillin',
+          id: `allergy-${idx + 1}`,
           clinicalStatus: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical', code: 'active' }] },
-          verificationStatus: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-verification', code: 'confirmed' }] },
           type: 'allergy',
-          criticality: 'high',
-          code: { coding: [{ system: 'http://snomed.info/sct', code: '764146007', display: 'Penicillin allergy' }] },
-          reaction: [{ manifestation: [{ coding: [{ system: 'http://snomed.info/sct', code: '39579001', display: 'Anaphylaxis' }] }], severity: 'severe' }]
-        }
-      }
-    ]
+          code: { text: allergy },
+        },
+      })),
+    ],
   };
+
+  const fhirBundle = serverBundle || fallbackBundle;
+  const entries = Array.isArray(fhirBundle.entry) ? fhirBundle.entry.map((e) => e.resource).filter(Boolean) : [];
+  const observations = entries.filter((r) => r.resourceType === 'Observation');
+  const medications = entries.filter((r) => r.resourceType === 'MedicationStatement');
+  const allergies = entries.filter((r) => r.resourceType === 'AllergyIntolerance');
 
   const handleDownloadFhirJson = () => {
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(fhirBundle, null, 2));
@@ -326,60 +292,53 @@ export const FhirPassportModal = ({ user, isOpen, onClose }) => {
                   </div>
 
                   <div>
-                    <span style={{ fontSize: '10.5px', color: '#666', textTransform: 'uppercase', fontWeight: 600 }}>ATTENDING CARDIOLOGIST</span>
-                    <div style={{ fontSize: '15px', fontWeight: 600, color: '#0f3e17' }}>Dr. Evelyn Reed, MD</div>
-                    <div style={{ fontSize: '12px', color: '#555' }}>St. Jude Research Center</div>
+                    <span style={{ fontSize: '10.5px', color: '#666', textTransform: 'uppercase', fontWeight: 600 }}>VAULT CUSTODY</span>
+                    <div style={{ fontSize: '15px', fontWeight: 600, color: '#0f3e17' }}>MediSage Health Vault</div>
+                    <div style={{ fontSize: '12px', color: '#555' }}>HL7 FHIR R4 Bundle</div>
                   </div>
                 </div>
 
                 {/* Clinical Observations Summary Table */}
                 <div style={{ marginBottom: '20px' }}>
                   <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: '#0f3e17', display: 'block', marginBottom: '8px' }}>
-                    Active Diagnostic Observations (LOINC Verified)
+                    Diagnostic Observations (FHIR R4)
                   </span>
-                  <div style={{ border: '1px solid #d5e6d8', borderRadius: '10px', overflow: 'hidden' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
-                      <thead style={{ backgroundColor: '#eaf4ec', color: '#0f3e17', textAlign: 'left', fontWeight: 600 }}>
-                        <tr>
-                          <th style={{ padding: '8px 12px' }}>LOINC Code</th>
-                          <th style={{ padding: '8px 12px' }}>Clinical Biomarker</th>
-                          <th style={{ padding: '8px 12px' }}>Latest Value</th>
-                          <th style={{ padding: '8px 12px' }}>Reference Standard</th>
-                          <th style={{ padding: '8px 12px' }}>Interpretation</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr style={{ borderBottom: '1px solid #eef3ef' }}>
-                          <td style={{ padding: '8px 12px', fontFamily: 'monospace', fontWeight: 600 }}>2093-3</td>
-                          <td style={{ padding: '8px 12px' }}>Total Cholesterol</td>
-                          <td style={{ padding: '8px 12px', fontWeight: 700 }}>194 mg/dL</td>
-                          <td style={{ padding: '8px 12px', color: '#666' }}>&lt; 200 mg/dL</td>
-                          <td style={{ padding: '8px 12px', color: '#16a34a', fontWeight: 600 }}>Optimal</td>
-                        </tr>
-                        <tr style={{ borderBottom: '1px solid #eef3ef' }}>
-                          <td style={{ padding: '8px 12px', fontFamily: 'monospace', fontWeight: 600 }}>18262-6</td>
-                          <td style={{ padding: '8px 12px' }}>LDL Cholesterol (Calculated)</td>
-                          <td style={{ padding: '8px 12px', fontWeight: 700 }}>118 mg/dL</td>
-                          <td style={{ padding: '8px 12px', color: '#666' }}>&lt; 100 mg/dL</td>
-                          <td style={{ padding: '8px 12px', color: '#b45309', fontWeight: 600 }}>Borderline</td>
-                        </tr>
-                        <tr style={{ borderBottom: '1px solid #eef3ef' }}>
-                          <td style={{ padding: '8px 12px', fontFamily: 'monospace', fontWeight: 600 }}>17856-6</td>
-                          <td style={{ padding: '8px 12px' }}>Hemoglobin A1c (HbA1c)</td>
-                          <td style={{ padding: '8px 12px', fontWeight: 700 }}>5.8 %</td>
-                          <td style={{ padding: '8px 12px', color: '#666' }}>&lt; 5.7 %</td>
-                          <td style={{ padding: '8px 12px', color: '#b45309', fontWeight: 600 }}>Borderline</td>
-                        </tr>
-                        <tr>
-                          <td style={{ padding: '8px 12px', fontFamily: 'monospace', fontWeight: 600 }}>85354-9</td>
-                          <td style={{ padding: '8px 12px' }}>Blood Pressure Panel</td>
-                          <td style={{ padding: '8px 12px', fontWeight: 700 }}>128 / 82 mmHg</td>
-                          <td style={{ padding: '8px 12px', color: '#666' }}>&lt; 120/80 mmHg</td>
-                          <td style={{ padding: '8px 12px', color: '#16a34a', fontWeight: 600 }}>Controlled</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
+                  {observations.length === 0 ? (
+                    <div style={{ padding: '16px', border: '1px dashed #d5e6d8', borderRadius: '10px', fontSize: '12.5px', color: '#556d58', backgroundColor: '#ffffff' }}>
+                      No diagnostic observations recorded yet. Upload lab reports to populate FHIR observations.
+                    </div>
+                  ) : (
+                    <div style={{ border: '1px solid #d5e6d8', borderRadius: '10px', overflow: 'hidden' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
+                        <thead style={{ backgroundColor: '#eaf4ec', color: '#0f3e17', textAlign: 'left', fontWeight: 600 }}>
+                          <tr>
+                            <th style={{ padding: '8px 12px' }}>Code</th>
+                            <th style={{ padding: '8px 12px' }}>Clinical Biomarker</th>
+                            <th style={{ padding: '8px 12px' }}>Latest Value</th>
+                            <th style={{ padding: '8px 12px' }}>Interpretation</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {observations.map((obs, idx) => (
+                            <tr key={obs.id || idx} style={{ borderBottom: '1px solid #eef3ef' }}>
+                              <td style={{ padding: '8px 12px', fontFamily: 'monospace', fontWeight: 600 }}>
+                                {obs.code?.coding?.[0]?.code || '—'}
+                              </td>
+                              <td style={{ padding: '8px 12px' }}>
+                                {obs.code?.text || obs.code?.coding?.[0]?.display || 'Observation'}
+                              </td>
+                              <td style={{ padding: '8px 12px', fontWeight: 700 }}>
+                                {obs.valueString || (obs.valueQuantity ? `${obs.valueQuantity.value} ${obs.valueQuantity.unit || ''}` : '—')}
+                              </td>
+                              <td style={{ padding: '8px 12px', color: '#0f3e17', fontWeight: 600 }}>
+                                {obs.interpretation?.[0]?.coding?.[0]?.display || obs.status || 'Final'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
 
                 {/* Active Regimen & Allergy Safeguard */}
@@ -388,22 +347,31 @@ export const FhirPassportModal = ({ user, isOpen, onClose }) => {
                     <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', color: '#0f3e17', display: 'block', marginBottom: '4px' }}>
                       ACTIVE PHARMACOTHERAPY (RxNorm)
                     </span>
-                    <div style={{ fontSize: '12px', color: '#333' }}>• Telmisartan 20mg Tablet — 1 Tab Daily (Morning)</div>
-                    <div style={{ fontSize: '12px', color: '#333' }}>• Atorvastatin 10mg Tablet — 1 Tab Bedtime</div>
+                    {medications.length === 0 ? (
+                      <div style={{ fontSize: '12px', color: '#666' }}>No active medications recorded.</div>
+                    ) : (
+                      medications.map((m, i) => (
+                        <div key={m.id || i} style={{ fontSize: '12px', color: '#333' }}>
+                          • {m.medicationCodeableConcept?.text || m.medicationCodeableConcept?.coding?.[0]?.display || 'Medication'}
+                        </div>
+                      ))
+                    )}
                   </div>
 
                   <div style={{ backgroundColor: '#fee2e2', border: '1px solid #f87171', padding: '12px 14px', borderRadius: '10px' }}>
                     <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', color: '#991b1b', display: 'block', marginBottom: '4px' }}>
                       ALLERGY &amp; CONTRAINDICATION
                     </span>
-                    <div style={{ fontSize: '12px', color: '#7f1d1d', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <AlertTriangle size={12} color="#b91c1c" />
-                      <span>Penicillin (Severe Anaphylaxis)</span>
-                    </div>
-                    <div style={{ fontSize: '12px', color: '#7f1d1d', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '3px' }}>
-                      <AlertTriangle size={12} color="#b91c1c" />
-                      <span>Sulfonamide Derivatives</span>
-                    </div>
+                    {allergies.length === 0 ? (
+                      <div style={{ fontSize: '12px', color: '#7f1d1d' }}>No allergies recorded.</div>
+                    ) : (
+                      allergies.map((a, i) => (
+                        <div key={a.id || i} style={{ fontSize: '12px', color: '#7f1d1d', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px', marginTop: i > 0 ? '3px' : 0 }}>
+                          <AlertTriangle size={12} color="#b91c1c" />
+                          <span>{a.code?.text || a.code?.coding?.[0]?.display || 'Allergy'}</span>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               </div>

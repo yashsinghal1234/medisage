@@ -11,15 +11,15 @@ export const Profile = () => {
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
   const [formData, setFormData] = useState({
-    name: user?.name || 'Eleanor Vance',
-    email: user?.email || 'eleanor.vance@easehealth.org',
+    name: user?.name || '',
+    email: user?.email || '',
     bloodGroup: user?.bloodGroup || 'O+ Positive',
-    dateOfBirth: user?.dateOfBirth || '1988-06-14',
-    allergies: (user?.allergies || ['Penicillin', 'Sulfonamides']).join(', '),
-    chronicConditions: (user?.chronicConditions || ['Stage-1 Hypertension (Controlled)', 'Mild Dyslipidemia']).join(', '),
-    iceName: user?.emergencyContact?.name || 'Julian Vance',
-    iceRelationship: user?.emergencyContact?.relationship || 'Spouse',
-    icePhone: user?.emergencyContact?.phone || '+1 (555) 438-9921',
+    dateOfBirth: user?.dateOfBirth ? String(user.dateOfBirth).slice(0, 10) : '',
+    allergies: (user?.allergies || []).join(', '),
+    chronicConditions: (user?.chronicConditions || []).join(', '),
+    iceName: user?.emergencyContact?.name || '',
+    iceRelationship: user?.emergencyContact?.relationship || '',
+    icePhone: user?.emergencyContact?.phone || '',
   });
 
   const handleSave = (e) => {

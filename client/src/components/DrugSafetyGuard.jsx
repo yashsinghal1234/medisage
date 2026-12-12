@@ -1,20 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ShieldAlert, AlertTriangle, CheckCircle2, Info, Plus, Trash2, 
   Search, Pill, Droplet, ArrowRight, ExternalLink, RefreshCw, Zap
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { documentService } from '../services/api';
 
-// Clinical Interaction & Allergy Database
+// Clinical Interaction & Allergy Knowledge Base (no hardcoded patient meds/allergies)
 const CLINICAL_KNOWLEDGE_BASE = {
-  activeMeds: [
-    { id: 'telmisartan', name: 'Telmisartan', dose: '20mg Daily', class: 'ARB (Angiotensin II Receptor Blocker)', target: 'Hypertension' },
-    { id: 'atorvastatin', name: 'Atorvastatin', dose: '10mg Bedtime', class: 'HMG-CoA Reductase Inhibitor', target: 'Dyslipidemia' },
-    { id: 'omega3', name: 'Omega-3 Fatty Acids', dose: '1000mg Daily', class: 'Lipid Regulating Agent', target: 'Triglycerides' },
-  ],
-  knownAllergies: [
-    { allergen: 'Penicillin', severity: 'Severe Anaphylaxis', crossReactive: ['Amoxicillin', 'Ampicillin', 'Piperacillin'] },
-    { allergen: 'Sulfonamides', severity: 'Moderate Rash & Bronchospasm', crossReactive: ['Sulfamethoxazole', 'Trimethoprim-Sulfamethoxazole', 'Sulfasalazine'] }
-  ],
+  activeMeds: [],
+  knownAllergies: [],
   interactionRules: [
     {
       drugA: 'atorvastatin',
@@ -68,9 +63,37 @@ const CLINICAL_KNOWLEDGE_BASE = {
 };
 
 export const DrugSafetyGuard = () => {
-  const [currentMeds, setCurrentMeds] = useState(CLINICAL_KNOWLEDGE_BASE.activeMeds);
+  const { user } = useAuth();
+  const [currentMeds, setCurrentMeds] = useState([]);
   const [selectedCandidate, setSelectedCandidate] = useState('');
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'major' | 'moderate'
+
+  useEffect(() => {
+    let cancelled = false;
+    documentService.getAll().then((docs) => {
+      if (cancelled || !Array.isArray(docs)) return;
+      const extracted = [];
+      const seen = new Set();
+      docs.forEach((d) => {
+        (d.metadata?.medications || []).forEach((medStr) => {
+          const clean = String(medStr || '').trim();
+          const id = clean.toLowerCase().split(/\s+/)[0];
+          if (clean && !seen.has(id)) {
+            seen.add(id);
+            extracted.push({ id, name: clean, dose: 'From Vault', class: 'Prescribed', target: d.title || 'Record' });
+          }
+        });
+      });
+      if (extracted.length > 0) setCurrentMeds(extracted);
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  const userAllergies = (user?.allergies || []).map((a) => ({
+    allergen: a,
+    severity: 'Documented Allergy',
+    crossReactive: [a],
+  }));
 
   // Analyze active interactions
   const analyzeInteractions = () => {
@@ -85,17 +108,17 @@ export const DrugSafetyGuard = () => {
       }
     });
 
-    // Check allergy conflicts
+    // Check allergy conflicts against the authenticated user's allergies
     const allergyAlerts = [];
     currentMeds.forEach(med => {
-      CLINICAL_KNOWLEDGE_BASE.knownAllergies.forEach(allergy => {
+      userAllergies.forEach(allergy => {
         if (allergy.crossReactive.some(sub => med.name.toLowerCase().includes(sub.toLowerCase())) || 
             med.name.toLowerCase().includes(allergy.allergen.toLowerCase())) {
           allergyAlerts.push({
             med: med.name,
             allergen: allergy.allergen,
             severity: allergy.severity,
-            warning: `Contraindicated: Patient has documented severe sensitivity to ${allergy.allergen}. Cross-reactivity likely.`
+            warning: `Contraindicated: Patient has documented sensitivity to ${allergy.allergen}.`
           });
         }
       });

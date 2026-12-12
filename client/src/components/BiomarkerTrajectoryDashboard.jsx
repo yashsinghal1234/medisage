@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { TrendingUp, TrendingDown, AlertTriangle, CheckCircle2, Sliders, Activity, Info, Calendar, Sparkles } from 'lucide-react';
+import { documentService } from '../services/api';
 
 const BIOMARKERS_DATA = {
   hba1c: {
@@ -18,13 +19,7 @@ const BIOMARKERS_DATA = {
       { label: 'Prediabetes Subclinical Drift', min: 5.7, max: 6.4, color: 'rgba(251, 188, 4, 0.14)', border: '#e37400' },
       { label: 'Diabetic Range', min: 6.5, color: 'rgba(234, 67, 53, 0.12)', border: '#ea4335' },
     ],
-    history: [
-      { date: '2022-04-12', value: 5.4, doctor: 'Dr. Evelyn Reed', clinic: 'St. Jude Health Clinic', notes: 'Routine annual metabolic screening. Normal baseline.' },
-      { date: '2023-02-18', value: 5.7, doctor: 'Dr. Aris Vance', clinic: 'Greenhouse Clinic', notes: 'Dietary intake showed increased refined carbohydrates. Advised glycemic moderation.' },
-      { date: '2024-06-05', value: 6.0, doctor: 'Dr. Evelyn Reed', clinic: 'St. Jude Health Clinic', notes: 'Subclinical upward drift detected. Initiated continuous glucose monitoring review.' },
-      { date: '2025-05-14', value: 6.2, doctor: 'Dr. Marcus Vance', clinic: 'Apex Diagnostic Care', notes: 'Fast tracking toward prediabetes threshold. Dietary protocol reinforced.' },
-      { date: '2026-02-28', value: 5.9, doctor: 'Dr. Clara Thorne', clinic: 'Metropolitan Health Inst', notes: 'Positive intervention response following Zone-2 conditioning & low-glycemic Mediterranean protocol.' },
-    ],
+    history: [],
     interventions: [
       { name: 'Adhere to Low-Glycemic Mediterranean Protocol', delta: -0.25 },
       { name: '150 min/wk Zone-2 Aerobic Exercise', delta: -0.30 },
@@ -47,13 +42,7 @@ const BIOMARKERS_DATA = {
       { label: 'Borderline High (100 - 159 mg/dL)', min: 100, max: 159, color: 'rgba(251, 188, 4, 0.14)', border: '#e37400' },
       { label: 'High (> 160 mg/dL)', min: 160, color: 'rgba(234, 67, 53, 0.12)', border: '#ea4335' },
     ],
-    history: [
-      { date: '2022-04-12', value: 112, doctor: 'Dr. Evelyn Reed', clinic: 'St. Jude Health Clinic', notes: 'Mild lipid elevation. Lifestyle modification recommended.' },
-      { date: '2023-02-18', value: 126, doctor: 'Dr. Aris Vance', clinic: 'Greenhouse Clinic', notes: 'ApoB and LDL-C trajectory climbing.' },
-      { date: '2024-06-05', value: 144, doctor: 'Dr. Evelyn Reed', clinic: 'St. Jude Health Clinic', notes: 'Initiated Atorvastatin 10mg nightly protocol.' },
-      { date: '2025-05-14', value: 118, doctor: 'Dr. Marcus Vance', clinic: 'Apex Diagnostic Care', notes: 'Statin adherence confirmed. Significant LDL reduction observed.' },
-      { date: '2026-02-28', value: 94, doctor: 'Dr. Clara Thorne', clinic: 'Metropolitan Health Inst', notes: 'Achieved target optimal threshold (<100 mg/dL) with zero statin intolerance.' },
-    ],
+    history: [],
     interventions: [
       { name: 'Soluble Fiber Protocol (Psyllium 10g/day)', delta: -8 },
       { name: 'Reduce Saturated Fat (< 6% daily calories)', delta: -12 },
@@ -76,13 +65,7 @@ const BIOMARKERS_DATA = {
       { label: 'Mild Reduction / Stage-2 (60 - 89)', min: 60, max: 89, color: 'rgba(251, 188, 4, 0.14)', border: '#e37400' },
       { label: 'Moderate Reduction (< 60)', max: 59, color: 'rgba(234, 67, 53, 0.12)', border: '#ea4335' },
     ],
-    history: [
-      { date: '2022-04-12', value: 104, doctor: 'Dr. Evelyn Reed', clinic: 'St. Jude Health Clinic', notes: 'Normal renal filtration rate.' },
-      { date: '2023-02-18', value: 98, doctor: 'Dr. Aris Vance', clinic: 'Greenhouse Clinic', notes: 'Serum creatinine 0.88 mg/dL. Renal reserve robust.' },
-      { date: '2024-06-05', value: 92, doctor: 'Dr. Evelyn Reed', clinic: 'St. Jude Health Clinic', notes: 'Adequate hydration advised.' },
-      { date: '2025-05-14', value: 89, doctor: 'Dr. Marcus Vance', clinic: 'Apex Diagnostic Care', notes: 'Subclinical dip following dehydration. Rechecked 2 weeks later.' },
-      { date: '2026-02-28', value: 95, doctor: 'Dr. Clara Thorne', clinic: 'Metropolitan Health Inst', notes: 'Filtration recovered to optimal >90 band.' },
-    ],
+    history: [],
     interventions: [
       { name: 'Daily Structured Hydration (2.5L clean water)', delta: +4 },
       { name: 'Avoid NSAIDs (Ibuprofen / Naproxen overuse)', delta: +3 },
@@ -105,13 +88,7 @@ const BIOMARKERS_DATA = {
       { label: 'Elevated (120 - 129 mmHg)', min: 120, max: 129, color: 'rgba(251, 188, 4, 0.14)', border: '#e37400' },
       { label: 'Stage-1 / Stage-2 Hypertension (≥ 130 mmHg)', min: 130, color: 'rgba(234, 67, 53, 0.12)', border: '#ea4335' },
     ],
-    history: [
-      { date: '2022-04-12', value: 118, doctor: 'Dr. Evelyn Reed', clinic: 'St. Jude Health Clinic', notes: 'Resting BP optimal.' },
-      { date: '2023-02-18', value: 128, doctor: 'Dr. Aris Vance', clinic: 'Greenhouse Clinic', notes: 'Work-related stress elevation noted.' },
-      { date: '2024-06-05', value: 138, doctor: 'Dr. Evelyn Reed', clinic: 'St. Jude Health Clinic', notes: 'Confirmed Stage-1 Hypertension. Started Telmisartan 20mg.' },
-      { date: '2025-05-14', value: 128, doctor: 'Dr. Marcus Vance', clinic: 'Apex Diagnostic Care', notes: 'Good response to ARB therapy.' },
-      { date: '2026-02-28', value: 120, doctor: 'Dr. Clara Thorne', clinic: 'Metropolitan Health Inst', notes: 'Vascular resistance normalized with combined cardio and medication.' },
-    ],
+    history: [],
     interventions: [
       { name: 'DASH Dietary Protocol (< 1,500mg Sodium)', delta: -5 },
       { name: 'Magnesium Glycinate Supplementation (400mg)', delta: -3 },
@@ -125,8 +102,39 @@ export const BiomarkerTrajectoryDashboard = () => {
   const [selectedEncounter, setSelectedEncounter] = useState(null);
   const [simulationActive, setSimulationActive] = useState(false);
   const [activeInterventions, setActiveInterventions] = useState([true, false, false]);
+  const [historyByKey, setHistoryByKey] = useState({ hba1c: [], ldl: [], egfr: [], bp: [] });
 
-  const biomarker = BIOMARKERS_DATA[selectedKey];
+  useEffect(() => {
+    let cancelled = false;
+    documentService.getAll().then((docs) => {
+      if (cancelled || !Array.isArray(docs)) return;
+      const next = { hba1c: [], ldl: [], egfr: [], bp: [] };
+      docs.forEach((doc) => {
+        const date = String(doc.documentDate || doc.uploadDate || new Date().toISOString()).slice(0, 10);
+        const doctor = doc.metadata?.doctor || 'Attending Physician';
+        const clinic = doc.metadata?.hospital || 'Clinical Facility';
+        const notes = doc.metadata?.diagnosis || doc.description || 'Recorded from uploaded document.';
+        (doc.metadata?.biomarkers || []).forEach((b) => {
+          const name = (b.name || '').toLowerCase();
+          const num = parseFloat(String(b.value || '').replace(/[^0-9.]/g, ''));
+          if (Number.isNaN(num)) return;
+          const pt = { date, value: num, doctor, clinic, notes };
+          if (name.includes('hba1c') || name.includes('a1c')) next.hba1c.push(pt);
+          else if (name.includes('ldl')) next.ldl.push(pt);
+          else if (name.includes('egfr') || name.includes('gfr')) next.egfr.push(pt);
+          else if (name.includes('blood pressure') || name.includes('systolic') || name === 'bp') next.bp.push(pt);
+        });
+      });
+      Object.keys(next).forEach((k) => next[k].sort((a, b) => new Date(a.date) - new Date(b.date)));
+      setHistoryByKey(next);
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  const biomarker = {
+    ...BIOMARKERS_DATA[selectedKey],
+    history: historyByKey[selectedKey] || [],
+  };
 
   // Mathematical Velocity & Rate of Change Calculation
   const velocityMetrics = useMemo(() => {
@@ -166,12 +174,12 @@ export const BiomarkerTrajectoryDashboard = () => {
   const graphHeight = svgHeight - padding.top - padding.bottom;
 
   // Min/Max Y Scale
-  const yValues = biomarker.history.map((h) => h.value);
+  const yValues = biomarker.history.length > 0 ? biomarker.history.map((h) => h.value) : [0, 10];
   const minY = Math.min(...yValues) * 0.88;
   const maxY = Math.max(...yValues) * 1.12;
 
   // Time Scale X
-  const timePoints = biomarker.history.map((h) => new Date(h.date).getTime());
+  const timePoints = biomarker.history.length > 0 ? biomarker.history.map((h) => new Date(h.date).getTime()) : [Date.now()];
   const minTime = Math.min(...timePoints);
   const maxTime = Math.max(...timePoints);
 
@@ -201,7 +209,7 @@ export const BiomarkerTrajectoryDashboard = () => {
 
   // Projected Simulation Trajectory
   const projectedPoint = useMemo(() => {
-    if (!simulationActive) return null;
+    if (!simulationActive || biomarker.history.length === 0) return null;
     const latest = biomarker.history[biomarker.history.length - 1];
     let delta = 0;
     biomarker.interventions.forEach((item, idx) => {
@@ -586,6 +594,13 @@ export const BiomarkerTrajectoryDashboard = () => {
 
           {(() => {
             const enc = selectedEncounter || biomarker.history[biomarker.history.length - 1];
+            if (!enc) {
+              return (
+                <div style={{ fontSize: '13.5px', color: '#556d58', padding: '12px 0' }}>
+                  No clinical readings recorded for {biomarker.shortName} yet. Upload lab reports to plot your longitudinal trajectory.
+                </div>
+              );
+            }
             return (
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>

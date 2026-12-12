@@ -145,7 +145,7 @@ export const Upload = () => {
           label: selectedFile.name,
           type: result.documentType || 'lab-report',
           title: newDocTitle,
-          doctor: result.doctor || 'Dr. Evelyn Reed, MD',
+          doctor: result.doctor || '',
           hospital: result.hospital || 'Clinical Diagnostic Center',
           documentDate: result.documentDate || new Date().toISOString().split('T')[0],
           diagnosis: result.diagnosis || 'Clinical Diagnostic Finding',
@@ -544,7 +544,7 @@ export const Upload = () => {
               <div style={{ borderBottom: '1.5px solid #333', paddingBottom: '6px', marginBottom: '10px' }}>
                 <div style={{ fontWeight: 'bold', fontSize: '12.5px', color: '#0f3e17' }}>{activePreset.hospital}</div>
                 <div style={{ fontSize: '9.5px', color: '#666' }}>ATTENDING: {activePreset.doctor} • DATE: {activePreset.documentDate}</div>
-                <div style={{ fontSize: '9.5px', color: '#666' }}>PATIENT: ELEANOR VANCE • ID: MS-984210</div>
+                <div style={{ fontSize: '9.5px', color: '#666' }}>PATIENT: CLINICAL VAULT RECORD</div>
               </div>
 
               {/* Entity Lines */}

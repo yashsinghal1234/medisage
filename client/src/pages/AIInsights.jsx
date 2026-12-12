@@ -108,7 +108,7 @@ export const AIInsights = () => {
               PATIENT PROFILE SYNTHESIZED
             </div>
             <div style={{ fontFamily: 'var(--font-serif)', fontSize: '28px', fontWeight: 300, color: 'var(--color-forest-ink)', marginTop: '2px' }}>
-              {user?.name || 'Eleanor Vance'} · Blood Group {user?.bloodGroup || 'O+'}
+              {user?.name || 'Patient'} · Blood Group {user?.bloodGroup || 'Not specified'}
             </div>
             <div style={{ display: 'flex', gap: '7px', marginTop: '7px' }}>
               <PillBadge variant="cream" className="pill-badge-sm">
@@ -342,7 +342,7 @@ export const AIInsights = () => {
 
             {/* Quick Prompts */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
-              {['What does my LDL 138 mean?', 'Is Telmisartan safe with Omega-3?', 'Diet for HbA1c 5.8%'].map((q, i) => (
+              {['Summarize my uploaded lab results', 'Check interactions in my medications', 'What follow-up questions should I ask my doctor?'].map((q, i) => (
                 <button
                   key={i}
                   type="button"

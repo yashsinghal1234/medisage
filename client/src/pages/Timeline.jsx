@@ -36,62 +36,44 @@ export const Timeline = () => {
     }
   };
 
-  const biomarkerMilestones = [
-    {
-      date: 'March 12, 2026',
-      title: 'Lipid & Metabolic Profile Check',
-      doctor: 'Dr. Evelyn Reed, MD',
-      hospital: 'St. Jude Health & Research Center',
-      status: 'Stable',
-      badgeVariant: 'sage',
-      readings: [
-        { label: 'Total Cholesterol', val: '215 mg/dL', alert: 'Mild Elevation' },
-        { label: 'LDL Cholesterol', val: '138 mg/dL', alert: 'Initiated Statin' },
-        { label: 'HbA1c', val: '5.8%', alert: 'Borderline Pre-diabetes' },
-      ],
-      notes: 'Advised daily soluble fiber protocols, Zone-2 steady state cardiovascular conditioning, and 10mg Atorvastatin.',
-    },
-    {
-      date: 'February 18, 2026',
-      title: 'Cardiology Screening & 2D Echo',
-      doctor: 'Dr. Aris Vance, FACC',
-      hospital: 'Greenhouse Botanical Cardiology Clinic',
-      status: 'Controlled',
-      badgeVariant: 'keylime',
-      readings: [
-        { label: 'Resting Blood Pressure', val: '128/82 mmHg', alert: 'Controlled Stage-1' },
-        { label: 'Resting Heart Rate', val: '68 bpm', alert: 'Normal Sinus' },
-        { label: 'LVEF', val: '62%', alert: 'Normal Ejection' },
-      ],
-      notes: 'Left ventricular function preserved. Telmisartan 20mg morning dose maintained with good tolerance.',
-    },
-    {
-      date: 'January 08, 2026',
-      title: 'Chest Radiograph (PA View)',
-      doctor: 'Dr. Marcus Sterling, Radiologist',
-      hospital: 'Apex Diagnostics & Imaging',
-      status: 'Clear',
-      badgeVariant: 'slate',
-      readings: [
-        { label: 'Lung Parenchyma', val: 'Clear Bilateral', alert: 'No Effusion' },
-        { label: 'Cardiothoracic Ratio', val: '< 0.50', alert: 'Normal' },
-      ],
-      notes: 'No focal consolidation, pneumothorax, or cardiomegaly detected on radiologic evaluation.',
-    },
-    {
-      date: 'November 25, 2025',
-      title: 'Post-Op Surgical Discharge & Recovery',
-      doctor: 'Dr. Clara Thorne, MS',
-      hospital: 'Mercy Botanical Hospital',
-      status: 'Resolved',
-      badgeVariant: 'mint',
-      readings: [
-        { label: 'Surgical Incision', val: 'Fully Epithelialized', alert: 'Clean' },
-        { label: 'Hepatic Enzymes', val: 'Normal LFT Range', alert: 'Optimal' },
-      ],
-      notes: 'Uncomplicated recovery following elective laparoscopic cholecystectomy. Transitioned to standard low-fat botanical diet.',
-    },
-  ];
+  const biomarkerMilestones = documents.map((doc) => {
+    const rawDate = doc.documentDate || doc.uploadDate;
+    const formattedDate = rawDate
+      ? new Date(rawDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit' })
+      : 'Date not specified';
+    const readings = Array.isArray(doc.metadata?.biomarkers)
+      ? doc.metadata.biomarkers.map((b) => ({
+          label: b.name || 'Biomarker',
+          val: b.value || '—',
+          alert: b.status || 'Recorded',
+        }))
+      : [];
+    return {
+      date: formattedDate,
+      title: doc.title || 'Clinical Record',
+      doctor: doc.metadata?.doctor || 'Attending Physician',
+      hospital: doc.metadata?.hospital || 'Clinical Facility',
+      status: doc.documentType ? doc.documentType.replace(/-/g, ' ') : 'Record',
+      badgeVariant: doc.documentType === 'lab-report' ? 'sage' : doc.documentType === 'prescription' ? 'keylime' : 'mint',
+      readings,
+      notes: doc.metadata?.diagnosis || doc.description || 'No clinical summary recorded.',
+    };
+  });
+
+  const findLatestBiomarker = (keywords) => {
+    for (const doc of documents) {
+      const list = doc.metadata?.biomarkers || [];
+      for (const b of list) {
+        const name = (b.name || '').toLowerCase();
+        if (keywords.some((k) => name.includes(k))) return b;
+      }
+    }
+    return null;
+  };
+
+  const latestBp = findLatestBiomarker(['blood pressure', 'bp', 'systolic']);
+  const latestHba1c = findLatestBiomarker(['hba1c', 'a1c', 'hemoglobin a1c']);
+  const latestEgfr = findLatestBiomarker(['egfr', 'gfr', 'filtration']);
 
   return (
     <div style={{ backgroundColor: 'var(--color-cream-paper)', minHeight: '100vh' }}>
@@ -170,11 +152,11 @@ export const Timeline = () => {
               RESTING BLOOD PRESSURE
             </span>
             <div style={{ fontFamily: 'var(--font-serif)', fontSize: '32px', fontWeight: 300, color: 'var(--color-forest-ink)', marginTop: '4px' }}>
-              128/82 mmHg
+              {latestBp?.value || '—'}
             </div>
             <span style={{ fontSize: '12px', color: '#0f3e17', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
               <Check size={12} strokeWidth={2.5} />
-              <span>Controlled on Telmisartan 20mg</span>
+              <span>{latestBp ? (latestBp.status || 'Recorded') : 'No BP readings yet'}</span>
             </span>
           </div>
 
@@ -190,11 +172,11 @@ export const Timeline = () => {
               FASTING GLYCEMIC (HbA1c)
             </span>
             <div style={{ fontFamily: 'var(--font-serif)', fontSize: '32px', fontWeight: 300, color: 'var(--color-forest-ink)', marginTop: '4px' }}>
-              5.8%
+              {latestHba1c?.value || '—'}
             </div>
-            <span style={{ fontSize: '12px', color: '#b7791f', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '12px', color: latestHba1c ? '#b7791f' : '#556d58', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
               <AlertTriangle size={12} />
-              <span>Pre-metabolic boundary (Review in 90d)</span>
+              <span>{latestHba1c ? (latestHba1c.status || 'Recorded') : 'No HbA1c readings yet'}</span>
             </span>
           </div>
 
@@ -210,11 +192,11 @@ export const Timeline = () => {
               KIDNEY FILTRATION (eGFR)
             </span>
             <div style={{ fontFamily: 'var(--font-serif)', fontSize: '32px', fontWeight: 300, color: 'var(--color-forest-ink)', marginTop: '4px' }}>
-              &gt; 90 mL/min
+              {latestEgfr?.value || '—'}
             </div>
             <span style={{ fontSize: '12px', color: '#0f3e17', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
               <Check size={12} strokeWidth={2.5} />
-              <span>Optimal renal capacity</span>
+              <span>{latestEgfr ? (latestEgfr.status || 'Recorded') : 'No eGFR readings yet'}</span>
             </span>
           </div>
         </div>
@@ -234,7 +216,24 @@ export const Timeline = () => {
           ></div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '35px' }}>
-            {biomarkerMilestones.map((item, index) => (
+            {loading ? (
+              <div style={{ padding: '32px', textAlign: 'center', color: '#556d58' }}>Loading clinical timeline...</div>
+            ) : biomarkerMilestones.length === 0 ? (
+              <div
+                className="card-rounded"
+                style={{
+                  backgroundColor: 'var(--color-cream-paper)',
+                  border: '1px dashed var(--color-border-mist)',
+                  borderRadius: 'var(--radius-cards)',
+                  padding: '36px',
+                  textAlign: 'center',
+                  color: '#556d58',
+                }}
+              >
+                No clinical records uploaded yet. Deposit a lab report, prescription, or scan to build your chronological timeline.
+              </div>
+            ) : (
+              biomarkerMilestones.map((item, index) => (
               <div key={index} style={{ position: 'relative' }}>
                 {/* Stem Node Point */}
                 <div
@@ -292,38 +291,41 @@ export const Timeline = () => {
                   </div>
 
                   {/* Biomarker Readings Pill Box */}
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: `repeat(${item.readings.length}, 1fr)`,
-                      gap: '11px',
-                      backgroundColor: 'var(--color-keylime-wash)',
-                      padding: '14px',
-                      borderRadius: '10px',
-                      marginBottom: '14px',
-                    }}
-                  >
-                    {item.readings.map((r, ri) => (
-                      <div key={ri}>
-                        <span style={{ fontSize: '10px', color: '#666', textTransform: 'uppercase' }}>
-                          {r.label}
-                        </span>
-                        <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-forest-ink)' }}>
-                          {r.val}
+                  {item.readings.length > 0 && (
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: `repeat(${Math.min(item.readings.length, 3)}, 1fr)`,
+                        gap: '11px',
+                        backgroundColor: 'var(--color-keylime-wash)',
+                        padding: '14px',
+                        borderRadius: '10px',
+                        marginBottom: '14px',
+                      }}
+                    >
+                      {item.readings.map((r, ri) => (
+                        <div key={ri}>
+                          <span style={{ fontSize: '10px', color: '#666', textTransform: 'uppercase' }}>
+                            {r.label}
+                          </span>
+                          <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--color-forest-ink)' }}>
+                            {r.val}
+                          </div>
+                          <span style={{ fontSize: '10px', color: '#444' }}>
+                            {r.alert}
+                          </span>
                         </div>
-                        <span style={{ fontSize: '10px', color: '#444' }}>
-                          {r.alert}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
 
                   <p style={{ fontSize: '13px', lineHeight: 1.6, color: '#444', margin: 0 }}>
                     <strong>Clinical Note:</strong> {item.notes}
                   </p>
                 </div>
               </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </main>

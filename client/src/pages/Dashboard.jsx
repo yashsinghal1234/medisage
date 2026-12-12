@@ -119,7 +119,7 @@ export const Dashboard = () => {
                 lineHeight: 1.15,
               }}
             >
-              Welcome, {user?.name || 'Eleanor'}
+              Welcome, {user?.name || 'Patient'}
             </h1>
             <p style={{ fontSize: '15px', color: '#555', marginTop: '6px' }}>
               Here is your consolidated medical record archive, biomarker trends, and AI care summaries.

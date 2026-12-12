@@ -69,27 +69,32 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
-  const patientName = user?.name || 'Eleanor Vance';
-  const bloodGroup = user?.bloodGroup || 'O+ Positive';
-  const dob = user?.dateOfBirth || 'June 14, 1988';
-  const age = 37;
-  const allergies = user?.allergies && user.allergies.length > 0 ? user.allergies : ['Penicillin (Severe Anaphylaxis)', 'Sulfonamides'];
-  const chronicConditions = user?.chronicConditions && user.chronicConditions.length > 0 ? user.chronicConditions : ['Stage-1 Hypertension (Controlled)', 'Mild Dyslipidemia'];
-  const medications = ['Telmisartan 20mg (Morning)', 'Atorvastatin 10mg (Bedtime)', 'Omega-3 1000mg'];
-  const emergencyContact = user?.emergencyContact || {
-    name: 'Julian Vance',
-    relationship: 'Spouse',
-    phone: '+1 (555) 438-9921',
-  };
+  const patientName = user?.name || 'Patient';
+  const bloodGroup = user?.bloodGroup || 'Not specified';
+  const dob = user?.dateOfBirth ? String(user.dateOfBirth).slice(0, 10) : 'Not specified';
+  const age = user?.dateOfBirth
+    ? Math.max(0, Math.floor((Date.now() - new Date(user.dateOfBirth).getTime()) / (365.25 * 24 * 60 * 60 * 1000)))
+    : '—';
+  const allergies = user?.allergies && user.allergies.length > 0 ? user.allergies : ['None recorded'];
+  const chronicConditions = user?.chronicConditions && user.chronicConditions.length > 0 ? user.chronicConditions : ['None recorded'];
+  const medications = user?.medications && user.medications.length > 0 ? user.medications : ['None recorded'];
+  const emergencyContact = user?.emergencyContact?.name
+    ? user.emergencyContact
+    : {
+        name: 'Not configured',
+        relationship: 'Update in Profile',
+        phone: '—',
+      };
   const primaryPhysician = {
-    name: 'Dr. Evelyn Reed, MD',
-    specialty: 'Internal Medicine & Preventive Cardiology',
-    facility: 'St. Jude Health & Research Center',
-    phone: '+1 (555) 902-1144',
+    name: 'Attending Physician',
+    specialty: 'Update via uploaded records',
+    facility: 'MediSage Clinical Vault',
+    phone: '—',
   };
 
   const handleCopyTriageLink = () => {
-    navigator.clipboard.writeText(`https://medisage.health/ice/patient-ms984210`);
+    const id = user?._id || user?.id || 'vault';
+    navigator.clipboard.writeText(`${window.location.origin}/ice/${id}`);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };
