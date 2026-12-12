@@ -4,61 +4,19 @@ import {
   Plus, CalendarPlus, Check, Trash2, ArrowRight, Stethoscope, Droplets
 } from 'lucide-react';
 
-const INITIAL_REMINDERS = [
-  {
-    id: 'rem-1',
-    title: 'Fasting Lipid & ApoB Subfraction Panel',
-    category: 'Cardiovascular Surveillance',
-    facility: 'Quest Diagnostics',
-    physician: 'Dr. Evelyn Reed, MD',
-    dueDate: '2026-04-15',
-    daysRemaining: 34,
-    urgency: 'medium', // 'high' | 'medium' | 'low'
-    status: 'pending', // 'pending' | 'booked' | 'completed'
-    clinicalRationale: 'Monitor statin response and subfractionated LDL particle density (target LDL < 100 mg/dL).',
-  },
-  {
-    id: 'rem-2',
-    title: 'HbA1c & Fasting Insulin Glycemic Audit',
-    category: 'Endocrine & Metabolic',
-    facility: 'St. Jude Health & Research Center',
-    physician: 'Dr. Marcus Vance, MD',
-    dueDate: '2026-06-14',
-    daysRemaining: 94,
-    urgency: 'high',
-    status: 'pending',
-    clinicalRationale: 'Longitudinal follow-up for pre-metabolic threshold shift (prior HbA1c: 5.8%).',
-  },
-  {
-    id: 'rem-3',
-    title: 'Renal Function & eGFR Filtration Check',
-    category: 'Nephrology Check',
-    facility: 'Apex Nephrology Diagnostic Center',
-    physician: 'Dr. Gregory Hayes',
-    dueDate: '2027-01-10',
-    daysRemaining: 304,
-    urgency: 'low',
-    status: 'pending',
-    clinicalRationale: 'Annual creatinine clearance surveillance for Telmisartan ARB maintenance therapy.',
-  },
-  {
-    id: 'rem-4',
-    title: 'Resting ECG & Ambulatory Hemodynamics',
-    category: 'Preventive Cardiology',
-    facility: 'Northwestern Memorial Cardiology',
-    physician: 'Dr. Marcus Vance, MD',
-    dueDate: '2026-05-20',
-    daysRemaining: 69,
-    urgency: 'medium',
-    status: 'booked',
-    clinicalRationale: 'Annual sinus rhythm and resting blood pressure monitoring.',
-  },
-];
+const SEEDED_REMINDER_IDS = new Set(['rem-1', 'rem-2', 'rem-3', 'rem-4']);
 
 export const ClinicalSurveillanceReminders = () => {
   const [reminders, setReminders] = useState(() => {
-    const saved = localStorage.getItem('medisage_surveillance_reminders');
-    return saved ? JSON.parse(saved) : INITIAL_REMINDERS;
+    try {
+      const saved = localStorage.getItem('medisage_surveillance_reminders');
+      if (!saved) return [];
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((r) => !SEEDED_REMINDER_IDS.has(r?.id));
+    } catch {
+      return [];
+    }
   });
   const [showAddModal, setShowAddModal] = useState(false);
   const [newReminder, setNewReminder] = useState({
@@ -201,6 +159,21 @@ END:VCALENDAR`;
       </div>
 
       {/* Reminder Cards Grid */}
+      {reminders.length === 0 ? (
+        <div
+          style={{
+            backgroundColor: '#ffffff',
+            border: '1px dashed #cbdcd0',
+            borderRadius: '16px',
+            padding: '28px 20px',
+            textAlign: 'center',
+            color: '#556d58',
+            fontSize: '13.5px',
+          }}
+        >
+          No clinical reminders scheduled yet. Click <strong>+ Add Clinical Reminder</strong> above to schedule a follow-up.
+        </div>
+      ) : (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
         {reminders.map((rem) => {
           const badge = getUrgencyBadge(rem.urgency, rem.daysRemaining, rem.status);
@@ -305,6 +278,7 @@ END:VCALENDAR`;
           );
         })}
       </div>
+      )}
 
       {/* Add Reminder Modal */}
       {showAddModal && (

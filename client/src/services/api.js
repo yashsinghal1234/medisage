@@ -67,111 +67,31 @@ api.interceptors.response.use(
   }
 );
 
-// Mock Initial Clinical Documents for Instant Demo & Offline Reliability
-const INITIAL_DOCUMENTS = [
-  {
-    _id: 'doc-101',
-    title: 'Comprehensive Metabolic & Lipid Panel',
-    documentType: 'lab-report',
-    description: 'Fasting lipid profile, HbA1c, Liver Function Tests (LFT), and Kidney Function Tests (KFT).',
-    fileName: 'metabolic_panel_march2026.pdf',
-    fileSize: 420000,
-    uploadDate: new Date('2026-03-15').toISOString(),
-    documentDate: '2026-03-12',
-    tags: ['Blood Work', 'Lipids', 'HbA1c', 'Metabolic'],
-    metadata: {
-      doctor: 'Dr. Evelyn Reed, MD',
-      hospital: 'St. Jude Health & Research Center',
-      diagnosis: 'Mild Dyslipidemia & Borderline HbA1c (5.8%)',
-      medications: ['Atorvastatin 10mg (Preventive)', 'Omega-3 1000mg'],
-      biomarkers: [
-        { name: 'Total Cholesterol', value: '215 mg/dL', status: 'elevated' },
-        { name: 'HDL (Good)', value: '54 mg/dL', status: 'normal' },
-        { name: 'LDL (Bad)', value: '138 mg/dL', status: 'elevated' },
-        { name: 'HbA1c', value: '5.8%', status: 'borderline' },
-        { name: 'eGFR', value: '>90 mL/min', status: 'optimal' }
-      ]
-    }
-  },
-  {
-    _id: 'doc-102',
-    title: 'Cardiology Consultation & Echo Report',
-    documentType: 'prescription',
-    description: 'Routine cardiac screening, 2D Echocardiography and lifestyle prescription.',
-    fileName: 'cardio_consult_feb2026.pdf',
-    fileSize: 185000,
-    uploadDate: new Date('2026-02-20').toISOString(),
-    documentDate: '2026-02-18',
-    tags: ['Cardiology', 'Echo', 'Vitals', 'Prescription'],
-    metadata: {
-      doctor: 'Dr. Aris Vance, FACC',
-      hospital: 'Greenhouse Botanical Cardiology Clinic',
-      diagnosis: 'Normal Sinus Rhythm, Mild Stage-1 Hypertension',
-      medications: ['Telmisartan 20mg once daily in the morning'],
-      biomarkers: [
-        { name: 'Resting BP', value: '128/82 mmHg', status: 'controlled' },
-        { name: 'Resting Heart Rate', value: '68 bpm', status: 'normal' },
-        { name: 'LVEF', value: '62%', status: 'normal' }
-      ]
-    }
-  },
-  {
-    _id: 'doc-103',
-    title: 'Chest Radiograph (X-Ray PA View)',
-    documentType: 'scan',
-    description: 'Clear lung fields, normal cardiothoracic ratio, no active focal consolidation.',
-    fileName: 'chest_xray_jan2026.png',
-    fileSize: 2400000,
-    uploadDate: new Date('2026-01-10').toISOString(),
-    documentDate: '2026-01-08',
-    tags: ['Radiology', 'X-Ray', 'Pulmonology'],
-    metadata: {
-      doctor: 'Dr. Marcus Sterling, Radiologist',
-      hospital: 'Apex Diagnostics & Imaging',
-      diagnosis: 'Clear Lung Parenchyma, No Pleural Effusion',
-      medications: []
-    }
-  },
-  {
-    _id: 'doc-104',
-    title: 'Post-Op Follow-up & Discharge Summary',
-    documentType: 'discharge-summary',
-    description: 'Elective laparoscopic cholecystectomy post-recovery evaluation and dietary discharge protocol.',
-    fileName: 'discharge_summary_nov2025.pdf',
-    fileSize: 680000,
-    uploadDate: new Date('2025-11-28').toISOString(),
-    documentDate: '2025-11-25',
-    tags: ['Surgical', 'Discharge', 'Gastroenterology'],
-    metadata: {
-      doctor: 'Dr. Clara Thorne, MS',
-      hospital: 'Mercy Botanical Hospital',
-      diagnosis: 'Uncomplicated recovery, normal wound healing',
-      medications: ['Multivitamin with Zinc', 'Probiotic capsules']
-    }
-  }
-];
+const SEEDED_DOC_IDS = new Set(['doc-101', 'doc-102', 'doc-103', 'doc-104']);
 
-// Helper to get cached local documents
+// Helper to get cached local documents (empty by default — never seed fake records)
 const getLocalDocs = () => {
   const saved = localStorage.getItem('medisage_documents');
   if (saved) {
     try {
-      return JSON.parse(saved);
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((d) => !SEEDED_DOC_IDS.has(d?._id));
+      }
     } catch {
-      return INITIAL_DOCUMENTS;
+      return [];
     }
   }
-  localStorage.setItem('medisage_documents', JSON.stringify(INITIAL_DOCUMENTS));
-  return INITIAL_DOCUMENTS;
+  return [];
 };
 
 export const documentService = {
   async getAll(params = {}) {
     try {
       const res = await api.get('/documents', { params });
-      if (res.data && res.data.length > 0) return res.data;
+      if (Array.isArray(res.data)) return res.data;
     } catch {
-      // Fallback
+      // Fallback only when offline/unreachable
     }
     let docs = getLocalDocs();
     if (params.type && params.type !== 'all') {
