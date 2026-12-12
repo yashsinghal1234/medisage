@@ -39,6 +39,11 @@ const hasOpenAI = () =>
   /^your_/.test(config.OPENAI_API_KEY) === false &&
   config.OPENAI_API_KEY.startsWith('sk-');
 
+const hasHuggingFace = () =>
+  Boolean(config.HF_TOKEN) &&
+  /^your_/.test(config.HF_TOKEN) === false &&
+  config.HF_TOKEN.startsWith('hf_');
+
 /** OpenAI Chat Completions via REST (CJS-friendly — no langchain needed). */
 async function openAiChat(messages, temperature = 0.7, model = 'gpt-4o-mini') {
   const res = await axios.post(
@@ -50,6 +55,29 @@ async function openAiChat(messages, temperature = 0.7, model = 'gpt-4o-mini') {
     }
   );
   return res.data.choices?.[0]?.message?.content || '';
+}
+
+/** Hugging Face Inference Providers (OpenAI-compatible router). */
+async function huggingFaceChat(messages, temperature = 0.7, model = config.HF_MODEL) {
+  const res = await axios.post(
+    'https://router.huggingface.co/v1/chat/completions',
+    { model, messages, temperature, max_tokens: 900 },
+    {
+      headers: { Authorization: `Bearer ${config.HF_TOKEN}`, 'Content-Type': 'application/json' },
+      timeout: 45000,
+    }
+  );
+  return res.data.choices?.[0]?.message?.content || '';
+}
+
+async function llmChat(messages, temperature = 0.7) {
+  if (hasOpenAI()) {
+    return { content: await openAiChat(messages, temperature), source: 'openai' };
+  }
+  if (hasHuggingFace()) {
+    return { content: await huggingFaceChat(messages, temperature), source: 'huggingface' };
+  }
+  return null;
 }
 
 /** Load real patient context (profile + documents) for the authenticated user. */
@@ -138,9 +166,9 @@ router.post('/analyze-history', authMiddleware, aiLimiter, async (req, res, next
 
     const facts = patientFacts(ctx.user, ctx.documents);
 
-    if (hasOpenAI()) {
+    if (hasOpenAI() || hasHuggingFace()) {
       try {
-        const analysis = await openAiChat([
+        const result = await llmChat([
           {
             role: 'system',
             content:
@@ -151,17 +179,20 @@ router.post('/analyze-history', authMiddleware, aiLimiter, async (req, res, next
             content: `Patient facts (JSON):\n${JSON.stringify(facts, null, 2)}\n\nProduce the longitudinal synthesis.`,
           },
         ]);
-        return res.json({
-          analysis,
-          source: 'openai',
-          recommendations: buildStaticRecommendations(facts),
-        });
-      } catch (openAiErr) {
-        console.warn('OpenAI analyze-history failed, using heuristic engine:', openAiErr.message);
+        if (result?.content) {
+          auditRecord({ action: 'ai_query', resourceType: 'ai', resourceId: null, req, userId: req.userId, meta: { kind: 'analyze_history', source: result.source, documents: facts.documentCount, verified: facts.verifiedDocumentCount } });
+          return res.json({
+            analysis: result.content,
+            source: result.source,
+            recommendations: buildStaticRecommendations(facts),
+          });
+        }
+      } catch (llmErr) {
+        console.warn('LLM analyze-history failed, using heuristic engine:', llmErr.message);
       }
     }
 
-    auditRecord({ action: 'ai_query', resourceType: 'ai', resourceId: null, req, userId: req.userId, meta: { kind: 'analyze_history', source: hasOpenAI() ? 'openai' : 'heuristic', documents: facts.documentCount, verified: facts.verifiedDocumentCount } });
+    auditRecord({ action: 'ai_query', resourceType: 'ai', resourceId: null, req, userId: req.userId, meta: { kind: 'analyze_history', source: 'heuristic', documents: facts.documentCount, verified: facts.verifiedDocumentCount } });
 
     // Deterministic heuristic synthesis (no key configured)
     return res.json({
@@ -276,17 +307,19 @@ router.post('/chat', authMiddleware, aiLimiter, validate(chatChecks), async (req
     const ctx = await loadPatientContext(req);
     const facts = ctx ? patientFacts(ctx.user, ctx.documents) : null;
 
-    if (hasOpenAI()) {
+    if (hasOpenAI() || hasHuggingFace()) {
       try {
         const systemContent =
           'You are MediSage, a calm, evidence-based clinical AI assistant. Use ONLY these verified patient facts; if information is missing, say so instead of guessing. Biomarker/medication values appear only for documents with verified extraction provenance (machine-read or human-corrected); documentCount minus verifiedDocumentCount were untrusted and excluded. Patient facts (JSON): ' +
           JSON.stringify(facts || {}) +
           ' Always include a short medical disclaimer when giving health guidance.';
-        const reply = await openAiChat([{ role: 'system', content: systemContent }, ...messages]);
-        auditRecord({ action: 'ai_query', resourceType: 'ai', resourceId: null, req, userId: req.userId, meta: { kind: 'chat', source: 'openai', channels: messages.length } });
-        return res.json({ reply, source: 'openai' });
+        const result = await llmChat([{ role: 'system', content: systemContent }, ...messages]);
+        if (result?.content) {
+          auditRecord({ action: 'ai_query', resourceType: 'ai', resourceId: null, req, userId: req.userId, meta: { kind: 'chat', source: result.source, channels: messages.length } });
+          return res.json({ reply: result.content, source: result.source });
+        }
       } catch (err) {
-        console.warn('Chat OpenAI failed, using rule engine:', err.message);
+        console.warn('Chat LLM failed, using rule engine:', err.message);
       }
     }
 
