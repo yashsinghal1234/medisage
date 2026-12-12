@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { DashboardNavbar } from '../components/DashboardNavbar';
-import { Footer } from '../components/Footer';
+import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge, PrimaryButton } from '../components/PillBadge';
 import { FeatureCard } from '../components/FeatureCard';
 import { BiomarkerTrajectoryDashboard } from '../components/BiomarkerTrajectoryDashboard';
@@ -65,10 +64,8 @@ export const AIInsights = () => {
   };
 
   return (
-    <div style={{ backgroundColor: 'var(--color-cream-paper)', minHeight: '100vh' }}>
-      <DashboardNavbar />
-
-      <main className="container" style={{ paddingTop: '42px', paddingBottom: '70px' }}>
+    <VaultLayout section="Clinical Vault" breadcrumb="Ask AI & Insights">
+      <main className="container" style={{ paddingTop: '32px', paddingBottom: '56px' }}>
         {/* Header */}
         <div style={{ marginBottom: '35px' }}>
           <span className="eyebrow-label">CLINICAL INTELLIGENCE SUITE</span>
@@ -392,8 +389,6 @@ export const AIInsights = () => {
           </div>
         </div>
       </main>
-
-      <Footer />
-    </div>
+    </VaultLayout>
   );
 };

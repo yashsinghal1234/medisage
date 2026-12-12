@@ -5,18 +5,54 @@ import {
   Search, ShieldCheck, Download, Trash2, ArrowRight, Sparkles, ChevronRight, Stethoscope,
   X, ShieldAlert, ArrowUpRight, Check, Folder
 } from 'lucide-react';
-import { DashboardNavbar } from '../components/DashboardNavbar';
-import { VaultSidebar } from '../components/VaultSidebar';
-import { Footer } from '../components/Footer';
+import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge, PrimaryButton } from '../components/PillBadge';
 import { EmergencyModal } from '../components/EmergencyModal';
 import { DocumentProvenanceViewer } from '../components/DocumentProvenanceViewer';
 import { FhirPassportModal } from '../components/FhirPassportModal';
-import { ProfileSwitcher } from '../components/ProfileSwitcher';
 import { ClinicalSurveillanceReminders } from '../components/ClinicalSurveillanceReminders';
 import { OnboardingModal } from '../components/OnboardingModal';
-import { documentService } from '../services/api';
+import { documentService, auditService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+
+const FolderIllustration = ({ primary = '#0f3e17', secondary = '#2d6a38', badgeText = '0 files' }) => (
+  <div style={{ position: 'relative', width: '132px', height: '94px', margin: '0 auto' }}>
+    {/* Back folder tab */}
+    <div style={{ position: 'absolute', top: '6px', left: '10px', width: '44px', height: '14px', borderRadius: '6px 6px 0 0', backgroundColor: secondary, opacity: 0.7 }} />
+    {/* Peeking paper sheets */}
+    <div style={{ position: 'absolute', top: '12px', left: '18px', width: '48px', height: '56px', borderRadius: '6px', backgroundColor: '#ffffff', border: '1px solid #dce8df', transform: 'rotate(-7deg)', boxShadow: '0 2px 6px rgba(0,0,0,0.06)' }}>
+      <div style={{ width: '28px', height: '3px', backgroundColor: '#d5e6d8', margin: '10px 8px 5px', borderRadius: '2px' }} />
+      <div style={{ width: '22px', height: '3px', backgroundColor: '#e6efe7', margin: '0 8px', borderRadius: '2px' }} />
+    </div>
+    <div style={{ position: 'absolute', top: '10px', right: '18px', width: '48px', height: '56px', borderRadius: '6px', backgroundColor: '#ffffff', border: '1px solid #dce8df', transform: 'rotate(7deg)', boxShadow: '0 2px 6px rgba(0,0,0,0.06)' }}>
+      <div style={{ width: '28px', height: '3px', backgroundColor: '#d5e6d8', margin: '10px 8px 5px', borderRadius: '2px' }} />
+      <div style={{ width: '20px', height: '3px', backgroundColor: '#e6efe7', margin: '0 8px', borderRadius: '2px' }} />
+    </div>
+    {/* Front folder pocket */}
+    <div
+      style={{
+        position: 'absolute',
+        bottom: '4px',
+        left: '6px',
+        right: '6px',
+        height: '58px',
+        borderRadius: '14px',
+        background: `linear-gradient(155deg, ${secondary} 0%, ${primary} 100%)`,
+        boxShadow: '0 8px 18px rgba(15, 62, 23, 0.18)',
+        display: 'flex',
+        alignItems: 'flex-end',
+        justifyContent: 'space-between',
+        padding: '8px 10px',
+        boxSizing: 'border-box',
+      }}
+    >
+      <div style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.2)', border: '1px solid rgba(255,255,255,0.3)' }} />
+      <span style={{ fontSize: '10px', fontWeight: 600, color: '#ffffff', backgroundColor: 'rgba(255,255,255,0.18)', padding: '2px 7px', borderRadius: '999px' }}>
+        {badgeText}
+      </span>
+    </div>
+  </div>
+);
 
 export const Dashboard = () => {
   const { user, activeMemberId, isViewingDependent } = useAuth();
@@ -25,11 +61,10 @@ export const Dashboard = () => {
   const [selectedType, setSelectedType] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState('table'); // 'table' | 'grid'
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [recentActivity, setRecentActivity] = useState([]);
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
   const [showProvenanceModal, setShowProvenanceModal] = useState(false);
   const [showPassportModal, setShowPassportModal] = useState(false);
-  const [showProfileSwitcher, setShowProfileSwitcher] = useState(false);
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
   const [activeDocDetail, setActiveDocDetail] = useState(null);
 
@@ -55,6 +90,18 @@ export const Dashboard = () => {
   useEffect(() => {
     loadDocs();
   }, [selectedType, searchQuery, activeMemberId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    auditService.getSelfAudit(6)
+      .then((res) => {
+        if (cancelled) return;
+        const entries = Array.isArray(res?.entries) ? res.entries : [];
+        setRecentActivity(entries);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   const loadDocs = async () => {
     setLoading(true);
@@ -96,73 +143,221 @@ export const Dashboard = () => {
   };
 
   const folderCards = [
-    { id: 'lab-report', label: 'Lab Reports', count: labCount, size: formatBytes(documents.filter((d) => d.documentType === 'lab-report').reduce((s, d) => s + (d.fileSize || 0), 0)), accent: '#0f3e17', wash: '#e7f2e9' },
-    { id: 'prescription', label: 'Prescriptions', count: rxCount, size: formatBytes(documents.filter((d) => d.documentType === 'prescription').reduce((s, d) => s + (d.fileSize || 0), 0)), accent: '#1e5631', wash: '#ebf5ee' },
-    { id: 'scan', label: 'Radiology Scans', count: scanCount, size: formatBytes(documents.filter((d) => d.documentType === 'scan').reduce((s, d) => s + (d.fileSize || 0), 0)), accent: '#2d6a38', wash: '#edf4f0' },
-    { id: 'discharge-summary', label: 'Discharge Summaries', count: dischargeCount, size: formatBytes(documents.filter((d) => d.documentType === 'discharge-summary').reduce((s, d) => s + (d.fileSize || 0), 0)), accent: '#355e3e', wash: '#f1f5f2' },
+    { id: 'lab-report', label: 'Lab Reports', count: labCount, size: formatBytes(documents.filter((d) => d.documentType === 'lab-report').reduce((s, d) => s + (d.fileSize || 0), 0)), primary: '#0f3e17', secondary: '#2f6f44', wash: '#eef5ef' },
+    { id: 'prescription', label: 'Prescriptions', count: rxCount, size: formatBytes(documents.filter((d) => d.documentType === 'prescription').reduce((s, d) => s + (d.fileSize || 0), 0)), primary: '#1e5631', secondary: '#45875a', wash: '#f1f6f1' },
+    { id: 'scan', label: 'Radiology Scans', count: scanCount, size: formatBytes(documents.filter((d) => d.documentType === 'scan').reduce((s, d) => s + (d.fileSize || 0), 0)), primary: '#115e59', secondary: '#2d8a84', wash: '#edf5f4' },
+    { id: 'discharge-summary', label: 'Discharge Summaries', count: dischargeCount, size: formatBytes(documents.filter((d) => d.documentType === 'discharge-summary').reduce((s, d) => s + (d.fileSize || 0), 0)), primary: '#7c5318', secondary: '#b37a2b', wash: '#f7f3eb' },
   ];
 
-  const activeCategoryLabel = filterTabs.find((t) => t.id === selectedType)?.label || 'All Records';
+  const activeCategoryLabel = filterTabs.find((t) => t.id === selectedType)?.label || 'General Records';
+  const userInitial = (user?.name || 'P').trim().charAt(0).toUpperCase();
 
   return (
-    <div style={{ backgroundColor: '#f3f6f2', minHeight: '100vh', display: 'flex' }}>
-      <VaultSidebar
-        selectedType={selectedType}
-        onSelectType={setSelectedType}
-        counts={{ all: totalDocs, lab: labCount, rx: rxCount, scan: scanCount, discharge: dischargeCount }}
-        onOpenEmergencyModal={() => setShowEmergencyModal(true)}
-        onOpenPassportModal={() => setShowPassportModal(true)}
-        onOpenProvenanceModal={() => setShowProvenanceModal(true)}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-      />
-
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', backgroundColor: 'var(--color-cream-paper)', borderTopLeftRadius: '20px', borderBottomLeftRadius: '20px', boxShadow: '-4px 0 24px rgba(15, 62, 23, 0.04)', overflow: 'hidden' }}>
-        <div className="mobile-only-navbar">
-          <DashboardNavbar
-            onOpenEmergencyModal={() => setShowEmergencyModal(true)}
-            onOpenPassportModal={() => setShowPassportModal(true)}
-          />
-        </div>
-
-      <main style={{ padding: '24px 34px 56px', maxWidth: '1320px', width: '100%', boxSizing: 'border-box' }}>
-        {/* TOP BREADCRUMB + SEARCH + DEPOSIT BAR */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '14px',
-            paddingBottom: '18px',
-            marginBottom: '22px',
-            borderBottom: '1px solid #e6eee7',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#5b7561' }}>
-            <Folder size={15} color="#0f3e17" />
-            <span style={{ fontWeight: 500 }}>Vault</span>
-            <ChevronRight size={14} />
-            <span style={{ color: '#0f3e17', fontWeight: 600 }}>{activeCategoryLabel}</span>
-            <span style={{ marginLeft: '8px', fontSize: '12px', color: '#7a907f' }}>• Welcome, {user?.name || 'Patient'}</span>
+    <VaultLayout
+      section="Clinical Vault"
+      breadcrumb={activeCategoryLabel}
+      selectedType={selectedType}
+      onSelectType={setSelectedType}
+      searchQuery={searchQuery}
+      onSearchChange={setSearchQuery}
+      counts={{ all: totalDocs, lab: labCount, rx: rxCount, scan: scanCount, discharge: dischargeCount }}
+    >
+      <main style={{ padding: '26px 34px 56px', maxWidth: '1280px', width: '100%', boxSizing: 'border-box' }}>
+        {/* FOLDERS SECTION (matching reference 3D folder cards) */}
+        <div style={{ marginBottom: '30px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '26px', fontWeight: 400, color: 'var(--color-forest-ink)', margin: 0 }}>
+              Folders
+            </h2>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => setShowEmergencyModal(true)}
+                style={{
+                  backgroundColor: '#fef2f2',
+                  color: '#991b1b',
+                  border: '1px solid #fecaca',
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                }}
+              >
+                <ShieldAlert size={13} />
+                <span>ICE Pass</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowPassportModal(true)}
+                style={{
+                  backgroundColor: '#ffffff',
+                  color: '#0f3e17',
+                  border: '1px solid #d5e3d7',
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                }}
+              >
+                <FileText size={13} />
+                <span>FHIR Passport</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowProvenanceModal(true)}
+                style={{
+                  backgroundColor: '#eaf4ec',
+                  color: '#0f3e17',
+                  border: '1px solid #c8decb',
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                }}
+              >
+                <Search size={13} />
+                <span>Provenance</span>
+              </button>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <div style={{ width: '250px', position: 'relative' }}>
-              <Search size={14} color="#6b8270" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
-              <input
-                type="text"
-                placeholder="Search records, doctors, labs..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="input-botanical"
-                style={{ padding: '8px 14px 8px 34px', fontSize: '13px', width: '100%', boxSizing: 'border-box', backgroundColor: '#ffffff' }}
-              />
-            </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(215px, 1fr))',
+              gap: '16px',
+            }}
+          >
+            {folderCards.map((folder) => {
+              const isSelected = selectedType === folder.id;
+              return (
+                <button
+                  key={folder.id}
+                  type="button"
+                  onClick={() => setSelectedType(isSelected ? 'all' : folder.id)}
+                  style={{
+                    backgroundColor: '#ffffff',
+                    border: isSelected ? '1.5px solid #0f3e17' : '1px solid #e3ece4',
+                    borderRadius: '18px',
+                    padding: '16px 14px 18px',
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    boxShadow: isSelected ? '0 8px 22px rgba(15, 62, 23, 0.1)' : '0 2px 10px rgba(15, 62, 23, 0.03)',
+                    transition: 'all 0.15s ease',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '12px',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '100%',
+                      padding: '14px 8px',
+                      borderRadius: '14px',
+                      backgroundColor: folder.wash,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <FolderIllustration
+                      primary={folder.primary}
+                      secondary={folder.secondary}
+                      badgeText={`${folder.count} ${folder.count === 1 ? 'file' : 'files'}`}
+                    />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '14px', fontWeight: 600, color: '#0f3e17' }}>{folder.label}</div>
+                    <div style={{ fontSize: '12px', color: '#7a907f', marginTop: '2px' }}>
+                      {folder.count} {folder.count === 1 ? 'file' : 'files'} • {folder.size}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-            <PrimaryButton as={Link} href="/upload" style={{ padding: '9px 18px', fontSize: '13px' }}>
-              + Deposit Record
-            </PrimaryButton>
+        {/* RECENT ACTIVITY FEED (matching reference Recent Activity rows) */}
+        <div style={{ marginBottom: '32px' }}>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '22px', fontWeight: 400, color: 'var(--color-forest-ink)', margin: '0 0 12px 0' }}>
+            Recent Activity
+          </h2>
+          <div style={{ backgroundColor: '#ffffff', border: '1px solid #e3ece4', borderRadius: '16px', overflow: 'hidden' }}>
+            {recentActivity.length === 0 && documents.length === 0 ? (
+              <div style={{ padding: '20px 22px', fontSize: '13.5px', color: '#6b8270' }}>
+                No recent activity yet — deposit your first clinical record to start tracking vault events.
+              </div>
+            ) : (
+              (recentActivity.length > 0
+                ? recentActivity.slice(0, 4).map((act, idx) => ({
+                    id: act._id || idx,
+                    actor: user?.name || 'You',
+                    verb: String(act.action || 'vault_event').replace(/_/g, ' '),
+                    target: act.resourceType || 'vault',
+                    time: act.timestamp ? new Date(act.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Recent',
+                    color: idx % 2 === 0 ? '#0f3e17' : '#2d6a38',
+                  }))
+                : documents.slice(0, 4).map((d, idx) => ({
+                    id: d._id,
+                    actor: user?.name || 'You',
+                    verb: 'archived',
+                    target: d.title,
+                    time: new Date(d.documentDate || d.uploadDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                    color: idx % 2 === 0 ? '#0f3e17' : '#2d6a38',
+                  }))
+              ).map((item, i, arr) => (
+                <div
+                  key={item.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    padding: '13px 18px',
+                    borderBottom: i < arr.length - 1 ? '1px solid #eef3ef' : 'none',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                    <div
+                      style={{
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '50%',
+                        backgroundColor: item.color,
+                        color: '#ffffff',
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {userInitial}
+                    </div>
+                    <div style={{ fontSize: '13.5px', color: '#475e4c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <strong style={{ color: '#0f3e17' }}>{item.actor}</strong> {item.verb}{' '}
+                      <strong style={{ color: '#0f3e17' }}>{item.target}</strong>
+                    </div>
+                  </div>
+                  <span style={{ fontSize: '12px', color: '#7a907f', flexShrink: 0 }}>{item.time}</span>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
@@ -174,22 +369,22 @@ export const Dashboard = () => {
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '14px',
-            marginBottom: '20px',
+            marginBottom: '16px',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <h1
+            <h2
               style={{
                 fontFamily: 'var(--font-serif)',
-                fontSize: '30px',
+                fontSize: '24px',
                 fontWeight: 400,
                 color: 'var(--color-forest-ink)',
                 margin: 0,
               }}
             >
               Documents
-            </h1>
-            <div style={{ height: '20px', width: '1px', backgroundColor: '#dce6dd' }} />
+            </h2>
+            <div style={{ height: '18px', width: '1px', backgroundColor: '#dce6dd' }} />
             <div style={{ display: 'flex', backgroundColor: '#eef4ef', borderRadius: '10px', padding: '3px', gap: '2px' }}>
               <button
                 type="button"
@@ -199,11 +394,11 @@ export const Dashboard = () => {
                   color: '#0f3e17',
                   border: 'none',
                   borderRadius: '8px',
-                  padding: '6px 12px',
+                  padding: '5px 11px',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  gap: '5px',
                   fontSize: '12.5px',
                   fontWeight: viewMode === 'table' ? 600 : 500,
                   boxShadow: viewMode === 'table' ? '0 1px 3px rgba(15, 62, 23, 0.1)' : 'none',
@@ -220,11 +415,11 @@ export const Dashboard = () => {
                   color: '#0f3e17',
                   border: 'none',
                   borderRadius: '8px',
-                  padding: '6px 12px',
+                  padding: '5px 11px',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  gap: '5px',
                   fontSize: '12.5px',
                   fontWeight: viewMode === 'grid' ? 600 : 500,
                   boxShadow: viewMode === 'grid' ? '0 1px 3px rgba(15, 62, 23, 0.1)' : 'none',
@@ -236,126 +431,16 @@ export const Dashboard = () => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => setShowEmergencyModal(true)}
-              style={{
-                backgroundColor: '#fef2f2',
-                color: '#991b1b',
-                border: '1px solid #fecaca',
-                padding: '7px 13px',
-                borderRadius: '9px',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              <ShieldAlert size={14} />
-              <span>ICE Pass</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowPassportModal(true)}
-              style={{
-                backgroundColor: '#ffffff',
-                color: '#0f3e17',
-                border: '1px solid #d5e3d7',
-                padding: '7px 13px',
-                borderRadius: '9px',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              <FileText size={14} />
-              <span>FHIR Passport</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowProvenanceModal(true)}
-              style={{
-                backgroundColor: '#eaf4ec',
-                color: '#0f3e17',
-                border: '1px solid #c8decb',
-                padding: '7px 13px',
-                borderRadius: '9px',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              <Search size={14} />
-              <span>Provenance</span>
-            </button>
-          </div>
-        </div>
-
-        {/* FOLDER CARDS ROW (Recent / Clinical Categories) */}
-        <div style={{ marginBottom: '26px' }}>
-          <div style={{ fontSize: '13px', fontWeight: 600, color: '#3d5442', marginBottom: '12px' }}>
-            Folders <span style={{ color: '#7a907f', fontWeight: 500 }}>{folderCards.length}</span>
-          </div>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-              gap: '14px',
-            }}
-          >
-            {folderCards.map((folder) => {
-              const isSelected = selectedType === folder.id;
-              return (
-                <button
-                  key={folder.id}
-                  type="button"
-                  onClick={() => setSelectedType(isSelected ? 'all' : folder.id)}
-                  style={{
-                    backgroundColor: '#ffffff',
-                    border: isSelected ? '1.5px solid #0f3e17' : '1px solid #e3ece4',
-                    borderRadius: '16px',
-                    padding: '18px 16px',
-                    cursor: 'pointer',
-                    textAlign: 'center',
-                    boxShadow: isSelected ? '0 6px 18px rgba(15, 62, 23, 0.08)' : '0 2px 8px rgba(15, 62, 23, 0.03)',
-                    transition: 'all 0.15s ease',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '10px',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '100%',
-                      height: '84px',
-                      borderRadius: '12px',
-                      backgroundColor: folder.wash,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Folder size={40} fill={folder.accent} color={folder.accent} strokeWidth={1.5} />
-                  </div>
-                  <div>
-                    <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#0f3e17' }}>{folder.label}</div>
-                    <div style={{ fontSize: '11.5px', color: '#7a907f', marginTop: '2px' }}>
-                      {folder.count} {folder.count === 1 ? 'File' : 'Files'} • {folder.size}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
+          <div style={{ width: '240px', position: 'relative' }}>
+            <Search size={14} color="#6b8270" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+            <input
+              type="text"
+              placeholder="Filter records..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="input-botanical"
+              style={{ padding: '7px 12px 7px 34px', fontSize: '13px', width: '100%', boxSizing: 'border-box', backgroundColor: '#ffffff' }}
+            />
           </div>
         </div>
 
@@ -938,14 +1023,6 @@ export const Dashboard = () => {
         </div>
       </main>
 
-      <style>{`
-        .mobile-only-navbar { display: none; }
-        @media (max-width: 960px) {
-          .vault-sidebar { display: none !important; }
-          .mobile-only-navbar { display: block !important; }
-        }
-      `}</style>
-
       <EmergencyModal
         user={user}
         isOpen={showEmergencyModal}
@@ -963,19 +1040,11 @@ export const Dashboard = () => {
         onClose={() => setShowPassportModal(false)}
       />
 
-      <ProfileSwitcher
-        isOpen={showProfileSwitcher}
-        onClose={() => setShowProfileSwitcher(false)}
-      />
-
       <OnboardingModal
         isOpen={showOnboardingModal}
         onClose={() => setShowOnboardingModal(false)}
         onComplete={() => setShowOnboardingModal(false)}
       />
-
-      <Footer />
-      </div>
-    </div>
+    </VaultLayout>
   );
 };

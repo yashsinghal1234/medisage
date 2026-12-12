@@ -1,65 +1,92 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard,
+  Home,
+  MessageSquare,
   Clock,
   Box,
-  Sparkles,
   ShieldCheck,
   Folder,
   FolderOpen,
   ChevronDown,
   ChevronRight,
-  PanelLeft,
+  ChevronsUpDown,
+  Search,
+  Plus,
   LogOut,
   FileText,
-  Activity,
-  Pill,
-  Eye,
+  ShieldAlert,
+  User,
+  Lock,
 } from 'lucide-react';
-import { Logo } from './Logo';
-import { ProfileSwitcher } from './ProfileSwitcher';
 import { useAuth } from '../context/AuthContext';
 
 export const VaultSidebar = ({
   selectedType = 'all',
   onSelectType,
   counts = {},
+  searchQuery = '',
+  onSearchChange,
   onOpenEmergencyModal,
   onOpenPassportModal,
   onOpenProvenanceModal,
-  collapsed = false,
-  onToggleCollapse,
+  onOpenProfileSwitcher,
 }) => {
-  const { user, logout } = useAuth();
+  const { user, familyMembers = [], logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [foldersOpen, setFoldersOpen] = useState(true);
+  const [vaultOpen, setVaultOpen] = useState(true);
+  const [localSearch, setLocalSearch] = useState(searchQuery);
+  const searchInputRef = useRef(null);
 
-  const navItems = [
-    { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard, count: counts.all },
+  useEffect(() => {
+    setLocalSearch(searchQuery);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const initials = (user?.name || 'MV')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((s) => s[0].toUpperCase())
+    .join('');
+
+  const topNavItems = [
+    { label: 'Vault Home', to: '/dashboard', icon: Home },
+    { label: 'Ask AI', to: '/ai-insights', icon: MessageSquare },
     { label: 'Timeline', to: '/timeline', icon: Clock },
-    { label: 'My Scans (3D)', to: '/scans', icon: Box },
-    { label: 'AI Insights', to: '/ai-insights', icon: Sparkles },
+    { label: 'My Scans', to: '/scans', icon: Box, count: counts.scan },
     { label: 'Insurance', to: '/insurance', icon: ShieldCheck },
   ];
 
   const folderItems = [
-    { id: 'all', label: 'All Records', icon: FolderOpen, count: counts.all || 0 },
-    { id: 'lab-report', label: 'Lab Reports', icon: Activity, count: counts.lab || 0 },
-    { id: 'prescription', label: 'Prescriptions', icon: Pill, count: counts.rx || 0 },
-    { id: 'scan', label: 'Radiology Scans', icon: Eye, count: counts.scan || 0 },
-    { id: 'discharge-summary', label: 'Discharge Summaries', icon: FileText, count: counts.discharge || 0 },
+    { id: 'lab-report', label: 'Lab Reports', color: '#0f3e17', count: counts.lab || 0 },
+    { id: 'prescription', label: 'Prescriptions', color: '#16a34a', count: counts.rx || 0 },
+    { id: 'scan', label: 'Radiology Scans', color: '#0d9488', count: counts.scan || 0 },
+    { id: 'discharge-summary', label: 'Discharge Summaries', color: '#d97706', count: counts.discharge || 0 },
   ];
 
-  const toolTags = [
-    { label: 'Deposit Record', color: '#16a34a', to: '/upload' },
-    { label: '1-Click ICE Pass', color: '#dc2626', onClick: onOpenEmergencyModal },
-    { label: 'FHIR Passport', color: '#0d9488', onClick: onOpenPassportModal },
-    { label: 'Provenance Viewer', color: '#d97706', onClick: onOpenProvenanceModal },
-    { label: 'Profile & Settings', color: '#475569', to: '/profile' },
-    ...(user?.role === 'admin' ? [{ label: 'Admin Console', color: '#7c3aed', to: '/admin' }] : []),
-  ];
+  const handleSearchInput = (val) => {
+    setLocalSearch(val);
+    if (onSearchChange) onSearchChange(val);
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (location.pathname !== '/dashboard') {
+      navigate(`/dashboard${localSearch.trim() ? `?q=${encodeURIComponent(localSearch.trim())}` : ''}`);
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -70,259 +97,347 @@ export const VaultSidebar = ({
     <aside
       className="vault-sidebar"
       style={{
-        width: collapsed ? '74px' : '256px',
+        width: '264px',
         flexShrink: 0,
         backgroundColor: '#f3f6f2',
         borderRight: '1px solid #e1ebe2',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: collapsed ? '18px 10px' : '20px 14px',
+        padding: '16px 14px',
         minHeight: '100vh',
         position: 'sticky',
         top: 0,
         height: '100vh',
         overflowY: 'auto',
         boxSizing: 'border-box',
-        transition: 'width 0.2s ease',
       }}
     >
       <div>
-        {/* Brand + Collapse */}
-        <div
+        {/* Workspace Switcher Header (like reference top-left card) */}
+        <button
+          type="button"
+          onClick={onOpenProfileSwitcher}
           style={{
+            width: '100%',
+            background: 'none',
+            border: '1px solid transparent',
+            borderRadius: '12px',
+            padding: '6px 8px',
+            marginBottom: '12px',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: collapsed ? 'center' : 'space-between',
-            padding: '4px 6px 18px 6px',
+            justifyContent: 'space-between',
+            cursor: 'pointer',
+            textAlign: 'left',
           }}
         >
-          {!collapsed && (
-            <Link to="/dashboard" style={{ textDecoration: 'none' }}>
-              <Logo size={28} />
-            </Link>
-          )}
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+            <div
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '9px',
+                backgroundColor: '#0f3e17',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '12px',
+                fontWeight: 700,
+                flexShrink: 0,
+              }}
+            >
+              {initials}
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#0f3e17', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {user?.name || 'MediSage Vault'}
+              </div>
+              <div style={{ fontSize: '11.5px', color: '#6b8270' }}>
+                {familyMembers.length + 1} {familyMembers.length === 0 ? 'member' : 'members'}
+              </div>
+            </div>
+          </div>
+          <ChevronsUpDown size={15} color="#6b8270" />
+        </button>
+
+        {/* Search Input with ⌘K pill */}
+        <form onSubmit={handleSearchSubmit} style={{ position: 'relative', marginBottom: '16px' }}>
+          <Search size={14} color="#6b8270" style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)' }} />
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={localSearch}
+            onChange={(e) => handleSearchInput(e.target.value)}
+            placeholder="Search"
             style={{
-              background: 'none',
-              border: '1px solid transparent',
-              borderRadius: '8px',
-              padding: '6px',
-              cursor: 'pointer',
-              color: '#355e3e',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              width: '100%',
+              boxSizing: 'border-box',
+              backgroundColor: '#ffffff',
+              border: '1px solid #dde8df',
+              borderRadius: '10px',
+              padding: '8px 44px 8px 32px',
+              fontSize: '13px',
+              color: '#0f3e17',
+              outline: 'none',
+              boxShadow: '0 1px 2px rgba(15, 62, 23, 0.03)',
+            }}
+          />
+          <span
+            style={{
+              position: 'absolute',
+              right: '8px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              fontSize: '10.5px',
+              fontWeight: 600,
+              color: '#6b8270',
+              backgroundColor: '#f1f5f1',
+              border: '1px solid #dde8df',
+              borderRadius: '5px',
+              padding: '1px 5px',
             }}
           >
-            <PanelLeft size={17} />
-          </button>
+            ⌘K
+          </span>
+        </form>
+
+        {/* Top Navigation */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginBottom: '20px' }}>
+          {topNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.to;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '8px 10px',
+                  borderRadius: '9px',
+                  textDecoration: 'none',
+                  fontSize: '13.5px',
+                  fontWeight: isActive ? 600 : 500,
+                  color: isActive ? '#0f3e17' : '#3d5442',
+                  backgroundColor: isActive ? '#ffffff' : 'transparent',
+                  boxShadow: isActive ? '0 1px 4px rgba(15, 62, 23, 0.08)' : 'none',
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <Icon size={16} color={isActive ? '#0f3e17' : '#5b7561'} />
+                  <span>{item.label}</span>
+                </span>
+                {item.count !== undefined && item.count > 0 && (
+                  <span style={{ fontSize: '11.5px', color: '#7a907f', fontWeight: 500 }}>{item.count}</span>
+                )}
+              </Link>
+            );
+          })}
         </div>
 
-        {/* VAULT NAVIGATION */}
-        <div style={{ marginBottom: '20px' }}>
-          {!collapsed && (
-            <div style={{ fontSize: '11px', fontWeight: 600, color: '#6b8270', padding: '0 10px 6px', letterSpacing: '0.04em' }}>
-              Vault
+        {/* CLINICAL VAULT TREE (exact indented tree style from reference) */}
+        <div style={{ marginBottom: '18px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px 8px' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: '#6b8270', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+              Clinical Vault
+            </span>
+            <Link to="/upload" title="Deposit New Record" style={{ color: '#5b7561', display: 'flex', alignItems: 'center' }}>
+              <Plus size={15} />
+            </Link>
+          </div>
+
+          {/* Parent Node */}
+          <button
+            type="button"
+            onClick={() => {
+              setVaultOpen(!vaultOpen);
+              if (onSelectType) onSelectType('all');
+              if (location.pathname !== '/dashboard') navigate('/dashboard');
+            }}
+            style={{
+              width: '100%',
+              border: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '8px 10px',
+              borderRadius: '10px',
+              cursor: 'pointer',
+              fontSize: '13.5px',
+              fontWeight: 600,
+              color: '#0f3e17',
+              backgroundColor: location.pathname === '/dashboard' && selectedType === 'all' ? '#ffffff' : 'transparent',
+              boxShadow: location.pathname === '/dashboard' && selectedType === 'all' ? '0 1px 4px rgba(15, 62, 23, 0.08)' : 'none',
+              textAlign: 'left',
+            }}
+          >
+            <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {vaultOpen ? <ChevronDown size={14} color="#6b8270" /> : <ChevronRight size={14} color="#6b8270" />}
+              <FolderOpen size={15} color="#0f3e17" />
+              <span>General Records</span>
+            </span>
+            <span style={{ fontSize: '11.5px', color: '#7a907f', fontWeight: 500 }}>{counts.all ?? ''}</span>
+          </button>
+
+          {/* Indented Tree Children */}
+          {vaultOpen && (
+            <div style={{ marginLeft: '17px', paddingLeft: '12px', borderLeft: '1px solid #d5e2d7', marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              {folderItems.map((f) => {
+                const active = location.pathname === '/dashboard' && selectedType === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => {
+                      if (onSelectType) onSelectType(f.id);
+                      if (location.pathname !== '/dashboard') navigate(`/dashboard?type=${f.id}`);
+                    }}
+                    style={{
+                      width: '100%',
+                      border: 'none',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '7px 10px',
+                      borderRadius: '9px',
+                      cursor: 'pointer',
+                      fontSize: '13px',
+                      fontWeight: active ? 600 : 500,
+                      color: active ? '#0f3e17' : '#475e4c',
+                      backgroundColor: active ? '#ffffff' : 'transparent',
+                      boxShadow: active ? '0 1px 4px rgba(15, 62, 23, 0.08)' : 'none',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <Folder size={14} fill={f.color} color={f.color} />
+                      <span>{f.label}</span>
+                    </span>
+                    <span style={{ fontSize: '11.5px', color: '#7a907f' }}>{f.count}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.to;
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  title={item.label}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: collapsed ? 'center' : 'space-between',
-                    padding: '8px 10px',
-                    borderRadius: '10px',
-                    textDecoration: 'none',
-                    fontSize: '13.5px',
-                    fontWeight: isActive ? 600 : 500,
-                    color: isActive ? '#0f3e17' : '#3d5442',
-                    backgroundColor: isActive ? '#ffffff' : 'transparent',
-                    boxShadow: isActive ? '0 1px 4px rgba(15, 62, 23, 0.08)' : 'none',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Icon size={16} color={isActive ? '#0f3e17' : '#5b7561'} />
-                    {!collapsed && <span>{item.label}</span>}
-                  </span>
-                  {!collapsed && item.count !== undefined && (
-                    <span style={{ fontSize: '11.5px', color: '#7a907f', fontWeight: 500 }}>{item.count}</span>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
 
-        {/* FOLDERS TREE */}
-        {!collapsed && (
-          <div style={{ marginBottom: '20px' }}>
+          {/* Secondary Tree Roots */}
+          <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
             <button
               type="button"
-              onClick={() => setFoldersOpen(!foldersOpen)}
+              onClick={onOpenPassportModal}
               style={{
                 width: '100%',
                 background: 'none',
                 border: 'none',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '4px 10px 6px',
+                gap: '8px',
+                padding: '7px 10px',
+                borderRadius: '9px',
                 cursor: 'pointer',
-                fontSize: '11px',
-                fontWeight: 600,
-                color: '#6b8270',
-                letterSpacing: '0.04em',
+                fontSize: '13px',
+                fontWeight: 500,
+                color: '#475e4c',
+                textAlign: 'left',
               }}
             >
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                {foldersOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-                <span>Clinical Folders</span>
-              </span>
-              <span>{counts.all || 0}</span>
+              <ChevronRight size={14} color="#7a907f" />
+              <FileText size={14} color="#0d9488" />
+              <span>FHIR Passport</span>
             </button>
-
-            {foldersOpen && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', paddingLeft: '6px' }}>
-                {folderItems.map((f) => {
-                  const Icon = f.icon;
-                  const active = location.pathname === '/dashboard' && selectedType === f.id;
-                  return (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => {
-                        if (onSelectType) onSelectType(f.id);
-                        if (location.pathname !== '/dashboard') navigate('/dashboard');
-                      }}
-                      style={{
-                        width: '100%',
-                        border: 'none',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '8px 10px',
-                        borderRadius: '10px',
-                        cursor: 'pointer',
-                        fontSize: '13px',
-                        fontWeight: active ? 600 : 500,
-                        color: active ? '#0f3e17' : '#475e4c',
-                        backgroundColor: active ? '#ffffff' : 'transparent',
-                        boxShadow: active ? '0 1px 4px rgba(15, 62, 23, 0.08)' : 'none',
-                        textAlign: 'left',
-                        transition: 'all 0.15s ease',
-                      }}
-                    >
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-                        <Icon size={15} color={active ? '#0f3e17' : '#65806a'} />
-                        <span>{f.label}</span>
-                      </span>
-                      <span style={{ fontSize: '11.5px', color: '#7a907f' }}>{f.count}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* TAGS / CARE TOOLS */}
-        {!collapsed && (
-          <div>
-            <div style={{ fontSize: '11px', fontWeight: 600, color: '#6b8270', padding: '0 10px 6px', letterSpacing: '0.04em' }}>
-              Care Tools
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              {toolTags.map((tag) => {
-                const content = (
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span
-                      style={{
-                        width: '8px',
-                        height: '8px',
-                        borderRadius: '50%',
-                        backgroundColor: tag.color,
-                        flexShrink: 0,
-                      }}
-                    />
-                    <span>{tag.label}</span>
-                  </span>
-                );
-                const sharedStyle = {
-                  width: '100%',
-                  background: 'none',
-                  border: 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  padding: '7px 10px',
-                  borderRadius: '9px',
-                  cursor: 'pointer',
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  color: '#3d5442',
-                  textDecoration: 'none',
-                  textAlign: 'left',
-                };
-                return tag.to ? (
-                  <Link key={tag.label} to={tag.to} style={sharedStyle}>
-                    {content}
-                  </Link>
-                ) : (
-                  <button key={tag.label} type="button" onClick={tag.onClick} style={sharedStyle}>
-                    {content}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* BOTTOM PROFILE + LOGOUT */}
-      {!collapsed && (
-        <div style={{ borderTop: '1px solid #dce7dd', paddingTop: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <ProfileSwitcher />
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 6px' }}>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#0f3e17', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {user?.name || 'Patient'}
-              </div>
-              <div style={{ fontSize: '11px', color: '#6b8270', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {user?.email || ''}
-              </div>
-            </div>
             <button
               type="button"
-              onClick={handleLogout}
-              title="Sign Out"
+              onClick={onOpenEmergencyModal}
               style={{
-                background: '#ffffff',
-                border: '1px solid #d5e3d7',
-                borderRadius: '8px',
-                padding: '6px 8px',
-                cursor: 'pointer',
-                color: '#0f3e17',
+                width: '100%',
+                background: 'none',
+                border: 'none',
                 display: 'flex',
                 alignItems: 'center',
+                gap: '8px',
+                padding: '7px 10px',
+                borderRadius: '9px',
+                cursor: 'pointer',
+                fontSize: '13px',
+                fontWeight: 500,
+                color: '#475e4c',
+                textAlign: 'left',
               }}
             >
-              <LogOut size={14} />
+              <ChevronRight size={14} color="#7a907f" />
+              <ShieldAlert size={14} color="#dc2626" />
+              <span>1-Click ICE Pass</span>
             </button>
           </div>
         </div>
-      )}
+      </div>
+
+      {/* Bottom Profile + Admin + Logout */}
+      <div style={{ borderTop: '1px solid #dce7dd', paddingTop: '12px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        <Link
+          to="/profile"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '9px',
+            padding: '7px 10px',
+            borderRadius: '9px',
+            textDecoration: 'none',
+            fontSize: '13px',
+            fontWeight: location.pathname === '/profile' ? 600 : 500,
+            color: '#0f3e17',
+            backgroundColor: location.pathname === '/profile' ? '#ffffff' : 'transparent',
+          }}
+        >
+          <User size={15} color="#355e3e" />
+          <span>Profile &amp; Custody</span>
+        </Link>
+        {user?.role === 'admin' && (
+          <Link
+            to="/admin"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '9px',
+              padding: '7px 10px',
+              borderRadius: '9px',
+              textDecoration: 'none',
+              fontSize: '13px',
+              fontWeight: location.pathname === '/admin' ? 600 : 500,
+              color: '#0f3e17',
+              backgroundColor: location.pathname === '/admin' ? '#ffffff' : 'transparent',
+            }}
+          >
+            <Lock size={15} color="#7c3aed" />
+            <span>Admin Console</span>
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={handleLogout}
+          style={{
+            width: '100%',
+            background: 'none',
+            border: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '9px',
+            padding: '7px 10px',
+            borderRadius: '9px',
+            cursor: 'pointer',
+            fontSize: '13px',
+            fontWeight: 500,
+            color: '#6b8270',
+            textAlign: 'left',
+          }}
+        >
+          <LogOut size={15} />
+          <span>Sign Out</span>
+        </button>
+      </div>
     </aside>
   );
 };

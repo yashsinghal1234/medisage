@@ -5,6 +5,7 @@ import {
   CheckCircle, AlertCircle, Lock, Shield, UserX, UserCheck
 } from 'lucide-react';
 import { adminService, auditService } from '../services/api';
+import { VaultLayout } from '../components/VaultLayout';
 
 export const AdminConsole = () => {
   const [users, setUsers] = useState([]);
@@ -63,17 +64,18 @@ export const AdminConsole = () => {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        backgroundColor: '#090a0d',
-        backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.12) 1.2px, transparent 1.2px)',
-        backgroundSize: '24px 24px',
-        color: '#ffffff',
-        fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-        padding: '32px 20px 80px',
-      }}
-    >
+    <VaultLayout section="Clinical Vault" breadcrumb="Admin Console">
+      <div
+        style={{
+          minHeight: '100%',
+          backgroundColor: '#090a0d',
+          backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.12) 1.2px, transparent 1.2px)',
+          backgroundSize: '24px 24px',
+          color: '#ffffff',
+          fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          padding: '32px 20px 80px',
+        }}
+      >
       <div style={{ maxWidth: '680px', margin: '0 auto' }}>
         {/* Navigation & Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px' }}>
@@ -319,6 +321,7 @@ export const AdminConsole = () => {
         </div>
       </div>
     </div>
+    </VaultLayout>
   );
 };
 
