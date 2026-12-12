@@ -1,119 +1,82 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2, FileText, AlertCircle, Eye, ShieldCheck, Crosshair, ArrowRight } from 'lucide-react';
+import { documentService } from '../services/api';
 
-const SAMPLE_PROVENANCE_DOCS = [
-  {
-    id: 'doc-101',
-    title: 'Comprehensive Metabolic Panel & Lipid Profile',
-    type: 'lab-report',
-    date: 'March 12, 2026',
-    doctor: 'Dr. Evelyn Reed, MD',
-    facility: 'St. Jude Health & Research Center',
-    confidenceScore: 98.6,
-    extractedEntities: [
-      {
-        id: 'ent-1',
-        label: 'HbA1c (Glycated Hemoglobin)',
-        code: 'LOINC 4548-4',
-        value: '5.9 %',
-        status: 'borderline',
-        normalRange: '< 5.7 %',
-        box: { top: 28, left: 12, width: 76, height: 7 }, // Percentage-based coordinates for responsive highlighting
-        note: 'Subclinical drift improving following dietary intervention.',
-      },
-      {
-        id: 'ent-2',
-        label: 'Total Cholesterol',
-        code: 'LOINC 2093-3',
-        value: '184 mg/dL',
-        status: 'optimal',
-        normalRange: '< 200 mg/dL',
-        box: { top: 38, left: 12, width: 76, height: 7 },
-        note: 'Normalized within cardiovascular target window.',
-      },
-      {
-        id: 'ent-3',
-        label: 'LDL Cholesterol',
-        code: 'LOINC 2089-1',
-        value: '94 mg/dL',
-        status: 'optimal',
-        normalRange: '< 100 mg/dL',
-        box: { top: 48, left: 12, width: 76, height: 7 },
-        note: 'Primary target achieved on 10mg statin protocol.',
-      },
-      {
-        id: 'ent-4',
-        label: 'Fasting Plasma Glucose',
-        code: 'LOINC 1558-6',
-        value: '96 mg/dL',
-        status: 'optimal',
-        normalRange: '70 - 99 mg/dL',
-        box: { top: 58, left: 12, width: 76, height: 7 },
-        note: 'Euglycemia maintained under baseline fast.',
-      },
-      {
-        id: 'ent-5',
-        label: 'Estimated GFR (CKD-EPI)',
-        code: 'LOINC 33914-3',
-        value: '95 mL/min',
-        status: 'optimal',
-        normalRange: '> 90 mL/min',
-        box: { top: 68, left: 12, width: 76, height: 7 },
-        note: 'Renal filtration capacity intact.',
-      },
-    ],
-  },
-  {
-    id: 'doc-102',
-    title: 'Clinical Consultation & Prescription Order',
-    type: 'prescription',
-    date: 'February 18, 2026',
-    doctor: 'Dr. Aris Vance, FACC',
-    facility: 'Greenhouse Botanical Cardiology Clinic',
-    confidenceScore: 99.1,
-    extractedEntities: [
-      {
-        id: 'ent-201',
-        label: 'Telmisartan 20mg Tablet',
-        code: 'RxNorm 316629',
-        value: '1 Tab Daily (Morning)',
-        status: 'active',
-        normalRange: 'Angiotensin Receptor Blocker',
-        box: { top: 32, left: 14, width: 72, height: 8 },
-        note: 'Primary therapy for Stage-1 vascular stabilization.',
-      },
-      {
-        id: 'ent-202',
-        label: 'Atorvastatin Calcium 10mg',
-        code: 'RxNorm 259255',
-        value: '1 Tab Bedtime',
-        status: 'active',
-        normalRange: 'HMG-CoA Reductase Inhibitor',
-        box: { top: 44, left: 14, width: 72, height: 8 },
-        note: 'Cardiovascular risk mitigation & plaque stabilization.',
-      },
-      {
-        id: 'ent-203',
-        label: 'Resting Blood Pressure',
-        code: 'LOINC 85354-9',
-        value: '120/78 mmHg',
-        status: 'optimal',
-        normalRange: '< 120/80 mmHg',
-        box: { top: 60, left: 14, width: 72, height: 8 },
-        note: 'Well-controlled hemodynamics.',
-      },
-    ],
-  },
-];
+function mapDocumentToProvenance(rawDoc) {
+  const entitiesFromDoc = Array.isArray(rawDoc.extractedEntities) && rawDoc.extractedEntities.length > 0
+    ? rawDoc.extractedEntities.map((ent, idx) => ({
+        id: ent.id || `ent-${idx + 1}`,
+        label: ent.name || ent.label || 'Extracted Entity',
+        code: ent.code || 'CLINICAL',
+        value: ent.value || '—',
+        status: (ent.status || 'recorded').toLowerCase(),
+        normalRange: ent.ref || ent.normalRange || 'Recorded',
+        box: ent.bbox
+          ? {
+              top: parseFloat(ent.bbox.top) || 28 + idx * 10,
+              left: parseFloat(ent.bbox.left) || 12,
+              width: parseFloat(ent.bbox.width) || 76,
+              height: parseFloat(ent.bbox.height) || 7,
+            }
+          : { top: 28 + idx * 10, left: 12, width: 76, height: 7 },
+        note: ent.note || rawDoc.metadata?.diagnosis || 'Extracted from uploaded clinical record.',
+      }))
+    : (rawDoc.metadata?.biomarkers || []).map((b, idx) => ({
+        id: `bm-${idx + 1}`,
+        label: b.name || 'Biomarker',
+        code: 'LOINC',
+        value: b.value || '—',
+        status: (b.status || 'recorded').toLowerCase(),
+        normalRange: 'Recorded',
+        box: { top: 28 + idx * 10, left: 12, width: 76, height: 7 },
+        note: rawDoc.metadata?.diagnosis || 'Extracted from uploaded clinical record.',
+      }));
+
+  const rawDate = rawDoc.documentDate || rawDoc.uploadDate;
+  return {
+    id: rawDoc._id || rawDoc.id,
+    title: rawDoc.title || 'Clinical Record',
+    type: rawDoc.documentType || 'lab-report',
+    date: rawDate ? new Date(rawDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit' }) : 'Date not specified',
+    doctor: rawDoc.metadata?.doctor || 'Attending Physician',
+    facility: rawDoc.metadata?.hospital || 'Clinical Facility',
+    confidenceScore: rawDoc.confidence ? Number((rawDoc.confidence * 100).toFixed(1)) : 95.0,
+    extractedEntities: entitiesFromDoc,
+  };
+}
 
 export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
-  const [selectedDocId, setSelectedDocId] = useState(initialDocId || 'doc-101');
+  const [docs, setDocs] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [selectedDocId, setSelectedDocId] = useState(initialDocId || '');
   const [activeEntityId, setActiveEntityId] = useState(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    setLoading(true);
+    documentService.getAll()
+      .then((list) => {
+        if (cancelled) return;
+        const mapped = (Array.isArray(list) ? list : []).map(mapDocumentToProvenance);
+        setDocs(mapped);
+        if (mapped.length > 0 && (!selectedDocId || !mapped.some((d) => d.id === selectedDocId))) {
+          setSelectedDocId(initialDocId && mapped.some((d) => d.id === initialDocId) ? initialDocId : mapped[0].id);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setDocs([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [isOpen, initialDocId]);
 
   if (!isOpen) return null;
 
-  const doc = SAMPLE_PROVENANCE_DOCS.find((d) => d.id === selectedDocId) || SAMPLE_PROVENANCE_DOCS[0];
-  const activeEntity = doc.extractedEntities.find((e) => e.id === activeEntityId);
+  const doc = docs.find((d) => d.id === selectedDocId) || docs[0] || null;
+  const activeEntity = doc?.extractedEntities?.find((e) => e.id === activeEntityId);
 
   return (
     <div
@@ -220,7 +183,7 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
                 cursor: 'pointer',
               }}
             >
-              {SAMPLE_PROVENANCE_DOCS.map((d) => (
+              {docs.map((d) => (
                 <option key={d.id} value={d.id} style={{ color: '#0f3e17', backgroundColor: '#ffffff' }}>
                   {d.title}
                 </option>
@@ -252,6 +215,15 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
         </div>
 
         {/* ================= 2-COLUMN SPLIT-SCREEN WORKSPACE ================= */}
+        {loading ? (
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#556d58', fontSize: '14px' }}>
+            Loading provenance records...
+          </div>
+        ) : !doc ? (
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#556d58', fontSize: '14px', padding: '32px', textAlign: 'center' }}>
+            No clinical documents uploaded yet. Deposit a lab report or prescription to inspect extracted entities and provenance coordinates.
+          </div>
+        ) : (
         <div
           style={{
             display: 'grid',
@@ -481,7 +453,7 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
               ))}
 
               <div style={{ marginTop: '28px', fontSize: '9px', color: '#666', borderTop: '1px solid #ccc', paddingTop: '10px' }}>
-                * Verified electronically by Dr. Evelyn Reed, Laboratory Director. Provenance Hash: 0x8a92f8b1c4e
+                * Attending: {doc.doctor || 'Not specified'} • Provenance Record ID: {doc.id}
               </div>
 
               {/* Interactive SVG Bounding Box Coordinates Overlay */}
@@ -526,6 +498,7 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
             </div>
           </div>
         </div>
+        )}
       </div>
 
       <style>{`

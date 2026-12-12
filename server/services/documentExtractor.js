@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const axios = require('axios');
 const config = require('../config/env');
 
 // pdf-parse v2 exports a class API; use the CJS require entry (server is CJS)
@@ -394,16 +395,72 @@ async function extractDocumentData(file, textContent = '') {
   const nothingParsed = !rawText.trim();
   if (nothingParsed) source = source || 'none';
 
+  // 4. Optional LLM fallback (Hugging Face or OpenAI) when real text exists
+  //    but regex missed clinical metadata or biomarkers.
+  const hasOpenAI = Boolean(config.OPENAI_API_KEY) && !/^your_/.test(config.OPENAI_API_KEY) && config.OPENAI_API_KEY.startsWith('sk-');
+  const hasHF = Boolean(config.HF_TOKEN) && !/^your_/.test(config.HF_TOKEN) && config.HF_TOKEN.startsWith('hf_');
+
+  if (!nothingParsed && (hasOpenAI || hasHF) && (!detectedDoctor || !detectedHospital || !detectedDiagnosis || extractedEntities.length === 0)) {
+    try {
+      const endpoint = hasOpenAI ? 'https://api.openai.com/v1/chat/completions' : 'https://router.huggingface.co/v1/chat/completions';
+      const token = hasOpenAI ? config.OPENAI_API_KEY : config.HF_TOKEN;
+      const model = hasOpenAI ? 'gpt-4o-mini' : config.HF_MODEL;
+      const llmRes = await axios.post(
+        endpoint,
+        {
+          model,
+          temperature: 0.1,
+          max_tokens: 600,
+          messages: [
+            {
+              role: 'system',
+              content: 'Extract clinical fields strictly present in the provided text. Return ONLY valid JSON with keys: doctor (string), hospital (string), diagnosis (string), medications (array of strings), biomarkers (array of {name, value, status}). Never invent values not in the text; use empty string or empty array if absent.',
+            },
+            { role: 'user', content: rawText.slice(0, 4000) },
+          ],
+        },
+        { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, timeout: 20000 }
+      );
+      const rawJson = (llmRes.data?.choices?.[0]?.message?.content || '').replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(rawJson);
+      if (!detectedDoctor && typeof parsed.doctor === 'string') detectedDoctor = parsed.doctor.trim();
+      if (!detectedHospital && typeof parsed.hospital === 'string') detectedHospital = parsed.hospital.trim();
+      if (!detectedDiagnosis && typeof parsed.diagnosis === 'string') detectedDiagnosis = parsed.diagnosis.trim();
+      if (medications.length === 0 && Array.isArray(parsed.medications)) {
+        parsed.medications.filter((m) => typeof m === 'string' && m.trim()).forEach((m) => medications.push(m.trim()));
+      }
+      if (biomarkers.length === 0 && Array.isArray(parsed.biomarkers)) {
+        parsed.biomarkers.forEach((b, i) => {
+          if (b && b.name && b.value) {
+            const bm = { name: String(b.name), value: String(b.value), status: String(b.status || 'recorded').toLowerCase() };
+            biomarkers.push(bm);
+            extractedEntities.push({
+              id: `llm-${i + 1}`,
+              code: 'CLINICAL',
+              name: bm.name,
+              value: bm.value,
+              ref: 'Extracted',
+              status: bm.status,
+              page: 1,
+              confidence: 0.9,
+              bbox: { top: `${32 + i * 7}%`, left: '8%', width: '84%', height: '5%' },
+            });
+          }
+        });
+      }
+    } catch (llmErr) {
+      console.warn('[EXTRACTOR] LLM fallback skipped:', llmErr.message);
+    }
+  }
+
   return {
     success: true,
     title: (file ? file.originalname.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ') : 'Clinical Diagnostic Record'),
     documentType,
-    // Fabricated fallbacks only apply when real text was available to parse;
-    // unreadable reports come back honestly empty.
-    doctor: detectedDoctor || (nothingParsed ? '' : 'Dr. Evelyn Reed, MD'),
-    hospital: detectedHospital || (nothingParsed ? '' : 'St. Jude Health & Research Center'),
+    doctor: detectedDoctor || '',
+    hospital: detectedHospital || '',
     documentDate: new Date().toISOString().split('T')[0],
-    diagnosis: detectedDiagnosis || (nothingParsed ? '' : 'Stable Metabolic & Cardiovascular Profile'),
+    diagnosis: detectedDiagnosis || '',
     tags: ['Clinical-EHR', 'Automated-OCR', documentType],
     medications,
     biomarkers,
