@@ -104,16 +104,18 @@ app.use('/api/fhir', require('./routes/fhir'));
 app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/audit', require('./routes/audit'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/reminders', require('./routes/reminders'));
 
 // Health check root route
 app.get(['/', '/api/health'], (req, res) => {
+  const dbOnline = mongoose.connection.readyState === 1;
   res.json({
     name: 'MediSage Clinical API',
     status: 'online',
     version: '3.0.0',
-    database: isMongoConnected ? 'mongodb' : 'local-resilient',
+    database: dbOnline ? 'mongodb' : 'local-resilient',
     theme: 'MediSage — Clinical Vault & Health Intelligence',
-    endpoints: ['/api/auth', '/api/documents', '/api/ai', '/api/clinical', '/api/family', '/api/fhir', '/api/dashboard', '/api/audit', '/api/admin'],
+    endpoints: ['/api/auth', '/api/documents', '/api/ai', '/api/clinical', '/api/family', '/api/fhir', '/api/dashboard', '/api/audit', '/api/admin', '/api/reminders'],
   });
 });
 
