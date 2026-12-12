@@ -1,25 +1,47 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 
 import { Home } from './pages/Home';
 import { Login, Register } from './pages/Login';
 import { ResetPassword } from './pages/ResetPassword';
-import { Dashboard } from './pages/Dashboard';
-import { Upload } from './pages/Upload';
-import { AIInsights } from './pages/AIInsights';
-import { Insurance } from './pages/Insurance';
-import { Timeline } from './pages/Timeline';
-import { Profile } from './pages/Profile';
-import { MyScans } from './pages/MyScans';
-import { AdminConsole } from './pages/AdminConsole';
 import { ProtectedRoute } from './components/ProtectedRoute';
+
+const lazyNamed = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })));
+
+const Dashboard = lazyNamed(() => import('./pages/Dashboard'), 'Dashboard');
+const Upload = lazyNamed(() => import('./pages/Upload'), 'Upload');
+const AIInsights = lazyNamed(() => import('./pages/AIInsights'), 'AIInsights');
+const Insurance = lazyNamed(() => import('./pages/Insurance'), 'Insurance');
+const Timeline = lazyNamed(() => import('./pages/Timeline'), 'Timeline');
+const Profile = lazyNamed(() => import('./pages/Profile'), 'Profile');
+const MyScans = lazyNamed(() => import('./pages/MyScans'), 'MyScans');
+const AdminConsole = lazyNamed(() => import('./pages/AdminConsole'), 'AdminConsole');
+
+const RouteFallback = () => (
+  <div
+    style={{
+      minHeight: '100vh',
+      backgroundColor: '#faf8f5',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontFamily: "'Plus Jakarta Sans', sans-serif",
+      fontSize: '13.5px',
+      color: '#0f3e17',
+      fontWeight: 500,
+    }}
+  >
+    Loading MediSage Vault...
+  </div>
+);
 
 export function App() {
   return (
     <AuthProvider>
       <Router>
-        <Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
@@ -92,7 +114,8 @@ export function App() {
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </Router>
     </AuthProvider>
   );

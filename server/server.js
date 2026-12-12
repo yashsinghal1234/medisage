@@ -114,6 +114,11 @@ app.get(['/', '/api/health'], (req, res) => {
     status: 'online',
     version: '3.0.0',
     database: dbOnline ? 'mongodb' : 'local-resilient',
+    features: {
+      googleAuth: Boolean(config.GOOGLE_CLIENT_ID),
+      smtpMail: Boolean(config.SMTP_HOST && config.SMTP_USER && config.SMTP_PASS),
+      aiConfigured: Boolean(config.OPENAI_API_KEY && !/^your_/.test(config.OPENAI_API_KEY)),
+    },
     theme: 'MediSage — Clinical Vault & Health Intelligence',
     endpoints: ['/api/auth', '/api/documents', '/api/ai', '/api/clinical', '/api/family', '/api/fhir', '/api/dashboard', '/api/audit', '/api/admin', '/api/reminders'],
   });
