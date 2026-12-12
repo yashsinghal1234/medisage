@@ -48,6 +48,8 @@ const config = {
   ADMIN_SEED_EMAIL: (process.env.ADMIN_SEED_EMAIL || '').trim(),
   ADMIN_SEED_PASSWORD: (process.env.ADMIN_SEED_PASSWORD || '').trim(),
   OPENAI_API_KEY: process.env.OPENAI_API_KEY || '',
+  HF_TOKEN: (process.env.HF_TOKEN || process.env.HUGGINGFACE_API_KEY || '').trim(),
+  HF_MODEL: (process.env.HF_MODEL || 'meta-llama/Llama-3.1-8B-Instruct').trim(),
   // Comma-separated whitelist. Dev defaults keep both common Vite ports working.
   CORS_ORIGINS: (process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:5173')
     .split(',')

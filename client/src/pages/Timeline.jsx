@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { DashboardNavbar } from '../components/DashboardNavbar';
-import { Footer } from '../components/Footer';
+import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge } from '../components/PillBadge';
 import { BiomarkerTrajectoryDashboard } from '../components/BiomarkerTrajectoryDashboard';
 import { DocumentProvenanceViewer } from '../components/DocumentProvenanceViewer';
@@ -76,10 +75,8 @@ export const Timeline = () => {
   const latestEgfr = findLatestBiomarker(['egfr', 'gfr', 'filtration']);
 
   return (
-    <div style={{ backgroundColor: 'var(--color-cream-paper)', minHeight: '100vh' }}>
-      <DashboardNavbar />
-
-      <main className="container" style={{ paddingTop: '42px', paddingBottom: '70px', maxWidth: '1240px' }}>
+    <VaultLayout section="Clinical Vault" breadcrumb="Clinical Timeline">
+      <main className="container" style={{ paddingTop: '32px', paddingBottom: '56px', maxWidth: '1240px' }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '20px', marginBottom: '35px' }}>
           <div>
@@ -329,8 +326,6 @@ export const Timeline = () => {
           </div>
         </div>
       </main>
-
-      <Footer />
-    </div>
+    </VaultLayout>
   );
 };

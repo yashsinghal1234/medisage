@@ -6,8 +6,7 @@ import {
   Crosshair, AlertCircle, FileCheck, Stethoscope, Droplets, Pill,
   Check, FileUp, Scan, Clock, HelpCircle, ChevronDown, ChevronUp
 } from 'lucide-react';
-import { DashboardNavbar } from '../components/DashboardNavbar';
-import { Footer } from '../components/Footer';
+import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge, PrimaryButton } from '../components/PillBadge';
 import { documentService } from '../services/api';
 
@@ -224,10 +223,8 @@ export const Upload = () => {
   };
 
   return (
-    <div style={{ backgroundColor: '#fcfdfa', minHeight: '100vh' }}>
-      <DashboardNavbar />
-
-      <main className="container" style={{ paddingTop: '32px', paddingBottom: '70px', maxWidth: '1140px' }}>
+    <VaultLayout section="Clinical Vault" breadcrumb="Deposit Record">
+      <main className="container" style={{ paddingTop: '28px', paddingBottom: '56px', maxWidth: '1140px' }}>
         {/* Header Title Section */}
         <div style={{ marginBottom: '24px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px' }}>
           <div>
@@ -895,8 +892,6 @@ export const Upload = () => {
           </div>
         </form>
       </main>
-
-      <Footer />
-    </div>
+    </VaultLayout>
   );
 };

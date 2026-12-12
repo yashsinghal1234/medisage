@@ -1,23 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Bell, Calendar, Clock, CheckCircle2, AlertTriangle, 
   Plus, CalendarPlus, Check, Trash2, ArrowRight, Stethoscope, Droplets
 } from 'lucide-react';
+import { api } from '../services/api';
 
 const SEEDED_REMINDER_IDS = new Set(['rem-1', 'rem-2', 'rem-3', 'rem-4']);
 
 export const ClinicalSurveillanceReminders = () => {
-  const [reminders, setReminders] = useState(() => {
-    try {
-      const saved = localStorage.getItem('medisage_surveillance_reminders');
-      if (!saved) return [];
-      const parsed = JSON.parse(saved);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter((r) => !SEEDED_REMINDER_IDS.has(r?.id));
-    } catch {
-      return [];
-    }
-  });
+  const [reminders, setReminders] = useState([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newReminder, setNewReminder] = useState({
     title: '',
@@ -26,35 +17,64 @@ export const ClinicalSurveillanceReminders = () => {
     clinicalRationale: '',
   });
 
+  useEffect(() => {
+    let cancelled = false;
+    api.get('/reminders')
+      .then((res) => {
+        if (cancelled) return;
+        const list = Array.isArray(res.data) ? res.data.map((r) => ({ ...r, id: r._id || r.id })) : [];
+        setReminders(list);
+        localStorage.setItem('medisage_surveillance_reminders', JSON.stringify(list));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        try {
+          const saved = localStorage.getItem('medisage_surveillance_reminders');
+          const parsed = saved ? JSON.parse(saved) : [];
+          if (Array.isArray(parsed)) {
+            setReminders(parsed.filter((r) => !SEEDED_REMINDER_IDS.has(r?.id)));
+          }
+        } catch {
+          setReminders([]);
+        }
+      });
+    return () => { cancelled = true; };
+  }, []);
+
   const saveReminders = (updated) => {
     setReminders(updated);
     localStorage.setItem('medisage_surveillance_reminders', JSON.stringify(updated));
   };
 
-  const handleToggleStatus = (id) => {
-    const updated = reminders.map(r => {
-      if (r.id === id) {
-        const nextStatus = r.status === 'pending' ? 'booked' : r.status === 'booked' ? 'completed' : 'pending';
-        return { ...r, status: nextStatus };
-      }
-      return r;
-    });
+  const handleToggleStatus = async (id) => {
+    const target = reminders.find((r) => r.id === id);
+    if (!target) return;
+    const nextStatus = target.status === 'pending' ? 'booked' : target.status === 'booked' ? 'completed' : 'pending';
+    const updated = reminders.map((r) => (r.id === id ? { ...r, status: nextStatus } : r));
     saveReminders(updated);
+    try {
+      await api.patch(`/reminders/${id}`, { status: nextStatus });
+    } catch {
+      // Offline optimistic state kept
+    }
   };
 
-  const handleDelete = (id) => {
-    const updated = reminders.filter(r => r.id !== id);
+  const handleDelete = async (id) => {
+    const updated = reminders.filter((r) => r.id !== id);
     saveReminders(updated);
+    try {
+      await api.delete(`/reminders/${id}`);
+    } catch {
+      // Offline optimistic state kept
+    }
   };
 
-  const handleAddSubmit = (e) => {
+  const handleAddSubmit = async (e) => {
     e.preventDefault();
     if (!newReminder.title) return;
 
     const diffDays = Math.ceil((new Date(newReminder.dueDate) - new Date()) / (1000 * 60 * 60 * 24));
-
-    const item = {
-      id: 'rem-' + Date.now(),
+    const payload = {
       title: newReminder.title,
       category: newReminder.category,
       facility: 'Primary Clinical Center',
@@ -62,11 +82,16 @@ export const ClinicalSurveillanceReminders = () => {
       dueDate: newReminder.dueDate,
       daysRemaining: diffDays > 0 ? diffDays : 0,
       urgency: diffDays < 45 ? 'high' : diffDays < 100 ? 'medium' : 'low',
-      status: 'pending',
       clinicalRationale: newReminder.clinicalRationale || 'Recommended surveillance interval.',
     };
 
-    saveReminders([...reminders, item]);
+    try {
+      const res = await api.post('/reminders', payload);
+      const created = { ...res.data, id: res.data._id || res.data.id };
+      saveReminders([...reminders, created]);
+    } catch {
+      saveReminders([...reminders, { ...payload, id: 'rem-' + Date.now(), status: 'pending' }]);
+    }
     setShowAddModal(false);
     setNewReminder({ title: '', category: 'Lab Recheck', dueDate: '2026-05-01', clinicalRationale: '' });
   };

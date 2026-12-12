@@ -56,8 +56,8 @@ let isMongoConnected = false;
 
 const LOCAL_MONGO_URI = 'mongodb://127.0.0.1:27017/medisage';
 
-async function connectMongo() {
-  const opts = { serverSelectionTimeoutMS: 8000 };
+async function connectMongo(attempt = 1) {
+  const opts = { serverSelectionTimeoutMS: 8000, family: 4 };
   const onConnected = () => {
     isMongoConnected = true;
     console.log('[OK] MongoDB connected successfully to MediSage database');
@@ -80,7 +80,11 @@ async function connectMongo() {
         console.warn('[WARN] Local MongoDB connection failed:', localErr.message);
       }
     } else {
-      console.warn('[WARN] MongoDB connection warning (running in resilient local storage mode):', err.message);
+      console.warn(`[WARN] MongoDB connection warning (attempt ${attempt}):`, err.message);
+      if (attempt < 5) {
+        setTimeout(() => connectMongo(attempt + 1), 2000);
+        return;
+      }
     }
     isMongoConnected = false;
   }
@@ -104,16 +108,32 @@ app.use('/api/fhir', require('./routes/fhir'));
 app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/audit', require('./routes/audit'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/reminders', require('./routes/reminders'));
 
 // Health check root route
 app.get(['/', '/api/health'], (req, res) => {
+  const dbOnline = mongoose.connection.readyState === 1;
   res.json({
     name: 'MediSage Clinical API',
     status: 'online',
     version: '3.0.0',
-    database: isMongoConnected ? 'mongodb' : 'local-resilient',
+    database: dbOnline ? 'mongodb' : 'local-resilient',
+    features: {
+      googleAuth: Boolean(config.GOOGLE_CLIENT_ID),
+      smtpMail: Boolean(config.SMTP_HOST && config.SMTP_USER && config.SMTP_PASS),
+      aiConfigured: Boolean(
+        (config.OPENAI_API_KEY && !/^your_/.test(config.OPENAI_API_KEY)) ||
+        (config.HF_TOKEN && config.HF_TOKEN.startsWith('hf_'))
+      ),
+      aiProvider:
+        config.OPENAI_API_KEY && !/^your_/.test(config.OPENAI_API_KEY)
+          ? 'openai'
+          : config.HF_TOKEN && config.HF_TOKEN.startsWith('hf_')
+          ? 'huggingface'
+          : 'heuristic',
+    },
     theme: 'MediSage — Clinical Vault & Health Intelligence',
-    endpoints: ['/api/auth', '/api/documents', '/api/ai', '/api/clinical', '/api/family', '/api/fhir', '/api/dashboard', '/api/audit', '/api/admin'],
+    endpoints: ['/api/auth', '/api/documents', '/api/ai', '/api/clinical', '/api/family', '/api/fhir', '/api/dashboard', '/api/audit', '/api/admin', '/api/reminders'],
   });
 });
 

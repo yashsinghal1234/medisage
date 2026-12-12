@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Check } from 'lucide-react';
-import { DashboardNavbar } from '../components/DashboardNavbar';
-import { Footer } from '../components/Footer';
+import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge, PrimaryButton } from '../components/PillBadge';
 import { EmergencyModal } from '../components/EmergencyModal';
 import { useAuth } from '../context/AuthContext';
@@ -43,10 +42,8 @@ export const Profile = () => {
   };
 
   return (
-    <div style={{ backgroundColor: 'var(--color-cream-paper)', minHeight: '100vh' }}>
-      <DashboardNavbar onOpenEmergencyModal={() => setShowEmergencyModal(true)} />
-
-      <main className="container" style={{ paddingTop: '42px', paddingBottom: '70px', maxWidth: '840px' }}>
+    <VaultLayout section="Clinical Vault" breadcrumb="Profile & Custody">
+      <main className="container" style={{ paddingTop: '32px', paddingBottom: '56px', maxWidth: '840px' }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '35px' }}>
           <div>
@@ -298,8 +295,6 @@ export const Profile = () => {
         isOpen={showEmergencyModal}
         onClose={() => setShowEmergencyModal(false)}
       />
-
-      <Footer />
-    </div>
+    </VaultLayout>
   );
 };

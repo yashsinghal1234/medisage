@@ -18,6 +18,8 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { Readable } = require('stream');
+const mongoose = require('mongoose');
 const config = require('../config/env');
 
 const MAGIC = Buffer.from('MSV1', 'ascii');
@@ -127,6 +129,63 @@ function rewriteEncrypted(filePath) {
   }
 }
 
+function getGridFSBucket() {
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) return null;
+  return new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: 'vault_files' });
+}
+
+/** Persist an already-encrypted envelope buffer into MongoDB GridFS. */
+async function saveBufferToGridFS(storedName, envelope) {
+  const bucket = getGridFSBucket();
+  if (!bucket) return false;
+  await new Promise((resolve, reject) => {
+    const uploadStream = bucket.openUploadStream(storedName, {
+      contentType: 'application/octet-stream',
+      metadata: { encrypted: true, format: 'MSV1' },
+    });
+    Readable.from(envelope)
+      .pipe(uploadStream)
+      .on('error', reject)
+      .on('finish', resolve);
+  });
+  return true;
+}
+
+/** Read and decrypt a stored envelope from MongoDB GridFS by filename. */
+async function readFromGridFS(storedName) {
+  const bucket = getGridFSBucket();
+  if (!bucket || !storedName) return null;
+  const files = await bucket.find({ filename: storedName }).limit(1).toArray();
+  if (!files || files.length === 0) return null;
+
+  const chunks = [];
+  await new Promise((resolve, reject) => {
+    bucket
+      .openDownloadStreamByName(storedName)
+      .on('data', (chunk) => chunks.push(chunk))
+      .on('error', reject)
+      .on('end', resolve);
+  });
+  const raw = Buffer.concat(chunks);
+  return decryptBuffer(raw);
+}
+
+/** Delete all GridFS entries matching storedName. */
+async function deleteFromGridFS(storedName) {
+  try {
+    const bucket = getGridFSBucket();
+    if (!bucket || !storedName) return false;
+    const files = await bucket.find({ filename: storedName }).toArray();
+    for (const f of files) {
+      await bucket.delete(f._id);
+    }
+    return files.length > 0;
+  } catch (err) {
+    console.warn('[FILE VAULT] Could not delete GridFS file:', err.message);
+    return false;
+  }
+}
+
 module.exports = {
   encryptBuffer,
   decryptBuffer,
@@ -135,5 +194,8 @@ module.exports = {
   readStored,
   deleteStored,
   rewriteEncrypted,
+  saveBufferToGridFS,
+  readFromGridFS,
+  deleteFromGridFS,
   MAGIC,
 };

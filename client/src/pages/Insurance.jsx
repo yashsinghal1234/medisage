@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles } from 'lucide-react';
-import { DashboardNavbar } from '../components/DashboardNavbar';
-import { Footer } from '../components/Footer';
+import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge, PrimaryButton } from '../components/PillBadge';
 import { aiService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -36,10 +35,8 @@ export const Insurance = () => {
   };
 
   return (
-    <div style={{ backgroundColor: 'var(--color-cream-paper)', minHeight: '100vh' }}>
-      <DashboardNavbar />
-
-      <main className="container" style={{ paddingTop: '42px', paddingBottom: '70px' }}>
+    <VaultLayout section="Clinical Vault" breadcrumb="Insurance Matcher">
+      <main className="container" style={{ paddingTop: '32px', paddingBottom: '56px' }}>
         {/* Header */}
         <div style={{ marginBottom: '35px' }}>
           <span className="eyebrow-label">RCM POLICY MATCHING</span>
@@ -239,8 +236,6 @@ export const Insurance = () => {
           </div>
         )}
       </main>
-
-      <Footer />
-    </div>
+    </VaultLayout>
   );
 };

@@ -1,25 +1,76 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 
 import { Home } from './pages/Home';
 import { Login, Register } from './pages/Login';
 import { ResetPassword } from './pages/ResetPassword';
-import { Dashboard } from './pages/Dashboard';
-import { Upload } from './pages/Upload';
-import { AIInsights } from './pages/AIInsights';
-import { Insurance } from './pages/Insurance';
-import { Timeline } from './pages/Timeline';
-import { Profile } from './pages/Profile';
-import { MyScans } from './pages/MyScans';
-import { AdminConsole } from './pages/AdminConsole';
 import { ProtectedRoute } from './components/ProtectedRoute';
+
+const lazyNamed = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })));
+
+const Dashboard = lazyNamed(() => import('./pages/Dashboard'), 'Dashboard');
+const Upload = lazyNamed(() => import('./pages/Upload'), 'Upload');
+const AIInsights = lazyNamed(() => import('./pages/AIInsights'), 'AIInsights');
+const Insurance = lazyNamed(() => import('./pages/Insurance'), 'Insurance');
+const Timeline = lazyNamed(() => import('./pages/Timeline'), 'Timeline');
+const Profile = lazyNamed(() => import('./pages/Profile'), 'Profile');
+const MyScans = lazyNamed(() => import('./pages/MyScans'), 'MyScans');
+const AdminConsole = lazyNamed(() => import('./pages/AdminConsole'), 'AdminConsole');
+
+const RouteFallback = () => (
+  <div
+    style={{
+      minHeight: '100vh',
+      backgroundColor: '#faf8f5',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontFamily: "'Plus Jakarta Sans', sans-serif",
+      fontSize: '13.5px',
+      color: '#0f3e17',
+      fontWeight: 500,
+    }}
+  >
+    Loading MediSage Vault...
+  </div>
+);
+
+class RouteErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error?.message || 'Unable to load this page.' };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ minHeight: '100vh', backgroundColor: '#faf8f5', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', textAlign: 'center', fontFamily: "'Plus Jakarta Sans', sans-serif", color: '#0f3e17' }}>
+          <h2 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 400, marginBottom: '8px' }}>Page failed to load</h2>
+          <p style={{ fontSize: '13.5px', color: '#5b7561', maxWidth: '420px', marginBottom: '18px' }}>{this.state.message}</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            style={{ backgroundColor: '#0f3e17', color: '#ffffff', border: 'none', borderRadius: '10px', padding: '10px 20px', fontSize: '13.5px', fontWeight: 600, cursor: 'pointer' }}
+          >
+            Reload App
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export function App() {
   return (
     <AuthProvider>
       <Router>
-        <Routes>
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteFallback />}>
+          <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
@@ -92,7 +143,9 @@ export function App() {
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          </Routes>
+        </Suspense>
+        </RouteErrorBoundary>
       </Router>
     </AuthProvider>
   );

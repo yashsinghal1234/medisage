@@ -172,11 +172,23 @@ router.post('/upload', authMiddleware, upload.any(), handleMulterError, async (r
       if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
       const ext = path.extname(rawFile.originalname).toLowerCase();
       const saved = fileVault.saveEncrypted(rawFile.buffer, { originalExtension: ext, uploadsDir });
+      const storedPath = path.join(uploadsDir, saved.storedName);
+
+      // Also persist the encrypted envelope to MongoDB GridFS so files survive ephemeral disk restarts (e.g. Render)
+      if (mongoose.connection.readyState === 1) {
+        try {
+          const envelope = fs.readFileSync(storedPath);
+          await fileVault.saveBufferToGridFS(saved.storedName, envelope);
+        } catch (gridErr) {
+          console.warn('[FILE VAULT] GridFS backup skipped:', gridErr.message);
+        }
+      }
+
       storedFile = {
         originalName: rawFile.originalname,
         size: rawFile.size,
         fileKey: saved.storedName,
-        storedPath: path.join(uploadsDir, saved.storedName),
+        storedPath,
       };
     }
 
@@ -409,20 +421,27 @@ router.get(
       };
 
       const filePath = resolveFile();
-      if (!filePath) {
-        return res.status(410).json({ error: 'The stored file for this document is no longer available.' });
+      let decrypted = null;
+
+      if (filePath) {
+        try {
+          decrypted = fileVault.readStored(filePath);
+          if (decrypted.legacyPlaintext) {
+            fileVault.rewriteEncrypted(filePath);
+          }
+        } catch (vaultErr) {
+          return res.status(500).json({ error: 'Stored clinical document failed an integrity check (key mismatch or tampering). Access denied.' });
+        }
+      } else if (document.fileKey && mongoose.connection.readyState === 1) {
+        try {
+          decrypted = await fileVault.readFromGridFS(document.fileKey);
+        } catch (vaultErr) {
+          return res.status(500).json({ error: 'Stored clinical document failed an integrity check (key mismatch or tampering). Access denied.' });
+        }
       }
 
-      //.decrypt (legacy plaintext files transparently supported + re-encrypted)
-      let decrypted;
-      try {
-        decrypted = fileVault.readStored(filePath);
-        if (decrypted.legacyPlaintext) {
-          // Upgrade legacy storage to the encrypted envelope for future reads
-          fileVault.rewriteEncrypted(filePath);
-        }
-      } catch (vaultErr) {
-        return res.status(500).json({ error: 'Stored clinical document failed an integrity check (key mismatch or tampering). Access denied.' });
+      if (!decrypted) {
+        return res.status(410).json({ error: 'The stored file for this document is no longer available.' });
       }
 
       const mimeMap = {
@@ -434,7 +453,7 @@ router.get(
         '.hl7': 'application/octet-stream',
         '.txt': 'text/plain',
       };
-      const ext = path.extname(filePath).toLowerCase();
+      const ext = path.extname(filePath || document.fileKey || document.fileName || '').toLowerCase();
       res.setHeader('Content-Type', mimeMap[ext] || 'application/octet-stream');
       const isDownload = req.query.download === 'true' || req.query.download === '1';
       res.setHeader(
@@ -546,6 +565,9 @@ router.delete(
         if (candidate) {
           fileVault.deleteStored(candidate);
         }
+      }
+      if (document.fileKey && mongoose.connection.readyState === 1) {
+        await fileVault.deleteFromGridFS(document.fileKey);
       }
       auditRecord({ action: 'document_deleted', resourceType: 'document', resourceId: document._id, req, actorRole: req.token?.role });
       res.json({ message: 'Document deleted successfully' });

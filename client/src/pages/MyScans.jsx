@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { documentService } from '../services/api';
 import { DocumentProvenanceViewer } from '../components/DocumentProvenanceViewer';
+import { VaultLayout } from '../components/VaultLayout';
 
 // Pre-defined folders with bespoke neon ambient glows, sticker badges, and metadata
 const FOLDER_CONFIGS = [
@@ -180,17 +181,18 @@ export const MyScans = () => {
   const totalImageScans = documents.length;
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        backgroundColor: '#090a0d',
-        backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.12) 1.2px, transparent 1.2px)',
-        backgroundSize: '24px 24px',
-        color: '#ffffff',
-        fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-        padding: '32px 20px 80px',
-      }}
-    >
+    <VaultLayout section="Clinical Vault" breadcrumb="My Scans (3D)">
+      <div
+        style={{
+          minHeight: '100%',
+          backgroundColor: '#090a0d',
+          backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.12) 1.2px, transparent 1.2px)',
+          backgroundSize: '24px 24px',
+          color: '#ffffff',
+          fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          padding: '32px 20px 80px',
+        }}
+      >
       <div style={{ maxWidth: '680px', margin: '0 auto' }}>
         {/* Navigation & Back Pill */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px' }}>
@@ -735,14 +737,14 @@ export const MyScans = () => {
         )}
 
         {/* Pixel Provenance Modal for inspecting document */}
-        {activeDocForViewer && (
-          <DocumentProvenanceViewer
-            document={activeDocForViewer}
-            onClose={() => setActiveDocForViewer(null)}
-          />
-        )}
+        <DocumentProvenanceViewer
+          isOpen={Boolean(activeDocForViewer)}
+          initialDocId={activeDocForViewer?._id}
+          onClose={() => setActiveDocForViewer(null)}
+        />
       </div>
     </div>
+    </VaultLayout>
   );
 };
 
