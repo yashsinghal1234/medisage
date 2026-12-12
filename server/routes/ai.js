@@ -280,9 +280,41 @@ router.post('/recommend-insurance', authMiddleware, aiLimiter, async (req, res, 
     ];
 
     const rankedPlans = plans.sort((a, b) => b.matchScore - a.matchScore);
-    auditRecord({ action: 'insurance_query', resourceType: 'ai', resourceId: null, req, userId: req.userId, meta: { planCount: rankedPlans.length } });
+    let summary = `Based on ${chronicCount} declared condition${chronicCount === 1 ? '' : 's'}${allergies?.length ? `, ${allergies.length} documented allerg${allergies.length === 1 ? 'y' : 'ies'}` : ''} and ${facts.documentCount} vaulted document${facts.documentCount === 1 ? '' : 's'}, these plans match your clinical risk profile.`;
+    let source = 'heuristic';
+
+    if (hasOpenAI() || hasHuggingFace()) {
+      try {
+        const llmRes = await llmChat([
+          {
+            role: 'system',
+            content: 'You are MediSage Insurance Advisor. Given a patient risk profile and ranked insurance plans, write a concise 2-3 sentence personalized coverage summary explaining why the top plan fits their conditions, allergies, and preventive needs. Plain text only.',
+          },
+          {
+            role: 'user',
+            content: JSON.stringify({
+              age,
+              chronicConditions,
+              allergies,
+              documentCount: facts.documentCount,
+              topPlan: rankedPlans[0]?.name,
+              plans: rankedPlans.map((p) => ({ name: p.name, matchScore: p.matchScore, premium: p.premium, deductible: p.deductible })),
+            }),
+          },
+        ], 0.4);
+        if (llmRes?.content) {
+          summary = llmRes.content.trim();
+          source = llmRes.source;
+        }
+      } catch (llmErr) {
+        console.warn('LLM recommend-insurance failed, using deterministic summary:', llmErr.message);
+      }
+    }
+
+    auditRecord({ action: 'insurance_query', resourceType: 'ai', resourceId: null, req, userId: req.userId, meta: { planCount: rankedPlans.length, source } });
     res.json({
-      summary: `Based on ${chronicCount} declared condition${chronicCount === 1 ? '' : 's'}${allergies?.length ? `, ${allergies.length} documented allerg${allergies.length === 1 ? 'y' : 'ies'}` : ''} and ${facts.documentCount} vaulted document${facts.documentCount === 1 ? '' : 's'}, these plans match your clinical risk profile.`,
+      summary,
+      source,
       profileFactors: { chronicConditions, allergies, age, cardioRisk, metabolicRisk },
       plans: rankedPlans,
     });
