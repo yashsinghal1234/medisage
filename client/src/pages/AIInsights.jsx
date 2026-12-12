@@ -1,26 +1,34 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { VaultLayout } from '../components/VaultLayout';
-import { PillBadge, PrimaryButton } from '../components/PillBadge';
-import { FeatureCard } from '../components/FeatureCard';
+import { PillBadge } from '../components/PillBadge';
 import { BiomarkerTrajectoryDashboard } from '../components/BiomarkerTrajectoryDashboard';
 import { DocumentProvenanceViewer } from '../components/DocumentProvenanceViewer';
 import { DrugSafetyGuard } from '../components/DrugSafetyGuard';
-import { Search, RefreshCw } from 'lucide-react';
+import {
+  Search,
+  RefreshCw,
+  Sparkles,
+  ArrowUp,
+  Paperclip,
+  PieChart,
+  Lightbulb,
+  ShieldCheck,
+  RotateCcw,
+  FileText,
+} from 'lucide-react';
 import { aiService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 export const AIInsights = () => {
   const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('ask'); // 'ask' | 'synthesis' | 'biomarkers'
+  const [loading, setLoading] = useState(false);
   const [insights, setInsights] = useState(null);
   const [provenanceOpen, setProvenanceOpen] = useState(false);
-  const [chatMessages, setChatMessages] = useState([
-    {
-      role: 'assistant',
-      content:
-        'Greetings. I am your MediSage Clinical AI Companion. I have analyzed your complete health vault (Metabolic panels, Cardiology exams, and Prescriptions). Ask me any questions about your lab biomarkers, dietary protocols, or medications.',
-    },
-  ]);
+  const [deeperResearch, setDeeperResearch] = useState(false);
+  const [showSavedPrompts, setShowSavedPrompts] = useState(false);
+  const [chatMessages, setChatMessages] = useState([]);
   const [inputMsg, setInputMsg] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
 
@@ -44,352 +52,549 @@ export const AIInsights = () => {
     }
   };
 
-  const handleSendChat = async (e) => {
-    e.preventDefault();
-    if (!inputMsg.trim()) return;
+  const sendPrompt = async (promptText) => {
+    const clean = (promptText || '').trim();
+    if (!clean || chatLoading) return;
 
-    const userMessage = { role: 'user', content: inputMsg };
+    const userMessage = { role: 'user', content: clean };
     const updated = [...chatMessages, userMessage];
     setChatMessages(updated);
     setInputMsg('');
+    setShowSavedPrompts(false);
     setChatLoading(true);
 
     try {
-      const reply = await aiService.askChat(updated);
-      setChatMessages([...updated, { role: 'assistant', content: reply }]);
+      if (deeperResearch) {
+        const deep = await aiService.analyzeHistory({
+          userId: user?._id,
+          allergies: user?.allergies,
+          chronicConditions: user?.chronicConditions,
+          focusPrompt: clean,
+        });
+        setInsights(deep);
+        setChatMessages([
+          ...updated,
+          { role: 'assistant', content: deep?.analysis || 'Completed deep vault synthesis.' },
+        ]);
+      } else {
+        const reply = await aiService.askChat(updated);
+        setChatMessages([...updated, { role: 'assistant', content: reply }]);
+      }
     } catch (err) {
       console.error('Chat error:', err);
+      setChatMessages([
+        ...updated,
+        { role: 'assistant', content: 'Unable to reach the AI clinical assistant right now. Please try again.' },
+      ]);
     } finally {
       setChatLoading(false);
     }
   };
 
+  const handleSendChat = async (e) => {
+    e.preventDefault();
+    await sendPrompt(inputMsg);
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendPrompt(inputMsg);
+    }
+  };
+
+  const firstName = (user?.name || 'Patient').trim().split(/\s+/)[0];
+
+  const starterCards = [
+    {
+      icon: PieChart,
+      title: 'Synthesize Lab Data',
+      desc: 'Summarize my uploaded lab panels, biomarkers, and key trends.',
+      prompt: 'Summarize my uploaded lab results and highlight any out-of-range biomarkers.',
+    },
+    {
+      icon: Lightbulb,
+      title: 'Medication Safety',
+      desc: 'Check my prescribed medications and allergies for potential interactions.',
+      prompt: 'Check interactions across my medications and documented allergies.',
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Doctor Visit Prep',
+      desc: 'Generate focused follow-up questions for my next physician appointment.',
+      prompt: 'What follow-up questions should I ask my doctor based on my health vault?',
+    },
+  ];
+
+  const savedPrompts = [
+    'Explain my most recent blood work in plain language',
+    'What preventive screenings should I schedule next?',
+    'Summarize my active medications and dosages',
+  ];
+
   return (
-    <VaultLayout section="Clinical Vault" breadcrumb="Ask AI & Insights">
-      <main className="container" style={{ paddingTop: '32px', paddingBottom: '56px' }}>
-        {/* Header */}
-        <div style={{ marginBottom: '35px' }}>
-          <span className="eyebrow-label">CLINICAL INTELLIGENCE SUITE</span>
-          <h1
-            style={{
-              fontFamily: 'var(--font-serif)',
-              fontSize: '44px',
-              fontWeight: 300,
-              color: 'var(--color-forest-ink)',
-              margin: 0,
-            }}
-          >
-            AI Health Synthesis & Advisory
-          </h1>
-          <p style={{ fontSize: '15px', color: '#555', marginTop: '6px' }}>
-            Comprehensive analysis synthesizing your longitudinal medical records, biomarkers, and prescribing history.
-          </p>
-        </div>
-
-        {/* TOP HEALTH STATUS BAR */}
-        <div
-          className="card-rounded"
-          style={{
-            backgroundColor: 'var(--color-keylime-wash)',
-            borderRadius: 'var(--radius-cards)',
-            padding: '28px',
-            marginBottom: '35px',
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '21px',
-          }}
-        >
-          <div>
-            <div style={{ fontSize: '11px', color: 'var(--color-forest-ink)', fontWeight: 600, textTransform: 'uppercase' }}>
-              PATIENT PROFILE SYNTHESIZED
-            </div>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: '28px', fontWeight: 300, color: 'var(--color-forest-ink)', marginTop: '2px' }}>
-              {user?.name || 'Patient'} · Blood Group {user?.bloodGroup || 'Not specified'}
-            </div>
-            <div style={{ display: 'flex', gap: '7px', marginTop: '7px' }}>
-              <PillBadge variant="cream" className="pill-badge-sm">
-                Stage-1 HTN (Controlled)
-              </PillBadge>
-              <PillBadge variant="cream" className="pill-badge-sm">
-                Mild Dyslipidemia
-              </PillBadge>
-              <PillBadge variant="sage" className="pill-badge-sm">
-                Cardio Sinus Normal
-              </PillBadge>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+    <VaultLayout
+      section="Clinical Vault"
+      breadcrumb="Ask AI"
+      rightAction={
+        <div style={{ display: 'flex', backgroundColor: '#eef4ef', borderRadius: '9px', padding: '3px', gap: '2px' }}>
+          {[
+            { id: 'ask', label: 'Ask AI' },
+            { id: 'synthesis', label: 'Vault Synthesis' },
+            { id: 'biomarkers', label: 'Biomarkers & Safety' },
+          ].map((tab) => (
             <button
-              onClick={() => setProvenanceOpen(true)}
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
               style={{
-                backgroundColor: '#0f3e17',
-                color: '#ffffff',
+                backgroundColor: activeTab === tab.id ? '#ffffff' : 'transparent',
+                color: '#0f3e17',
                 border: 'none',
-                padding: '11px 21px',
-                borderRadius: 'var(--radius-badges)',
-                fontSize: '13px',
-                fontWeight: 600,
+                borderRadius: '7px',
+                padding: '5px 11px',
+                fontSize: '12px',
+                fontWeight: activeTab === tab.id ? 600 : 500,
                 cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                boxShadow: '0 4px 14px rgba(15, 62, 23, 0.18)',
+                boxShadow: activeTab === tab.id ? '0 1px 3px rgba(15, 62, 23, 0.1)' : 'none',
               }}
             >
-              <Search size={14} />
-              <span>View Document Provenance</span>
+              {tab.label}
             </button>
-
-            <button
-              onClick={loadAnalysis}
-              style={{
-                backgroundColor: 'var(--color-cream-paper)',
-                color: 'var(--color-forest-ink)',
-                border: '1px solid rgba(15, 62, 23, 0.15)',
-                padding: '11px 21px',
-                borderRadius: 'var(--radius-badges)',
-                fontSize: '13px',
-                fontWeight: 500,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              <RefreshCw size={14} />
-              <span>Re-run Clinical AI Analysis</span>
-            </button>
-          </div>
+          ))}
         </div>
-
-        {/* LONGITUDINAL BIOMARKER TRAJECTORY & VELOCITY FORECASTER */}
-        <BiomarkerTrajectoryDashboard />
-
-        {/* PHARMACOVIGILANCE & DRUG-DRUG ALLERGY SAFETY GUARD */}
-        <DrugSafetyGuard />
-
-        {/* SPLIT-SCREEN PROVENANCE VIEWER MODAL */}
-        <DocumentProvenanceViewer
-          isOpen={provenanceOpen}
-          onClose={() => setProvenanceOpen(false)}
-        />
-
-        {/* 4 ACTIONABLE PILLARS (SAGE MIST CARDS) */}
-        {insights?.recommendations && (
-          <div style={{ marginBottom: '49px' }}>
-            <div style={{ marginBottom: '21px' }}>
-              <span className="eyebrow-label">ACTIONABLE PROTOCOLS</span>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '32px', fontWeight: 300, color: 'var(--color-forest-ink)', margin: 0 }}>
-                Personalized Care Roadmap
-              </h2>
-            </div>
-
-            <div className="grid-2">
-              {insights.recommendations.map((rec, i) => (
-                <FeatureCard
-                  key={i}
-                  eyebrow={rec.category.toUpperCase()}
-                  title={rec.title}
-                  body={rec.desc}
-                  tag={rec.badge}
-                  variant={i % 2 === 0 ? 'sage' : 'mint'}
+      }
+    >
+      <main style={{ padding: '28px 32px 56px', maxWidth: '1080px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
+        {activeTab === 'ask' && (
+          <div style={{ maxWidth: '780px', margin: '0 auto', paddingTop: chatMessages.length > 0 ? '4px' : '28px' }}>
+            {/* Centered Orb + Greeting (matches reference layout in MediSage botanical palette) */}
+            {chatMessages.length === 0 ? (
+              <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+                <div
+                  style={{
+                    width: '74px',
+                    height: '74px',
+                    borderRadius: '50%',
+                    margin: '0 auto 18px',
+                    background: 'radial-gradient(circle at 35% 30%, #d8f3dc 0%, #74c69d 42%, #2d6a4f 78%, #0f3e17 100%)',
+                    boxShadow: '0 0 34px rgba(45, 106, 79, 0.35), inset 0 0 16px rgba(255, 255, 255, 0.55)',
+                    animation: 'orbPulse 4s ease-in-out infinite',
+                  }}
                 />
-              ))}
+                <div style={{ fontSize: '24px', fontWeight: 500, color: '#3b7a4c', marginBottom: '4px', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                  Hello, {firstName}
+                </div>
+                <h1
+                  style={{
+                    fontFamily: 'var(--font-serif)',
+                    fontSize: '36px',
+                    fontWeight: 400,
+                    color: '#0f3e17',
+                    margin: 0,
+                    lineHeight: 1.2,
+                  }}
+                >
+                  How can I assist you today?
+                </h1>
+              </div>
+            ) : (
+              /* Active Conversation Stream */
+              <div style={{ marginBottom: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 600, color: '#5b7561', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    MediSage Clinical AI
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setChatMessages([])}
+                    style={{
+                      background: '#ffffff',
+                      border: '1px solid #d5e3d7',
+                      borderRadius: '8px',
+                      padding: '5px 10px',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      color: '#0f3e17',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                    }}
+                  >
+                    <RotateCcw size={12} />
+                    <span>New Chat</span>
+                  </button>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '420px', overflowY: 'auto', paddingRight: '4px' }}>
+                  {chatMessages.map((msg, i) => {
+                    const isAssistant = msg.role === 'assistant';
+                    return (
+                      <div
+                        key={i}
+                        style={{
+                          alignSelf: isAssistant ? 'flex-start' : 'flex-end',
+                          maxWidth: '86%',
+                          backgroundColor: isAssistant ? '#ffffff' : '#0f3e17',
+                          color: isAssistant ? '#1e3523' : '#ffffff',
+                          border: isAssistant ? '1px solid #dce8df' : 'none',
+                          padding: '14px 18px',
+                          borderRadius: '16px',
+                          fontSize: '13.5px',
+                          lineHeight: 1.6,
+                          whiteSpace: 'pre-wrap',
+                          boxShadow: isAssistant ? '0 2px 8px rgba(15, 62, 23, 0.04)' : 'none',
+                        }}
+                      >
+                        {isAssistant && (
+                          <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#2d6a38', textTransform: 'uppercase', marginBottom: '4px', letterSpacing: '0.04em' }}>
+                            MediSage AI
+                          </div>
+                        )}
+                        {msg.content}
+                      </div>
+                    );
+                  })}
+                  {chatLoading && (
+                    <div style={{ alignSelf: 'flex-start', backgroundColor: '#ffffff', border: '1px solid #dce8df', color: '#5b7561', padding: '12px 16px', borderRadius: '14px', fontSize: '13px' }}>
+                      Analyzing your clinical vault...
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Prompt Composer Box (matching reference card) */}
+            <form
+              onSubmit={handleSendChat}
+              style={{
+                backgroundColor: '#ffffff',
+                border: '1px solid #dce8df',
+                borderRadius: '20px',
+                boxShadow: '0 8px 28px rgba(15, 62, 23, 0.06)',
+                overflow: 'hidden',
+                marginBottom: '18px',
+              }}
+            >
+              <div style={{ padding: '16px 18px 12px' }}>
+                <textarea
+                  rows={2}
+                  value={inputMsg}
+                  onChange={(e) => setInputMsg(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Ask me anything about your labs, prescriptions, or symptoms..."
+                  style={{
+                    width: '100%',
+                    border: 'none',
+                    outline: 'none',
+                    resize: 'none',
+                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    fontSize: '14px',
+                    color: '#0f3e17',
+                    backgroundColor: 'transparent',
+                    boxSizing: 'border-box',
+                  }}
+                />
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px', flexWrap: 'wrap', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <button
+                      type="button"
+                      onClick={() => setDeeperResearch(!deeperResearch)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '6px 12px',
+                        borderRadius: '10px',
+                        border: deeperResearch ? '1.5px solid #0f3e17' : '1px solid #d5e3d7',
+                        backgroundColor: deeperResearch ? '#eaf4ec' : '#ffffff',
+                        color: '#0f3e17',
+                        fontSize: '12.5px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Sparkles size={13} />
+                      <span>Deeper Research</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setProvenanceOpen(true)}
+                      title="Inspect Document Provenance"
+                      style={{
+                        backgroundColor: '#f5f8f5',
+                        border: '1px solid #e1ebe2',
+                        borderRadius: '9px',
+                        padding: '6px 9px',
+                        color: '#355e3e',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <FileText size={14} />
+                    </button>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={chatLoading || !inputMsg.trim()}
+                    title="Send message"
+                    style={{
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '50%',
+                      border: 'none',
+                      backgroundColor: inputMsg.trim() ? '#0f3e17' : '#cfe0d2',
+                      color: '#ffffff',
+                      cursor: inputMsg.trim() ? 'pointer' : 'default',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      transition: 'background-color 0.15s',
+                    }}
+                  >
+                    <ArrowUp size={17} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Bottom Composer Strip (Saved prompts + Attach file) */}
+              <div
+                style={{
+                  backgroundColor: '#f6faf7',
+                  borderTop: '1px solid #e6eee7',
+                  padding: '9px 18px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setShowSavedPrompts(!showSavedPrompts)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#0f3e17',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: 0,
+                  }}
+                >
+                  <Sparkles size={13} color="#2d6a38" />
+                  <span>Saved prompts</span>
+                </button>
+
+                <Link
+                  to="/upload"
+                  style={{
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #d5e3d7',
+                    borderRadius: '8px',
+                    padding: '4px 10px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: '#355e3e',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                  }}
+                >
+                  <Paperclip size={12} />
+                  <span>Attach file</span>
+                </Link>
+              </div>
+            </form>
+
+            {showSavedPrompts && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }}>
+                {savedPrompts.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => sendPrompt(p)}
+                    style={{
+                      backgroundColor: '#ffffff',
+                      border: '1px solid #d5e3d7',
+                      borderRadius: '999px',
+                      padding: '6px 12px',
+                      fontSize: '12px',
+                      color: '#0f3e17',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* 3 Starter Action Cards (matching reference bottom 3 cards) */}
+            {chatMessages.length === 0 && (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '14px',
+                }}
+              >
+                {starterCards.map((card) => {
+                  const Icon = card.icon;
+                  return (
+                    <button
+                      key={card.title}
+                      type="button"
+                      onClick={() => sendPrompt(card.prompt)}
+                      style={{
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e3ece4',
+                        borderRadius: '16px',
+                        padding: '18px',
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                        boxShadow: '0 2px 8px rgba(15, 62, 23, 0.03)',
+                        transition: 'border-color 0.15s ease',
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#0f3e17')}
+                      onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#e3ece4')}
+                    >
+                      <Icon size={17} color="#2d6a38" style={{ marginBottom: '12px' }} />
+                      <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#0f3e17', marginBottom: '4px' }}>
+                        {card.title}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#6b8270', lineHeight: 1.45 }}>
+                        {card.desc}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div style={{ textAlign: 'center', marginTop: '28px', fontSize: '12px', color: '#7a907f' }}>
+              MediSage AI uses only your vaulted clinical records • Always confirm changes with your physician.
             </div>
           </div>
         )}
 
-        {/* TWO-COLUMN SYNTHESIS & CHAT SPLIT */}
-        <div className="grid-2" style={{ alignItems: 'start', gap: '35px' }}>
-          {/* Left Column: Full Medical Synthesis */}
-          <div
-            className="card-rounded"
-            style={{
-              backgroundColor: 'var(--color-cream-paper)',
-              border: '1px solid var(--color-border-mist)',
-              borderRadius: 'var(--radius-cards)',
-              padding: '35px',
-            }}
-          >
-            <span className="eyebrow-label">CLINICAL SYNTHESIS REPORT</span>
-            <h3
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: '28px',
-                fontWeight: 300,
-                color: 'var(--color-forest-ink)',
-                marginBottom: '21px',
-              }}
-            >
-              Longitudinal Assessment
-            </h3>
-
-            {loading ? (
-              <div style={{ padding: '35px', textAlign: 'center', color: '#666' }}>
-                Analyzing clinical documents and biomarkers...
-              </div>
-            ) : (
-              <div
-                style={{
-                  fontSize: '14px',
-                  lineHeight: 1.7,
-                  color: 'var(--color-charcoal)',
-                  whiteSpace: 'pre-line',
-                }}
-              >
-                {insights?.analysis}
-              </div>
-            )}
-          </div>
-
-          {/* Right Column: Interactive Clinical AI Chat Companion */}
-          <div
-            className="card-rounded"
-            style={{
-              backgroundColor: 'var(--color-slate-hush)',
-              borderRadius: 'var(--radius-cards)',
-              padding: '35px',
-              display: 'flex',
-              flexDirection: 'column',
-              minHeight: '520px',
-            }}
-          >
-            <div style={{ marginBottom: '18px' }}>
-              <span className="eyebrow-label" style={{ color: 'var(--color-forest-ink)' }}>
-                CLINICAL CHAT COMPANION
-              </span>
-              <h3
-                style={{
-                  fontFamily: 'var(--font-serif)',
-                  fontSize: '26px',
-                  fontWeight: 300,
-                  color: 'var(--color-forest-ink)',
-                  margin: 0,
-                }}
-              >
-                Ask About Your Health Records
-              </h3>
-            </div>
-
-            {/* Chat Messages Log */}
+        {activeTab === 'synthesis' && (
+          <div>
             <div
+              className="card-rounded"
               style={{
-                flex: 1,
-                overflowY: 'auto',
+                backgroundColor: 'var(--color-keylime-wash)',
+                borderRadius: 'var(--radius-cards)',
+                padding: '24px',
+                marginBottom: '24px',
                 display: 'flex',
-                flexDirection: 'column',
-                gap: '14px',
-                marginBottom: '21px',
-                maxHeight: '380px',
-                paddingRight: '6px',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '16px',
               }}
             >
-              {chatMessages.map((msg, i) => {
-                const isAssistant = msg.role === 'assistant';
-                return (
-                  <div
-                    key={i}
-                    style={{
-                      alignSelf: isAssistant ? 'flex-start' : 'flex-end',
-                      maxWidth: '85%',
-                      backgroundColor: isAssistant ? 'var(--color-cream-paper)' : 'var(--color-forest-ink)',
-                      color: isAssistant ? 'var(--color-charcoal)' : 'var(--color-cream-paper)',
-                      padding: '14px 18px',
-                      borderRadius: '12px',
-                      fontSize: '13px',
-                      lineHeight: 1.55,
-                      boxShadow: 'none',
-                    }}
-                  >
-                    {isAssistant && (
-                      <span
-                        style={{
-                          fontSize: '10px',
-                          fontWeight: 600,
-                          color: 'var(--color-forest-ink)',
-                          display: 'block',
-                          marginBottom: '4px',
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        MediSage AI
-                      </span>
-                    )}
-                    {msg.content}
+              <div>
+                <div style={{ fontSize: '11px', color: 'var(--color-forest-ink)', fontWeight: 600, textTransform: 'uppercase' }}>
+                  PATIENT PROFILE SYNTHESIZED
+                </div>
+                <div style={{ fontFamily: 'var(--font-serif)', fontSize: '26px', fontWeight: 300, color: 'var(--color-forest-ink)', marginTop: '2px' }}>
+                  {user?.name || 'Patient'} · Blood Group {user?.bloodGroup || 'Not specified'}
+                </div>
+                {Array.isArray(user?.chronicConditions) && user.chronicConditions.length > 0 && (
+                  <div style={{ display: 'flex', gap: '7px', marginTop: '7px', flexWrap: 'wrap' }}>
+                    {user.chronicConditions.map((c, idx) => (
+                      <PillBadge key={idx} variant="cream" className="pill-badge-sm">
+                        {c}
+                      </PillBadge>
+                    ))}
                   </div>
-                );
-              })}
-              {chatLoading && (
-                <div
+                )}
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => setProvenanceOpen(true)}
                   style={{
-                    backgroundColor: 'var(--color-cream-paper)',
-                    color: '#666',
-                    padding: '10px 14px',
-                    borderRadius: '10px',
-                    fontSize: '12px',
-                    width: 'fit-content',
+                    backgroundColor: '#0f3e17',
+                    color: '#ffffff',
+                    border: 'none',
+                    padding: '10px 18px',
+                    borderRadius: 'var(--radius-badges)',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '7px',
                   }}
                 >
-                  Consulting clinical knowledge base...
+                  <Search size={14} />
+                  <span>View Provenance</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={loadAnalysis}
+                  style={{
+                    backgroundColor: 'var(--color-cream-paper)',
+                    color: 'var(--color-forest-ink)',
+                    border: '1px solid rgba(15, 62, 23, 0.15)',
+                    padding: '10px 18px',
+                    borderRadius: 'var(--radius-badges)',
+                    fontSize: '13px',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <RefreshCw size={14} />
+                  <span>Re-run Analysis</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="card-rounded" style={{ backgroundColor: '#ffffff', border: '1px solid #e3ece4', borderRadius: '18px', padding: '28px' }}>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '26px', fontWeight: 400, color: '#0f3e17', marginTop: 0 }}>
+                Longitudinal Health Synthesis
+              </h2>
+              {loading ? (
+                <p style={{ color: '#5b7561' }}>Synthesizing your vaulted clinical records...</p>
+              ) : (
+                <div style={{ fontSize: '14px', lineHeight: 1.7, color: '#1e3523', whiteSpace: 'pre-wrap' }}>
+                  {insights?.analysis || 'Upload clinical records to generate a longitudinal health synthesis.'}
                 </div>
               )}
             </div>
-
-            {/* Quick Prompts */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
-              {['Summarize my uploaded lab results', 'Check interactions in my medications', 'What follow-up questions should I ask my doctor?'].map((q, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => setInputMsg(q)}
-                  style={{
-                    backgroundColor: 'var(--color-cream-paper)',
-                    border: 'none',
-                    borderRadius: '999px',
-                    padding: '4px 10px',
-                    fontSize: '11px',
-                    color: 'var(--color-forest-ink)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-
-            {/* Chat Input */}
-            <form onSubmit={handleSendChat} style={{ display: 'flex', gap: '9px' }}>
-              <input
-                type="text"
-                placeholder="Ask about medications, tests, vitals..."
-                value={inputMsg}
-                onChange={(e) => setInputMsg(e.target.value)}
-                className="input-botanical"
-                style={{ fontSize: '13px', padding: '12px 16px' }}
-              />
-              <button
-                type="submit"
-                disabled={chatLoading}
-                style={{
-                  backgroundColor: 'var(--color-forest-ink)',
-                  color: 'var(--color-cream-paper)',
-                  border: 'none',
-                  borderRadius: 'var(--radius-buttons)',
-                  padding: '0 21px',
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                }}
-              >
-                Send
-              </button>
-            </form>
           </div>
-        </div>
+        )}
+
+        {activeTab === 'biomarkers' && (
+          <div>
+            <BiomarkerTrajectoryDashboard />
+            <DrugSafetyGuard />
+          </div>
+        )}
+
+        <DocumentProvenanceViewer isOpen={provenanceOpen} onClose={() => setProvenanceOpen(false)} />
       </main>
+
+      <style>{`
+        @keyframes orbPulse {
+          0%, 100% { transform: scale(1); opacity: 0.95; }
+          50% { transform: scale(1.06); opacity: 1; }
+        }
+      `}</style>
     </VaultLayout>
   );
 };
