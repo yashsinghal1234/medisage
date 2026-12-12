@@ -56,8 +56,8 @@ let isMongoConnected = false;
 
 const LOCAL_MONGO_URI = 'mongodb://127.0.0.1:27017/medisage';
 
-async function connectMongo() {
-  const opts = { serverSelectionTimeoutMS: 8000 };
+async function connectMongo(attempt = 1) {
+  const opts = { serverSelectionTimeoutMS: 8000, family: 4 };
   const onConnected = () => {
     isMongoConnected = true;
     console.log('[OK] MongoDB connected successfully to MediSage database');
@@ -80,7 +80,11 @@ async function connectMongo() {
         console.warn('[WARN] Local MongoDB connection failed:', localErr.message);
       }
     } else {
-      console.warn('[WARN] MongoDB connection warning (running in resilient local storage mode):', err.message);
+      console.warn(`[WARN] MongoDB connection warning (attempt ${attempt}):`, err.message);
+      if (attempt < 5) {
+        setTimeout(() => connectMongo(attempt + 1), 2000);
+        return;
+      }
     }
     isMongoConnected = false;
   }
