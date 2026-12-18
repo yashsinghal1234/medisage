@@ -169,7 +169,7 @@ const registerChecks = [
   body('name').trim().isLength({ min: 2, max: 80 }).withMessage('A name (2–80 characters) is required'),
   body('email').trim().isEmail().withMessage('A valid email address is required').normalizeEmail({ gmail_remove_dots: false }),
   body('password')
-    .isLength({ min: 8 }).withMessage('Password must be at least 8 characters')
+    .isLength({ min: 8, max: 64 }).withMessage('Password must be 8–64 characters')
     .matches(/[A-Za-z]/).withMessage('Password must contain a letter')
     .matches(/\d/).withMessage('Password must contain a digit'),
   body('role').optional({ nullable: true }).isString(),
