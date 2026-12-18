@@ -13,6 +13,6 @@ jobs:
     steps:
       - name: Ping Render health endpoint
         run: |
-          status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 25 "${{ vars.RENDER_HEALTH_URL }}")
+          status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "${{ vars.RENDER_HEALTH_URL }}")
           echo "Health check status: $status"
           test "$status" -ge 200 -a "$status" -lt 400
