@@ -333,22 +333,25 @@ export const Login = () => {
       <div className="mobile-app-view">
         <div
           style={{
-            minHeight: '100dvh',
+            position: 'fixed',
+            inset: 0,
             width: '100%',
-            backgroundColor: '#e8f3ff',
+            height: '100%',
+            backgroundColor: '#ffffff',
             display: 'flex',
             flexDirection: 'column',
-            overflowX: 'hidden',
+            overflow: 'hidden',
             fontFamily: 'var(--font-sans)',
+            zIndex: 10,
           }}
         >
-          {/* Illustrated Header Banner — fills remaining space above the bottom card */}
+          {/* Illustrated Header Banner — shrinks/grows to fill exact remaining viewport */}
           <div
             style={{
               position: 'relative',
               width: '100%',
-              flex: '1 1 auto',
-              minHeight: '180px',
+              flex: '1 1 0%',
+              minHeight: 0,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -358,20 +361,22 @@ export const Login = () => {
               boxSizing: 'border-box',
             }}
           >
-            <HeroCharacters style={{ width: '100%', height: 'auto', maxHeight: '100%', maxWidth: '460px' }} />
+            <HeroCharacters style={{ width: 'auto', height: '100%', maxWidth: '100%', maxHeight: '100%' }} />
           </div>
 
-          {/* Rounded-Top Bottom Sheet — always flush at bottom, zero gap below */}
+          {/* Rounded-Top Bottom Sheet — locked flush to bottom edge */}
           <div
             style={{
               flex: '0 0 auto',
+              maxHeight: '78%',
+              overflowY: 'auto',
               position: 'relative',
               zIndex: 2,
               backgroundColor: '#ffffff',
               borderTopLeftRadius: '28px',
               borderTopRightRadius: '28px',
               marginTop: '-16px',
-              padding: '22px 20px calc(22px + env(safe-area-inset-bottom, 0px))',
+              padding: '20px 20px calc(20px + env(safe-area-inset-bottom, 0px))',
               boxShadow: '0 -8px 28px rgba(15, 23, 42, 0.08)',
               display: 'flex',
               flexDirection: 'column',
