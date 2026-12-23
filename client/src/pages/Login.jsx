@@ -273,14 +273,13 @@ export const Login = () => {
             fontFamily: 'var(--font-sans)',
           }}
         >
-          {/* Illustrated Header Banner — adapts to phone height without clipping characters */}
+          {/* Illustrated Header Banner — fills remaining space above the bottom card */}
           <div
             style={{
               position: 'relative',
               width: '100%',
               flex: '1 1 auto',
               minHeight: '180px',
-              maxHeight: mobileForgot ? '52dvh' : activeTab === 'signup' ? '36dvh' : '42dvh',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -290,10 +289,10 @@ export const Login = () => {
               boxSizing: 'border-box',
             }}
           >
-            <HeroCharacters style={{ width: 'auto', height: '100%', maxWidth: '100%' }} />
+            <HeroCharacters style={{ width: '100%', height: 'auto', maxHeight: '100%', maxWidth: '460px' }} />
           </div>
 
-          {/* Rounded-Top Bottom Sheet */}
+          {/* Rounded-Top Bottom Sheet — always flush at bottom, zero gap below */}
           <div
             style={{
               flex: '0 0 auto',
@@ -302,8 +301,8 @@ export const Login = () => {
               backgroundColor: '#ffffff',
               borderTopLeftRadius: '28px',
               borderTopRightRadius: '28px',
-              marginTop: '-18px',
-              padding: '20px 20px calc(20px + env(safe-area-inset-bottom, 0px))',
+              marginTop: '-16px',
+              padding: '22px 20px calc(22px + env(safe-area-inset-bottom, 0px))',
               boxShadow: '0 -8px 28px rgba(15, 23, 42, 0.08)',
               display: 'flex',
               flexDirection: 'column',
@@ -344,7 +343,7 @@ export const Login = () => {
                   </>
                 )}
               </h1>
-              <p style={{ fontSize: '13.5px', color: '#72747f', margin: '3px 0 0' }}>
+              <p style={{ fontFamily: 'var(--font-sans)', fontSize: '13.5px', color: '#72747f', margin: '3px 0 0' }}>
                 {mobileForgot
                   ? 'Enter your email to receive a reset link'
                   : activeTab === 'signin'
@@ -763,7 +762,7 @@ export const Login = () => {
               </button>
             </div>
 
-            <p style={{ marginTop: '10px', textAlign: 'center', fontSize: '13px', color: '#72747f', marginBottom: 0 }}>
+            <p style={{ fontFamily: 'var(--font-sans)', marginTop: '10px', textAlign: 'center', fontSize: '13px', color: '#72747f', marginBottom: 0 }}>
               {mobileForgot ? (
               <div>
                 {forgotSuccess ? (

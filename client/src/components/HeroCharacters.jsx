@@ -20,7 +20,7 @@ const pupil = (cx, cy, r) => (
 export default function HeroCharacters({ style }) {
   return (
     <svg
-      viewBox="0 95 740 635"
+      viewBox="0 65 740 675"
       preserveAspectRatio="xMidYMid meet"
       style={{ display: 'block', width: '100%', height: 'auto', maxHeight: '100%', flexShrink: 0, ...style }}
       aria-hidden="true"
