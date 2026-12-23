@@ -42,6 +42,10 @@ const config = {
     const raw = process.env.GOOGLE_CLIENT_ID || '';
     return /^your_/.test(raw) ? '' : raw.trim();
   })(),
+  APPLE_CLIENT_ID: (() => {
+    const raw = process.env.APPLE_CLIENT_ID || '';
+    return /^your_/.test(raw) ? '' : raw.trim();
+  })(),
   FILE_ENCRYPTION_KEY: process.env.FILE_ENCRYPTION_KEY || '',
   // First-admin bootstrap for the audit/compliance console.
   // Set both explicitly in production; in dev a random admin is auto-seeded.

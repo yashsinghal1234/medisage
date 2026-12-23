@@ -46,7 +46,7 @@ const GoogleIcon = ({ size = 20 }) => (
 export const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, register, loginWithGoogle, isAuthenticated } = useAuth();
+  const { login, register, loginWithGoogle, loginWithApple, isAuthenticated } = useAuth();
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -121,6 +121,48 @@ export const Login = () => {
     return score;
   };
   const passStrength = getPasswordStrength(signUpData.password);
+
+  // ================= APPLE AUTHENTICATION FLOW =================
+  const handleAppleClick = async () => {
+    setErrorMessage('');
+    const appleClientId = import.meta.env.VITE_APPLE_CLIENT_ID;
+    const redirectURI = import.meta.env.VITE_APPLE_REDIRECT_URI || `${window.location.origin}/login`;
+
+    if (!appleClientId || !window.AppleID?.auth) {
+      setErrorMessage(
+        'Apple Sign-In is ready — add VITE_APPLE_CLIENT_ID (frontend) and APPLE_CLIENT_ID (backend) from your Apple Developer Services ID to enable it.'
+      );
+      return;
+    }
+
+    setGoogleLoading(true);
+    try {
+      window.AppleID.auth.init({
+        clientId: appleClientId,
+        scope: 'name email',
+        redirectURI,
+        usePopup: true,
+      });
+      const response = await window.AppleID.auth.signIn();
+      const identityToken = response?.authorization?.id_token;
+      if (!identityToken) {
+        throw new Error('Apple did not return an identity token.');
+      }
+      await loginWithApple({
+        identityToken,
+        user: response?.user || null,
+      });
+      const target = location.state?.from?.pathname || '/dashboard';
+      navigate(target, { replace: true });
+    } catch (err) {
+      if (err?.error === 'popup_closed_by_user') {
+        return;
+      }
+      setErrorMessage(err?.message || 'Apple authentication failed. Please try again.');
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   // ================= GOOGLE AUTHENTICATION FLOW =================
   const handleGoogleClick = () => {
@@ -397,13 +439,13 @@ export const Login = () => {
                         setErrorMessage('');
                       }}
                       style={{
-                        height: '40px',
+                        height: '44px',
                         width: '100%',
                         cursor: 'pointer',
                         borderRadius: '999px',
                         border: 'none',
                         backgroundColor: '#080808',
-                        fontSize: '14.5px',
+                        fontSize: '15px',
                         fontWeight: 600,
                         color: '#ffffff',
                       }}
@@ -416,10 +458,10 @@ export const Login = () => {
                     <label
                       style={{
                         display: 'flex',
-                        height: '38px',
+                        height: '44px',
                         alignItems: 'center',
                         gap: '10px',
-                        borderRadius: '11px',
+                        borderRadius: '13px',
                         border: '1px solid #e6e7eb',
                         backgroundColor: '#ffffff',
                         padding: '0 12px',
@@ -434,7 +476,7 @@ export const Login = () => {
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
                         placeholder="Email address"
-                        style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '14.5px', color: '#23233a', outline: 'none' }}
+                        style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '15px', color: '#23233a', outline: 'none' }}
                       />
                     </label>
 
@@ -442,13 +484,13 @@ export const Login = () => {
                       type="submit"
                       style={{
                         marginTop: '12px',
-                        height: '40px',
+                        height: '44px',
                         width: '100%',
                         cursor: 'pointer',
                         borderRadius: '999px',
                         border: 'none',
                         backgroundColor: '#080808',
-                        fontSize: '14.5px',
+                        fontSize: '15px',
                         fontWeight: 600,
                         color: '#ffffff',
                       }}
@@ -478,10 +520,10 @@ export const Login = () => {
                 <label
                   style={{
                     display: 'flex',
-                    height: '38px',
+                    height: '44px',
                     alignItems: 'center',
                     gap: '10px',
-                    borderRadius: '11px',
+                    borderRadius: '13px',
                     border: '1px solid #e6e7eb',
                     backgroundColor: '#ffffff',
                     padding: '0 12px',
@@ -503,7 +545,7 @@ export const Login = () => {
                       flex: 1,
                       border: 'none',
                       backgroundColor: 'transparent',
-                      fontSize: '14.5px',
+                      fontSize: '15px',
                       color: '#23233a',
                       outline: 'none',
                     }}
@@ -513,10 +555,10 @@ export const Login = () => {
                 <div
                   style={{
                     display: 'flex',
-                    height: '38px',
+                    height: '44px',
                     alignItems: 'center',
                     gap: '10px',
-                    borderRadius: '11px',
+                    borderRadius: '13px',
                     border: '1px solid #e6e7eb',
                     backgroundColor: '#ffffff',
                     padding: '0 12px',
@@ -540,7 +582,7 @@ export const Login = () => {
                       flex: 1,
                       border: 'none',
                       backgroundColor: 'transparent',
-                      fontSize: '14.5px',
+                      fontSize: '15px',
                       color: '#23233a',
                       outline: 'none',
                     }}
@@ -575,13 +617,13 @@ export const Login = () => {
                   disabled={submitting}
                   style={{
                     marginTop: '8px',
-                    height: '40px',
+                    height: '44px',
                     width: '100%',
                     cursor: 'pointer',
                     borderRadius: '999px',
                     border: 'none',
                     backgroundColor: '#080808',
-                    fontSize: '14.5px',
+                    fontSize: '15px',
                     fontWeight: 600,
                     color: '#ffffff',
                   }}
@@ -594,10 +636,10 @@ export const Login = () => {
                 <label
                   style={{
                     display: 'flex',
-                    height: '38px',
+                    height: '44px',
                     alignItems: 'center',
                     gap: '10px',
-                    borderRadius: '11px',
+                    borderRadius: '13px',
                     border: '1px solid #e6e7eb',
                     backgroundColor: '#ffffff',
                     padding: '0 12px',
@@ -612,17 +654,17 @@ export const Login = () => {
                     value={signUpData.email}
                     onChange={(e) => setSignUpData({ ...signUpData, email: e.target.value })}
                     placeholder="Email address"
-                    style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '14.5px', color: '#23233a', outline: 'none' }}
+                    style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '15px', color: '#23233a', outline: 'none' }}
                   />
                 </label>
 
                 <div
                   style={{
                     display: 'flex',
-                    height: '38px',
+                    height: '44px',
                     alignItems: 'center',
                     gap: '10px',
-                    borderRadius: '11px',
+                    borderRadius: '13px',
                     border: '1px solid #e6e7eb',
                     backgroundColor: '#ffffff',
                     padding: '0 12px',
@@ -638,7 +680,7 @@ export const Login = () => {
                     value={signUpData.password}
                     onChange={(e) => setSignUpData({ ...signUpData, password: e.target.value })}
                     placeholder="Password"
-                    style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '14.5px', color: '#23233a', outline: 'none' }}
+                    style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '15px', color: '#23233a', outline: 'none' }}
                   />
                   <button
                     type="button"
@@ -653,10 +695,10 @@ export const Login = () => {
                 <div
                   style={{
                     display: 'flex',
-                    height: '38px',
+                    height: '44px',
                     alignItems: 'center',
                     gap: '10px',
-                    borderRadius: '11px',
+                    borderRadius: '13px',
                     border: '1px solid #e6e7eb',
                     backgroundColor: '#ffffff',
                     padding: '0 12px',
@@ -672,7 +714,7 @@ export const Login = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Confirm password"
-                    style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '14.5px', color: '#23233a', outline: 'none' }}
+                    style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '15px', color: '#23233a', outline: 'none' }}
                   />
                   <button
                     type="button"
@@ -692,13 +734,13 @@ export const Login = () => {
                   type="submit"
                   disabled={submitting}
                   style={{
-                    height: '40px',
+                    height: '44px',
                     width: '100%',
                     cursor: 'pointer',
                     borderRadius: '999px',
                     border: 'none',
                     backgroundColor: '#080808',
-                    fontSize: '14.5px',
+                    fontSize: '15px',
                     fontWeight: 600,
                     color: '#ffffff',
                     marginTop: '2px',
@@ -741,7 +783,8 @@ export const Login = () => {
 
               <button
                 type="button"
-                onClick={() => setErrorMessage('Apple Sign-In is coming soon. Please use Google or email and password.')}
+                onClick={handleAppleClick}
+                disabled={googleLoading}
                 aria-label="Continue with Apple"
                 style={{
                   display: 'flex',
@@ -788,13 +831,13 @@ export const Login = () => {
                         setErrorMessage('');
                       }}
                       style={{
-                        height: '40px',
+                        height: '44px',
                         width: '100%',
                         cursor: 'pointer',
                         borderRadius: '999px',
                         border: 'none',
                         backgroundColor: '#080808',
-                        fontSize: '14.5px',
+                        fontSize: '15px',
                         fontWeight: 600,
                         color: '#ffffff',
                       }}
@@ -807,10 +850,10 @@ export const Login = () => {
                     <label
                       style={{
                         display: 'flex',
-                        height: '38px',
+                        height: '44px',
                         alignItems: 'center',
                         gap: '10px',
-                        borderRadius: '11px',
+                        borderRadius: '13px',
                         border: '1px solid #e6e7eb',
                         backgroundColor: '#ffffff',
                         padding: '0 12px',
@@ -825,7 +868,7 @@ export const Login = () => {
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
                         placeholder="Email address"
-                        style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '14.5px', color: '#23233a', outline: 'none' }}
+                        style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '15px', color: '#23233a', outline: 'none' }}
                       />
                     </label>
 
@@ -833,13 +876,13 @@ export const Login = () => {
                       type="submit"
                       style={{
                         marginTop: '12px',
-                        height: '40px',
+                        height: '44px',
                         width: '100%',
                         cursor: 'pointer',
                         borderRadius: '999px',
                         border: 'none',
                         backgroundColor: '#080808',
-                        fontSize: '14.5px',
+                        fontSize: '15px',
                         fontWeight: 600,
                         color: '#ffffff',
                       }}
@@ -975,7 +1018,7 @@ export const Login = () => {
               <p
                 style={{
                   fontFamily: "'Newsreader', 'Cormorant Garamond', Georgia, serif",
-                  fontSize: '14.5px',
+                  fontSize: '15px',
                   lineHeight: 1.55,
                   color: '#13391b',
                   margin: 0,
@@ -1110,7 +1153,7 @@ export const Login = () => {
                   style={{
                     fontFamily: "'Newsreader', 'Cormorant Garamond', Georgia, serif",
                     margin: '6px 0 0 0',
-                    fontSize: '14.5px',
+                    fontSize: '15px',
                     color: '#556d58',
                     lineHeight: 1.5,
                     letterSpacing: '0.005em',
@@ -1266,13 +1309,13 @@ export const Login = () => {
                         setErrorMessage('');
                       }}
                       style={{
-                        height: '40px',
+                        height: '44px',
                         width: '100%',
                         cursor: 'pointer',
                         borderRadius: '999px',
                         border: 'none',
                         backgroundColor: '#080808',
-                        fontSize: '14.5px',
+                        fontSize: '15px',
                         fontWeight: 600,
                         color: '#ffffff',
                       }}
@@ -1285,10 +1328,10 @@ export const Login = () => {
                     <label
                       style={{
                         display: 'flex',
-                        height: '38px',
+                        height: '44px',
                         alignItems: 'center',
                         gap: '10px',
-                        borderRadius: '11px',
+                        borderRadius: '13px',
                         border: '1px solid #e6e7eb',
                         backgroundColor: '#ffffff',
                         padding: '0 12px',
@@ -1303,7 +1346,7 @@ export const Login = () => {
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
                         placeholder="Email address"
-                        style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '14.5px', color: '#23233a', outline: 'none' }}
+                        style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '15px', color: '#23233a', outline: 'none' }}
                       />
                     </label>
 
@@ -1311,13 +1354,13 @@ export const Login = () => {
                       type="submit"
                       style={{
                         marginTop: '12px',
-                        height: '40px',
+                        height: '44px',
                         width: '100%',
                         cursor: 'pointer',
                         borderRadius: '999px',
                         border: 'none',
                         backgroundColor: '#080808',
-                        fontSize: '14.5px',
+                        fontSize: '15px',
                         fontWeight: 600,
                         color: '#ffffff',
                       }}
@@ -1372,7 +1415,7 @@ export const Login = () => {
                         style={{
                           width: '100%',
                           padding: '11px 14px 11px 40px',
-                          borderRadius: '11px',
+                          borderRadius: '13px',
                           border: '1.5px solid #d5e3da',
                           backgroundColor: '#fbfdfb',
                           fontSize: '13.5px',
@@ -1450,7 +1493,7 @@ export const Login = () => {
                         style={{
                           width: '100%',
                           padding: '11px 40px 11px 40px',
-                          borderRadius: '11px',
+                          borderRadius: '13px',
                           border: '1.5px solid #d5e3da',
                           backgroundColor: '#fbfdfb',
                           fontSize: '13.5px',
@@ -1504,7 +1547,7 @@ export const Login = () => {
                       borderRadius: '12px',
                       padding: '13px 20px',
                       fontFamily: "'Plus Jakarta Sans', sans-serif",
-                      fontSize: '14.5px',
+                      fontSize: '15px',
                       fontWeight: 600,
                       cursor: submitting ? 'wait' : 'pointer',
                       display: 'flex',

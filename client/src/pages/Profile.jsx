@@ -55,7 +55,7 @@ export const Profile = () => {
     <VaultLayout section="Clinical Vault" breadcrumb="Profile & Custody">
       <main className="container" style={{ paddingTop: '32px', paddingBottom: '56px', maxWidth: '840px' }}>
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '35px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '28px' }}>
           <div>
             <span className="eyebrow-label">PATIENT IDENTIFICATION</span>
             <h1
@@ -74,13 +74,36 @@ export const Profile = () => {
             </p>
           </div>
 
-          <button
-            onClick={() => setShowEmergencyModal(true)}
-            className="btn-secondary-tint"
-            style={{ padding: '11px 18px', fontSize: '13px' }}
-          >
-            Preview Emergency Card
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setShowEmergencyModal(true)}
+              className="btn-secondary-tint"
+              style={{ padding: '11px 18px', fontSize: '13px' }}
+            >
+              Preview Emergency Card
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px',
+                padding: '10px 18px',
+                borderRadius: '999px',
+                border: '1px solid #f0c9c6',
+                backgroundColor: '#fef2f2',
+                color: '#991b1b',
+                fontSize: '13px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <LogOut size={15} />
+              <span>Log out</span>
+            </button>
+          </div>
         </div>
 
         {savedNotice && (

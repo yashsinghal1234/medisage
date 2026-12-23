@@ -35,6 +35,7 @@ const { authLimiter } = require('../middleware/security');
 const auditTrail = require('../services/auditTrail');
 const mailer = require('../services/mailer');
 const { GoogleAuthError, isGoogleConfigured, verifyGoogleCredential } = require('../services/googleAuth');
+const { AppleAuthError, isAppleConfigured, verifyAppleCredential } = require('../services/appleAuth');
 
 const router = express.Router();
 const JWT_SECRET = config.JWT_SECRET;
@@ -514,6 +515,107 @@ router.post('/logout', authMiddleware, async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
+});
+
+// ------------------------------------------------------------------
+// 5b. APPLE AUTHENTICATION (Sign in with Apple)
+// ------------------------------------------------------------------
+router.post('/apple', authRate(), async (req, res) => {
+  try {
+    const { identityToken, user: appleUserInfo } = req.body || {};
+    const extraName = [appleUserInfo?.name?.firstName, appleUserInfo?.name?.lastName]
+      .filter(Boolean)
+      .join(' ')
+      .trim();
+
+    const appleProfile = await verifyAppleCredential(identityToken, {
+      name: extraName || (typeof req.body?.name === 'string' ? req.body.name : ''),
+    });
+
+    const cleanEmail = appleProfile.email;
+    const randomPasswordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), BCRYPT_ROUNDS);
+
+    if (mongoReady()) {
+      try {
+        let user = await User.findOne({ $or: [{ appleId: appleProfile.appleId }, { email: cleanEmail }] });
+        if (!user) {
+          user = new User({
+            name: appleProfile.name,
+            email: cleanEmail,
+            password: randomPasswordHash,
+            role: 'patient',
+            appleId: appleProfile.appleId,
+            authProvider: 'apple',
+            bloodGroup: 'O+ Positive',
+            allergies: [],
+            chronicConditions: [],
+            emergencyContact: { name: 'Emergency Contact', relationship: 'Family', phone: '' },
+          });
+          await user.save();
+        } else if (!user.appleId) {
+          user.appleId = appleProfile.appleId;
+          await user.save();
+        }
+        clearLoginFailures(user);
+        await user.save();
+
+        const tokens = await issueTokens(user);
+        audit({ req, userId: user._id, action: 'apple_login', meta: { role: user.role || 'patient', mode: 'mongodb' } });
+        return res.json({
+          message: 'Apple authentication successful',
+          ...tokenCookies(res, tokens),
+          user: publicProfile(user, user.role || 'patient'),
+        });
+      } catch (mongoErr) {
+        console.warn('MongoDB Apple Auth failed, using local store fallback:', mongoErr.message);
+      }
+    }
+
+    // Local JSON store fallback
+    const localUsers = getLocalUsers();
+    let user =
+      localUsers.find((u) => u.appleId === appleProfile.appleId) ||
+      localUsers.find((u) => u.email.toLowerCase() === cleanEmail);
+
+    if (!user) {
+      user = {
+        _id: 'user-apple-' + Date.now(),
+        name: appleProfile.name,
+        email: cleanEmail,
+        password: randomPasswordHash,
+        role: 'patient',
+        appleId: appleProfile.appleId,
+        authProvider: 'apple',
+        bloodGroup: 'O+ Positive',
+        allergies: [],
+        chronicConditions: [],
+        emergencyContact: { name: 'Emergency Contact', relationship: 'Family', phone: '' },
+        createdAt: new Date().toISOString(),
+      };
+      localUsers.push(user);
+    } else if (!user.appleId) {
+      user.appleId = appleProfile.appleId;
+    }
+    clearLoginFailures(user);
+    saveLocalUsers(localUsers);
+
+    const tokens = await issueTokens(user);
+    audit({ req, userId: user._id, action: 'apple_login', meta: { role: user.role || 'patient', mode: 'local' } });
+    return res.json({
+      message: 'Apple authentication successful',
+      ...tokenCookies(res, tokens),
+      user: sanitizeUser(user),
+    });
+  } catch (err) {
+    if (err instanceof AppleAuthError) {
+      return res.status(err.status || 401).json({ error: err.message });
+    }
+    return res.status(500).json({ error: err.message || 'Apple authentication error' });
+  }
+});
+
+router.get('/apple/status', (_req, res) => {
+  res.json({ configured: isAppleConfigured() });
 });
 
 // ------------------------------------------------------------------

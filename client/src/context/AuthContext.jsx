@@ -189,6 +189,12 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  const loginWithApple = async (appleData) => {
+    const data = await authService.appleAuth(appleData);
+    setUser(data.user);
+    return data;
+  };
+
   const logout = async () => {
     await authService.logout();
     setUser(null);
@@ -237,6 +243,7 @@ export const AuthProvider = ({ children }) => {
         register,
         loginDemo,
         loginWithGoogle,
+        loginWithApple,
         logout,
         updateProfile,
       }}

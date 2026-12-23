@@ -289,6 +289,20 @@ export const authService = {
     }
   },
 
+  async appleAuth(appleData) {
+    try {
+      const res = await api.post('/auth/apple', appleData);
+      if (res.data && res.data.token) {
+        localStorage.removeItem('medisage_token');
+        localStorage.setItem('medisage_user', JSON.stringify(res.data.user));
+        return res.data;
+      }
+      throw new Error(res.data?.error || 'Apple authentication failed');
+    } catch (err) {
+      throw new Error(extractApiError(err, 'Apple authentication failed.'));
+    }
+  },
+
   async loginDemo() {
     try {
       const res = await api.post('/auth/demo');

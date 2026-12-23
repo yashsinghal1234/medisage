@@ -47,6 +47,9 @@ const userSchema = new mongoose.Schema({
   googleId: {
     type: String,
   },
+  appleId: {
+    type: String,
+  },
   authProvider: {
     type: String,
     default: 'local',
