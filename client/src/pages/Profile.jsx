@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Check } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Check, LogOut } from 'lucide-react';
 import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge, PrimaryButton } from '../components/PillBadge';
 import { EmergencyModal } from '../components/EmergencyModal';
 import { useAuth } from '../context/AuthContext';
 
 export const Profile = () => {
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, logout } = useAuth();
+  const navigate = useNavigate();
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
   const [formData, setFormData] = useState({
@@ -39,6 +41,14 @@ export const Profile = () => {
     updateProfile(updated);
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 3000);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } finally {
+      navigate('/login', { replace: true });
+    }
   };
 
   return (
@@ -282,7 +292,28 @@ export const Profile = () => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '14px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={handleLogout}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '12px 20px',
+                borderRadius: '999px',
+                border: '1px solid #f0c9c6',
+                backgroundColor: '#fef2f2',
+                color: '#991b1b',
+                fontSize: '14px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <LogOut size={16} />
+              <span>Log out</span>
+            </button>
+
             <PrimaryButton type="submit">
               Save Medical Identity
             </PrimaryButton>
