@@ -4,7 +4,7 @@ import {
   Folder, List as ListIcon, Search, ArrowLeft, Eye, Download, 
   Sparkles, X, ChevronRight, ShieldCheck, Heart, Pill, 
   Activity, FileText, FlaskConical, Scan, Dna, Stethoscope, 
-  Upload as UploadIcon, ShieldAlert, ArrowUpRight, Lock, Plus
+  Upload as UploadIcon, ShieldAlert, ArrowUpRight, Lock, Plus, Calendar, CreditCard
 } from 'lucide-react';
 import { documentService } from '../services/api';
 import { DocumentProvenanceViewer } from '../components/DocumentProvenanceViewer';
@@ -186,43 +186,25 @@ export const MyScans = () => {
       <div
         className="mobile-app-view"
         style={{
-          backgroundColor: '#faf8f5',
+          backgroundColor: '#fbf8f2',
           backgroundImage:
-            'linear-gradient(to right, rgba(15, 62, 23, 0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 62, 23, 0.035) 1px, transparent 1px)',
-          backgroundSize: '22px 22px',
-          minHeight: '100%',
-          padding: '20px 18px 28px',
-          color: '#0f3e17',
+            'linear-gradient(to right, #ede8df 1px, transparent 1px), linear-gradient(to bottom, #ede8df 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+          minHeight: '100vh',
+          padding: '22px 18px 26px',
+          color: '#161616',
+          fontFamily: 'var(--font-sans)',
+          boxSizing: 'border-box',
         }}
       >
-        {/* Top Eyebrow & Title */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-          <span style={{ fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.12em', color: '#5c7861', textTransform: 'uppercase' }}>
-            YOUR DOCUMENTS
-          </span>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event('medisage:open-mobile-menu'))}
-            style={{
-              background: '#eef4ef',
-              border: '1px solid #d5e3d7',
-              borderRadius: '999px',
-              padding: '4px 10px',
-              fontSize: '11.5px',
-              fontWeight: 600,
-              color: '#0f3e17',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-            }}
-          >
-            <Lock size={11} /> Menu
-          </button>
+        {/* Top Eyebrow */}
+        <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase', marginBottom: '2px' }}>
+          YOUR DOCUMENTS
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-          <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '34px', fontWeight: 500, color: '#0f3e17', margin: 0, lineHeight: 1.1 }}>
+        {/* Title + Yellow + Upload Pill */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+          <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: '36px', fontWeight: 800, color: '#161616', margin: 0, lineHeight: 1.05, letterSpacing: '-0.03em' }}>
             Vault
           </h1>
           <Link
@@ -230,23 +212,25 @@ export const MyScans = () => {
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '5px',
-              backgroundColor: '#a9d4b2',
-              color: '#0f3e17',
+              gap: '6px',
+              backgroundColor: '#f6e472',
+              color: '#161616',
               borderRadius: '999px',
-              padding: '8px 14px',
-              fontSize: '12.5px',
+              padding: '10px 18px',
+              fontSize: '14px',
               fontWeight: 700,
               textDecoration: 'none',
+              boxShadow: '0 2px 6px rgba(0, 0, 0, 0.06)',
             }}
           >
-            <Plus size={14} /> Upload
+            <Plus size={16} strokeWidth={2.5} />
+            <span>Upload</span>
           </Link>
         </div>
 
         {/* Search Input */}
-        <div style={{ position: 'relative', marginBottom: '18px' }}>
-          <Search size={15} color="#6b8270" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)' }} />
+        <div style={{ position: 'relative', marginBottom: '20px' }}>
+          <Search size={18} color="#6e6a62" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)' }} />
           <input
             type="text"
             value={searchQuery}
@@ -255,34 +239,35 @@ export const MyScans = () => {
             style={{
               width: '100%',
               boxSizing: 'border-box',
-              backgroundColor: '#ffffff',
-              border: '1px solid #dce6de',
-              borderRadius: '14px',
-              padding: '11px 14px 11px 38px',
-              fontSize: '13.5px',
-              color: '#0f3e17',
+              backgroundColor: '#faf7f1',
+              border: '1px solid #e6e0d5',
+              borderRadius: '18px',
+              padding: '13px 16px 13px 44px',
+              fontSize: '15px',
+              color: '#161616',
               outline: 'none',
+              fontFamily: 'var(--font-sans)',
             }}
           />
         </div>
 
         {/* Folders Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-          <span style={{ fontSize: '15px', fontWeight: 700, color: '#0f3e17' }}>Folders</span>
-          <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#5c7861' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+          <span style={{ fontSize: '18px', fontWeight: 700, color: '#161616' }}>Folders</span>
+          <span style={{ fontSize: '14px', fontWeight: 500, color: '#6e6a62' }}>
             {documents.length} {documents.length === 1 ? 'file' : 'files'}
           </span>
         </div>
 
-        {/* 2-Column Botanical Folder Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px', marginBottom: '16px' }}>
+        {/* 2-Column 3D Pastel Folder Grid */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16px 14px', marginBottom: '20px' }}>
           {[
-            { id: 'lab-report', label: 'Lab results', filter: 'Lab Panels', bg: '#e3f1df', tab: '#a9d4b2', text: '#0f3e17', Icon: FlaskConical },
-            { id: 'prescription', label: 'Prescriptions', filter: 'Prescriptions', bg: '#ddebf0', tab: '#b6ced5', text: '#163b47', Icon: Pill },
-            { id: 'scan', label: 'Imaging', filter: 'Radiology Scans', bg: '#f4e8d8', tab: '#e2c49b', text: '#5c3c10', Icon: Scan },
-            { id: 'discharge-summary', label: 'Visit notes', filter: 'Discharge', bg: '#e5e9f4', tab: '#c4cde8', text: '#243154', Icon: FileText },
-            { id: 'insurance', label: 'Insurance', filter: 'All', bg: '#dff0ea', tab: '#a5d4c4', text: '#0f4434', Icon: ShieldCheck },
-            { id: 'other', label: 'Other files', filter: 'All', bg: '#f3e5eb', tab: '#debac9', text: '#542337', Icon: Folder },
+            { id: 'lab-report', label: 'Lab results', filter: 'Lab Panels', front: '#f7e272', back: '#d4b84a', Icon: FlaskConical },
+            { id: 'prescription', label: 'Prescriptions', filter: 'Prescriptions', front: '#c2defd', back: '#8cb8ea', Icon: Pill },
+            { id: 'scan', label: 'Imaging', filter: 'Radiology Scans', front: '#fbd2b3', back: '#e1a47e', Icon: Scan },
+            { id: 'discharge-summary', label: 'Visit notes', filter: 'Discharge', front: '#ddd1f8', back: '#b19ee0', Icon: Calendar },
+            { id: 'insurance', label: 'Insurance', filter: 'All', front: '#c2ecd4', back: '#88cba6', Icon: CreditCard },
+            { id: 'other', label: 'Other files', filter: 'All', front: '#f7c5d3', back: '#d992a8', Icon: FileText },
           ].map((folder) => {
             const FolderIcon = folder.Icon;
             const count =
@@ -299,100 +284,173 @@ export const MyScans = () => {
                 onClick={() => setActiveFilter(isSelected ? 'All' : folder.filter)}
                 style={{
                   position: 'relative',
+                  width: '100%',
                   textAlign: 'left',
-                  backgroundColor: folder.bg,
-                  border: isSelected ? `2px solid ${folder.text}` : '1px solid rgba(15, 62, 23, 0.08)',
-                  borderRadius: '18px',
-                  padding: '28px 14px 14px',
+                  background: 'transparent',
+                  border: 'none',
+                  padding: '22px 0 0',
                   cursor: 'pointer',
-                  overflow: 'hidden',
-                  boxShadow: '0 4px 12px rgba(15, 62, 23, 0.05)',
+                  fontFamily: 'var(--font-sans)',
+                  transform: isSelected ? 'translateY(-2px)' : 'none',
+                  transition: 'transform 0.15s ease',
                 }}
               >
-                {/* Folder top tab + peeking paper strip */}
+                {/* Back folder tab + body */}
                 <div
                   style={{
                     position: 'absolute',
-                    top: 0,
+                    top: '4px',
                     left: 0,
-                    width: '48%',
-                    height: '12px',
-                    backgroundColor: folder.tab,
-                    borderBottomRightRadius: '10px',
+                    right: 0,
+                    height: '46px',
+                    backgroundColor: folder.back,
+                    borderRadius: '14px 14px 0 0',
                   }}
-                />
+                >
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: '40%',
+                      right: 0,
+                      height: '12px',
+                      backgroundColor: '#fbf8f2',
+                      borderBottomLeftRadius: '10px',
+                    }}
+                  />
+                </div>
+
+                {/* Left peeking white document sheet */}
                 <div
                   style={{
                     position: 'absolute',
-                    top: '8px',
-                    right: '14px',
-                    width: '44px',
-                    height: '16px',
-                    backgroundColor: 'rgba(255,255,255,0.75)',
-                    borderRadius: '4px',
-                    transform: 'rotate(4deg)',
+                    top: '2px',
+                    left: '14%',
+                    width: '40%',
+                    height: '44px',
+                    backgroundColor: '#ffffff',
+                    borderRadius: '7px',
+                    transform: 'rotate(-8deg)',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
+                    padding: '8px 7px',
+                    boxSizing: 'border-box',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
                   }}
-                />
-                <div style={{ fontSize: '14.5px', fontWeight: 700, color: folder.text, marginBottom: '4px' }}>
-                  {folder.label}
+                >
+                  <div style={{ height: '3px', width: '78%', backgroundColor: '#6d6d72', borderRadius: '2px' }} />
+                  <div style={{ height: '3px', width: '62%', backgroundColor: '#9b9ba0', borderRadius: '2px' }} />
+                  <div style={{ height: '3px', width: '82%', backgroundColor: '#c7c7cc', borderRadius: '2px' }} />
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '12px', fontWeight: 600, color: folder.text, opacity: 0.78 }}>
-                    {count} {count === 1 ? 'file' : 'files'}
-                  </span>
-                  <FolderIcon size={15} color={folder.text} style={{ opacity: 0.7 }} />
+
+                {/* Right peeking white document sheet with mini icon */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '1px',
+                    right: '14%',
+                    width: '40%',
+                    height: '44px',
+                    backgroundColor: '#ffffff',
+                    borderRadius: '7px',
+                    transform: 'rotate(7deg)',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    justifyContent: 'center',
+                    paddingTop: '7px',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  <FolderIcon size={17} color="#505056" strokeWidth={1.8} />
+                </div>
+
+                {/* Front folder flap */}
+                <div
+                  style={{
+                    position: 'relative',
+                    zIndex: 2,
+                    backgroundColor: folder.front,
+                    borderRadius: '14px',
+                    padding: '22px 15px 15px',
+                    minHeight: '86px',
+                    boxSizing: 'border-box',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    boxShadow: isSelected
+                      ? '0 0 0 2px #161616, 0 8px 18px rgba(0, 0, 0, 0.08)'
+                      : '0 4px 12px rgba(0, 0, 0, 0.05)',
+                  }}
+                >
+                  <div style={{ fontSize: '15.5px', fontWeight: 700, color: '#161616', lineHeight: 1.2 }}>
+                    {folder.label}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px' }}>
+                    <span style={{ fontSize: '13px', fontWeight: 500, color: '#3b3a36' }}>
+                      {count} {count === 1 ? 'file' : 'files'}
+                    </span>
+                    <FolderIcon size={20} color="#343330" strokeWidth={1.8} />
+                  </div>
                 </div>
               </button>
             );
           })}
         </div>
 
-        {/* Filtered Documents List (shown when searching or folder tapped or if docs exist) */}
-        {(searchQuery || activeFilter !== 'All' || displayedDocs.length > 0) && (
+        {/* Filtered Documents List (shown when searching or folder tapped) */}
+        {(searchQuery || activeFilter !== 'All') && (
           <div style={{ marginBottom: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#0f3e17' }}>
-                {activeFilter === 'All' ? 'All documents' : activeFilter}
+              <span style={{ fontSize: '14px', fontWeight: 700, color: '#161616' }}>
+                {activeFilter === 'All' ? 'Search results' : activeFilter}
               </span>
               {activeFilter !== 'All' && (
                 <button
                   type="button"
                   onClick={() => setActiveFilter('All')}
-                  style={{ background: 'none', border: 'none', fontSize: '12px', fontWeight: 600, color: '#0f3e17', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', fontSize: '12.5px', fontWeight: 600, color: '#161616', cursor: 'pointer', padding: 0 }}
                 >
-                  Show all
+                  Clear filter
                 </button>
               )}
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {displayedDocs.slice(0, 6).map((doc) => (
-                <div
-                  key={doc._id}
-                  onClick={() => setActiveDocForViewer(doc)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '10px',
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #e4ece6',
-                    borderRadius: '14px',
-                    padding: '11px 13px',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#0f3e17', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {doc.title}
+            {displayedDocs.length === 0 ? (
+              <div style={{ backgroundColor: '#faf7f1', border: '1px solid #e6e0d5', borderRadius: '14px', padding: '14px', fontSize: '13px', color: '#6e6a62', textAlign: 'center' }}>
+                No matching documents in this folder.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {displayedDocs.slice(0, 8).map((doc) => (
+                  <div
+                    key={doc._id}
+                    onClick={() => setActiveDocForViewer(doc)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '10px',
+                      backgroundColor: '#ffffff',
+                      border: '1px solid #e6e0d5',
+                      borderRadius: '14px',
+                      padding: '11px 13px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#161616', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {doc.title}
+                      </div>
+                      <div style={{ fontSize: '11.5px', color: '#6e6a62' }}>
+                        {doc.documentType} · {new Date(doc.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      </div>
                     </div>
-                    <div style={{ fontSize: '11.5px', color: '#5c7861' }}>
-                      {doc.documentType} · {new Date(doc.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                    </div>
+                    <ChevronRight size={15} color="#8a857c" />
                   </div>
-                  <ChevronRight size={15} color="#7e9683" />
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -401,31 +459,35 @@ export const MyScans = () => {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '10px',
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2ebe4',
-            borderRadius: '14px',
-            padding: '12px 14px',
+            gap: '14px',
+            backgroundColor: '#faf7f1',
+            border: '1px solid #e8e2d8',
+            borderRadius: '20px',
+            padding: '15px 16px',
           }}
         >
           <div
             style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '10px',
-              backgroundColor: '#e8f2ea',
+              width: '40px',
+              height: '40px',
+              borderRadius: '13px',
+              backgroundColor: '#e7e0f7',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#0f3e17',
+              color: '#4f3a84',
               flexShrink: 0,
             }}
           >
-            <Lock size={14} />
+            <Lock size={19} strokeWidth={2} />
           </div>
           <div>
-            <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#0f3e17' }}>You control what you share</div>
-            <div style={{ fontSize: '11.5px', color: '#5c7861' }}>Choose which files to send.</div>
+            <div style={{ fontSize: '15px', fontWeight: 700, color: '#161616', lineHeight: 1.25 }}>
+              You control what you share
+            </div>
+            <div style={{ fontSize: '13px', color: '#6e6a62', marginTop: '2px' }}>
+              Choose which files to send.
+            </div>
           </div>
         </div>
       </div>

@@ -253,8 +253,8 @@ export const VaultLayout = ({
                 fontSize: '12.5px',
                 fontWeight: 600,
                 textDecoration: 'none',
-                backgroundColor: tab.active ? '#0f3e17' : 'transparent',
-                color: tab.active ? '#ffffff' : '#58705e',
+                backgroundColor: tab.active ? '#161616' : 'transparent',
+                color: tab.active ? '#ffffff' : '#3a3936',
                 transition: 'all 0.18s ease',
                 whiteSpace: 'nowrap',
               }}
