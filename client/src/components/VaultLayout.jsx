@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronRight, Menu, X, Home, Folder, Sparkles } from 'lucide-react';
+import { ChevronRight, Menu, X, Home, Folder, Sparkles, Clock, ShieldCheck } from 'lucide-react';
 import { VaultSidebar } from './VaultSidebar';
 import { Footer } from './Footer';
 import { EmergencyModal } from './EmergencyModal';
@@ -214,30 +214,36 @@ export const VaultLayout = ({
         </div>
       </div>
 
-      {/* Mobile Floating Bottom Tab Bar (Today / Vault / Ask AI) */}
+      {/* Mobile Floating Bottom Tab Bar (Today / Vault / Ask AI / Timeline / Insurance) */}
       <nav
         aria-label="Mobile Vault Navigation"
         className="mobile-bottom-dock"
         style={{
           position: 'fixed',
-          bottom: '14px',
+          bottom: '12px',
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 900,
-          backgroundColor: 'rgba(255, 255, 255, 0.96)',
-          backdropFilter: 'blur(12px)',
-          border: '1px solid #dce6de',
+          width: 'calc(100vw - 20px)',
+          maxWidth: '420px',
+          boxSizing: 'border-box',
+          backgroundColor: 'rgba(255, 255, 255, 0.97)',
+          backdropFilter: 'blur(14px)',
+          border: '1px solid #e6e0d5',
           borderRadius: '999px',
           padding: '5px',
-          boxShadow: '0 10px 30px rgba(15, 62, 23, 0.14)',
+          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.14)',
           alignItems: 'center',
-          gap: '4px',
+          justifyContent: 'space-between',
+          gap: '2px',
         }}
       >
         {[
           { label: 'Today', to: '/dashboard', icon: Home, active: location.pathname === '/dashboard' },
           { label: 'Vault', to: '/my-scans', icon: Folder, active: location.pathname === '/my-scans' },
           { label: 'Ask AI', to: '/ai-insights', icon: Sparkles, active: location.pathname === '/ai-insights' },
+          { label: 'Timeline', to: '/timeline', icon: Clock, active: location.pathname === '/timeline' },
+          { label: 'Insurance', to: '/insurance', icon: ShieldCheck, active: location.pathname === '/insurance' },
         ].map((tab) => {
           const Icon = tab.icon;
           return (
@@ -245,21 +251,25 @@ export const VaultLayout = ({
               key={tab.to}
               to={tab.to}
               style={{
-                display: 'inline-flex',
+                flex: 1,
+                minWidth: 0,
+                display: 'flex',
+                flexDirection: 'column',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '9px 16px',
+                justifyContent: 'center',
+                gap: '3px',
+                padding: '7px 4px',
                 borderRadius: '999px',
-                fontSize: '12.5px',
-                fontWeight: 600,
+                fontSize: '10.5px',
+                fontWeight: tab.active ? 700 : 600,
                 textDecoration: 'none',
                 backgroundColor: tab.active ? '#161616' : 'transparent',
-                color: tab.active ? '#ffffff' : '#3a3936',
+                color: tab.active ? '#ffffff' : '#4b4554',
                 transition: 'all 0.18s ease',
                 whiteSpace: 'nowrap',
               }}
             >
-              <Icon size={15} />
+              <Icon size={16} strokeWidth={tab.active ? 2.2 : 1.9} />
               <span>{tab.label}</span>
             </Link>
           );
@@ -282,10 +292,10 @@ export const VaultLayout = ({
           .vault-topbar { padding: 12px 16px !important; }
         }
         @media (max-width: 768px) {
-          .mobile-bottom-dock { display: inline-flex !important; }
+          .mobile-bottom-dock { display: flex !important; }
           .vault-footer-wrap { display: none !important; }
-          .vault-topbar-hide-mobile { display: none !important; }
-          .vault-content-wrap { padding-bottom: 84px; }
+          .vault-topbar { display: none !important; }
+          .vault-content-wrap { padding-bottom: 84px; background-color: #fbf8f2; }
         }
       `}</style>
     </div>

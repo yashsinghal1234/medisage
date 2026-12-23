@@ -75,7 +75,91 @@ export const Timeline = () => {
   const latestEgfr = findLatestBiomarker(['egfr', 'gfr', 'filtration']);
 
   return (
-    <VaultLayout section="Clinical Vault" breadcrumb="Clinical Timeline">
+    <VaultLayout section="Clinical Vault" breadcrumb="Clinical Timeline" hideMobileTopbar>
+      {/* ================= MOBILE TIMELINE VIEW (<= 768px) ================= */}
+      <div
+        className="mobile-app-view"
+        style={{
+          backgroundColor: '#fbf8f2',
+          minHeight: '100vh',
+          padding: '22px 18px 26px',
+          color: '#161616',
+          fontFamily: 'var(--font-sans)',
+          boxSizing: 'border-box',
+        }}
+      >
+        <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase', marginBottom: '2px' }}>
+          HEALTH HISTORY
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+          <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: '34px', fontWeight: 800, color: '#161616', margin: 0, lineHeight: 1.05, letterSpacing: '-0.03em' }}>
+            Timeline
+          </h1>
+          <span style={{ backgroundColor: '#e6dffd', color: '#1b1724', borderRadius: '999px', padding: '6px 12px', fontSize: '12px', fontWeight: 700 }}>
+            {events.length} {events.length === 1 ? 'record' : 'records'}
+          </span>
+        </div>
+
+        {/* Vital Snapshot Chips */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px', marginBottom: '18px' }}>
+          {[
+            { label: 'BP', val: latestBp?.value || '—', bg: '#e6dffd' },
+            { label: 'HbA1c', val: latestHba1c?.value || '—', bg: '#d1f0df' },
+            { label: 'eGFR', val: latestEgfr?.value || '—', bg: '#c2defd' },
+          ].map((m) => (
+            <div key={m.label} style={{ backgroundColor: m.bg, borderRadius: '16px', padding: '11px 10px', textAlign: 'center' }}>
+              <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#4b4554', textTransform: 'uppercase' }}>{m.label}</div>
+              <div style={{ fontSize: '15px', fontWeight: 800, color: '#161616', marginTop: '2px' }}>{m.val}</div>
+            </div>
+          ))}
+        </div>
+
+        {events.length === 0 ? (
+          <div style={{ backgroundColor: '#faf7f1', border: '1px solid #e6e0d5', borderRadius: '18px', padding: '24px 16px', textAlign: 'center', fontSize: '13.5px', color: '#6e6a62' }}>
+            No timeline events yet. Upload a lab report, scan, or prescription to build your longitudinal record.
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {events.map((ev, idx) => {
+              const colors = ['#e6dffd', '#d1f0df', '#fbd2b3', '#c2defd'];
+              return (
+                <div
+                  key={idx}
+                  style={{
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #e6e0d5',
+                    borderRadius: '18px',
+                    padding: '14px 15px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#6e6a62' }}>{ev.date}</span>
+                    <span style={{ backgroundColor: colors[idx % colors.length], color: '#161616', fontSize: '11px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', textTransform: 'capitalize' }}>
+                      {ev.status}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '15px', fontWeight: 700, color: '#161616', marginBottom: '3px' }}>{ev.title}</div>
+                  <div style={{ fontSize: '12.5px', color: '#6e6a62', marginBottom: ev.readings?.length ? '8px' : 0 }}>
+                    {ev.doctor} · {ev.hospital}
+                  </div>
+                  {ev.readings?.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      {ev.readings.slice(0, 3).map((r, ri) => (
+                        <span key={ri} style={{ backgroundColor: '#faf7f1', border: '1px solid #e6e0d5', borderRadius: '10px', padding: '4px 8px', fontSize: '11.5px', fontWeight: 600, color: '#161616' }}>
+                          {r.label}: {r.val}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* ================= DESKTOP TIMELINE (> 768px) ================= */}
+      <div className="desktop-only-view">
       <main className="container" style={{ paddingTop: '32px', paddingBottom: '56px', maxWidth: '1240px' }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '20px', marginBottom: '35px' }}>
@@ -326,6 +410,7 @@ export const Timeline = () => {
           </div>
         </div>
       </main>
+      </div>
     </VaultLayout>
   );
 };

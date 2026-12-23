@@ -240,28 +240,47 @@ export const Dashboard = () => {
                 </h1>
               </div>
 
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new Event('medisage:open-mobile-menu'))}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  backgroundColor: '#2d2836',
-                  color: '#f4f1f8',
-                  border: '1px solid #3c3548',
-                  borderRadius: '999px',
-                  padding: '8px 15px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  marginTop: '6px',
-                  fontFamily: 'var(--font-sans)',
-                }}
-              >
-                <Lock size={13} />
-                <span>My vault</span>
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
+                <Link
+                  to="/my-scans"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    backgroundColor: '#2d2836',
+                    color: '#f4f1f8',
+                    border: '1px solid #3c3548',
+                    borderRadius: '999px',
+                    padding: '8px 14px',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    fontFamily: 'var(--font-sans)',
+                  }}
+                >
+                  <Lock size={13} />
+                  <span>My vault</span>
+                </Link>
+                <Link
+                  to="/profile"
+                  aria-label="Profile & Logout"
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '999px',
+                    backgroundColor: '#e6dffd',
+                    color: '#1b1724',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '13px',
+                    fontWeight: 700,
+                    textDecoration: 'none',
+                  }}
+                >
+                  {userInitial}
+                </Link>
+              </div>
             </div>
 
             <div style={{ fontSize: '20px', fontWeight: 700, color: '#ffffff', margin: '0 0 3px', letterSpacing: '-0.01em' }}>
@@ -391,16 +410,92 @@ export const Dashboard = () => {
             </div>
           </div>
 
-          {/* Bottom Cream Sheet: Recent Records */}
+          {/* Bottom Cream Sheet: Quick Passes + Recent Records */}
           <div
             style={{
               flex: 1,
               backgroundColor: '#fbf8f2',
               borderTopLeftRadius: '28px',
               borderTopRightRadius: '28px',
-              padding: '22px 20px 28px',
+              padding: '20px 20px 28px',
             }}
           >
+            {/* FHIR Passport & 1-Click ICE Pass Buttons */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '20px' }}>
+              <button
+                type="button"
+                onClick={() => setShowPassportModal(true)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #e6e0d5',
+                  borderRadius: '16px',
+                  padding: '11px 12px',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  fontFamily: 'var(--font-sans)',
+                }}
+              >
+                <div
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '11px',
+                    backgroundColor: '#d1f0df',
+                    color: '#163d28',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <ShieldCheck size={18} />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#161616', lineHeight: 1.2 }}>FHIR Passport</div>
+                  <div style={{ fontSize: '11px', color: '#6e6a62', marginTop: '1px' }}>Export & share</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowEmergencyModal(true)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #f0d7d5',
+                  borderRadius: '16px',
+                  padding: '11px 12px',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  fontFamily: 'var(--font-sans)',
+                }}
+              >
+                <div
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '11px',
+                    backgroundColor: '#fde4e2',
+                    color: '#991b1b',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <ShieldAlert size={18} />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#161616', lineHeight: 1.2 }}>1-Click ICE</div>
+                  <div style={{ fontSize: '11px', color: '#6e6a62', marginTop: '1px' }}>Emergency card</div>
+                </div>
+              </button>
+            </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
               <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: '20px', fontWeight: 700, color: '#161616', margin: 0, letterSpacing: '-0.02em' }}>
                 Recent records

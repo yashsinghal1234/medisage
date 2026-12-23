@@ -35,7 +35,78 @@ export const Insurance = () => {
   };
 
   return (
-    <VaultLayout section="Clinical Vault" breadcrumb="Insurance Matcher">
+    <VaultLayout section="Clinical Vault" breadcrumb="Insurance Matcher" hideMobileTopbar>
+      {/* ================= MOBILE INSURANCE VIEW (<= 768px) ================= */}
+      <div
+        className="mobile-app-view"
+        style={{
+          backgroundColor: '#fbf8f2',
+          minHeight: '100vh',
+          padding: '22px 18px 26px',
+          color: '#161616',
+          fontFamily: 'var(--font-sans)',
+          boxSizing: 'border-box',
+        }}
+      >
+        <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase', marginBottom: '2px' }}>
+          COVERAGE MATCHING
+        </div>
+        <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: '34px', fontWeight: 800, color: '#161616', margin: '0 0 14px', lineHeight: 1.05, letterSpacing: '-0.03em' }}>
+          Insurance
+        </h1>
+
+        {data?.summary && (
+          <div style={{ backgroundColor: '#e6dffd', borderRadius: '20px', padding: '16px', marginBottom: '16px', color: '#1b1724' }}>
+            <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>AI Coverage Brief</div>
+            <div style={{ fontSize: '13.5px', lineHeight: 1.5 }}>{data.summary}</div>
+          </div>
+        )}
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {(data?.plans || data?.recommendations || []).map((plan, idx) => {
+            const colors = ['#c2ecd4', '#c2defd', '#fbd2b3', '#ddd1f8'];
+            return (
+              <div
+                key={plan.id || idx}
+                style={{
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #e6e0d5',
+                  borderRadius: '20px',
+                  padding: '16px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px', marginBottom: '8px' }}>
+                  <div>
+                    <div style={{ fontSize: '16px', fontWeight: 800, color: '#161616' }}>{plan.name || plan.planName}</div>
+                    <div style={{ fontSize: '12.5px', color: '#6e6a62' }}>{plan.provider || plan.insurer || 'Health Coverage'}</div>
+                  </div>
+                  {(plan.matchScore || plan.score) && (
+                    <span style={{ backgroundColor: colors[idx % colors.length], color: '#161616', fontSize: '11.5px', fontWeight: 800, padding: '4px 10px', borderRadius: '999px', whiteSpace: 'nowrap' }}>
+                      {plan.matchScore || plan.score}% match
+                    </span>
+                  )}
+                </div>
+                {(plan.premium || plan.monthlyPremium) && (
+                  <div style={{ fontSize: '14px', fontWeight: 700, color: '#161616', marginBottom: '6px' }}>
+                    {plan.premium || plan.monthlyPremium}
+                  </div>
+                )}
+                {plan.reason && (
+                  <div style={{ fontSize: '13px', color: '#4b4554', lineHeight: 1.45 }}>{plan.reason}</div>
+                )}
+              </div>
+            );
+          })}
+          {!(data?.plans || data?.recommendations || []).length && (
+            <div style={{ backgroundColor: '#faf7f1', border: '1px solid #e6e0d5', borderRadius: '18px', padding: '22px 16px', textAlign: 'center', fontSize: '13.5px', color: '#6e6a62' }}>
+              Upload a clinical record to generate AI-matched insurance plans.
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ================= DESKTOP INSURANCE (> 768px) ================= */}
+      <div className="desktop-only-view">
       <main className="container" style={{ paddingTop: '32px', paddingBottom: '56px' }}>
         {/* Header */}
         <div style={{ marginBottom: '35px' }}>
@@ -236,6 +307,7 @@ export const Insurance = () => {
           </div>
         )}
       </main>
+      </div>
     </VaultLayout>
   );
 };
