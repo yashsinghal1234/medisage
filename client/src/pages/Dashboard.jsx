@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { 
   FileText, Activity, Pill, Eye, LayoutGrid, List, 
   Search, ShieldCheck, Download, Trash2, ArrowRight, Sparkles, ChevronRight, Stethoscope,
-  X, ShieldAlert, ArrowUpRight, Check, Folder, Lock, Plus, Calendar
+  X, ShieldAlert, ArrowUpRight, Check, Folder, Lock, Plus, Calendar, CreditCard, FlaskConical
 } from 'lucide-react';
 import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge, PrimaryButton } from '../components/PillBadge';
@@ -219,271 +219,285 @@ export const Dashboard = () => {
       hideMobileTopbar
     >
       {/* ================= MOBILE TODAY VIEW (<= 768px) ================= */}
-      <div className="mobile-app-view" style={{ backgroundColor: '#0f3e17', minHeight: '100%' }}>
-        <div style={{ padding: '20px 18px 28px', color: '#ffffff' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-            <span style={{ fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.12em', color: '#a9d4b2', textTransform: 'uppercase' }}>
-              MEDISAGE VAULT
-            </span>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event('medisage:open-mobile-menu'))}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                backgroundColor: 'rgba(255, 255, 255, 0.12)',
-                color: '#ffffff',
-                border: '1px solid rgba(255, 255, 255, 0.16)',
-                borderRadius: '999px',
-                padding: '6px 12px',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              <Lock size={12} />
-              <span>My vault</span>
-            </button>
-          </div>
-
-          <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '34px', fontWeight: 500, color: '#ffffff', margin: '0 0 8px', lineHeight: 1.1 }}>
-            Today
-          </h1>
-          <p style={{ fontSize: '14.5px', fontWeight: 600, color: '#ffffff', margin: '0 0 2px' }}>
-            Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, {(user?.name || 'Patient').split(' ')[0]}.
-          </p>
-          <p style={{ fontSize: '12.5px', color: 'rgba(255, 255, 255, 0.72)', margin: '0 0 16px' }}>
-            Your health records and what's next.
-          </p>
-
-          {/* Highlight AI Brief Card */}
-          <div
-            style={{
-              backgroundColor: '#e4efe6',
-              borderRadius: '18px',
-              padding: '16px',
-              color: '#0f3e17',
-              boxShadow: '0 8px 20px rgba(0, 0, 0, 0.12)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
-              <div style={{ minWidth: 0 }}>
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    backgroundColor: '#ffffff',
-                    color: '#0f3e17',
-                    fontSize: '10.5px',
-                    fontWeight: 700,
-                    padding: '3px 9px',
-                    borderRadius: '999px',
-                    marginBottom: '8px',
-                  }}
-                >
-                  <Sparkles size={11} /> AI brief
-                </span>
-                <div style={{ fontSize: '18px', fontWeight: 700, lineHeight: 1.2, marginBottom: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {allDocuments[0]?.title || 'Preventive Care Brief'}
-                </div>
-                <div style={{ fontSize: '12px', color: '#3b5c43', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                  <Calendar size={12} />
-                  <span>
-                    {allDocuments[0]?.createdAt
-                      ? new Date(allDocuments[0].createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-                      : `${totalDocs} record${totalDocs === 1 ? '' : 's'} in vault`}
-                  </span>
-                </div>
-              </div>
-              <div
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '12px',
-                  backgroundColor: '#cfe4d3',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  color: '#0f3e17',
-                }}
-              >
-                <FileText size={18} />
-              </div>
-            </div>
-
-            <Link
-              to="/ai-insights"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                marginTop: '12px',
-                paddingTop: '10px',
-                borderTop: '1px solid rgba(15, 62, 23, 0.12)',
-                fontSize: '12.5px',
-                fontWeight: 700,
-                color: '#0f3e17',
-                textDecoration: 'none',
-              }}
-            >
-              <span>Review your health summary</span>
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          {/* Primary Action Pills */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '14px' }}>
-            <Link
-              to="/upload"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                backgroundColor: '#a9d4b2',
-                color: '#0f3e17',
-                borderRadius: '999px',
-                padding: '11px 14px',
-                fontSize: '13px',
-                fontWeight: 700,
-                textDecoration: 'none',
-              }}
-            >
-              <Plus size={15} />
-              <span>Add a record</span>
-            </Link>
-            <Link
-              to="/ai-insights"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                color: '#ffffff',
-                border: '1px solid rgba(255, 255, 255, 0.18)',
-                borderRadius: '999px',
-                padding: '11px 14px',
-                fontSize: '13px',
-                fontWeight: 600,
-                textDecoration: 'none',
-              }}
-            >
-              <Sparkles size={14} />
-              <span>Ask AI</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Bottom Cream Sheet: Recent Records */}
+      <div className="mobile-app-view">
         <div
           style={{
-            backgroundColor: '#faf8f5',
-            borderTopLeftRadius: '26px',
-            borderTopRightRadius: '26px',
-            padding: '22px 18px 24px',
-            minHeight: '42vh',
+            backgroundColor: '#151319',
+            minHeight: '100vh',
+            display: 'flex',
+            flexDirection: 'column',
+            fontFamily: 'var(--font-sans)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '21px', fontWeight: 500, color: '#0f3e17', margin: 0 }}>
-              Recent records
-            </h2>
-            <Link
-              to="/my-scans"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '12.5px', fontWeight: 600, color: '#4d6b53', textDecoration: 'none' }}
-            >
-              <span>View all</span>
-              <ChevronRight size={14} />
-            </Link>
-          </div>
+          <div style={{ padding: '22px 20px 22px', color: '#ffffff' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#a8a2b2', textTransform: 'uppercase', marginBottom: '2px' }}>
+                  MEDICAL VAULT
+                </div>
+                <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: '38px', fontWeight: 800, color: '#ffffff', margin: 0, lineHeight: 1.05, letterSpacing: '-0.03em' }}>
+                  Today
+                </h1>
+              </div>
 
-          {allDocuments.length === 0 ? (
-            <div style={{ backgroundColor: '#ffffff', border: '1px solid #e4ece6', borderRadius: '16px', padding: '22px 16px', textAlign: 'center' }}>
-              <p style={{ fontSize: '13.5px', color: '#4d6b53', margin: '0 0 12px' }}>
-                No clinical records uploaded yet.
-              </p>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event('medisage:open-mobile-menu'))}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                  backgroundColor: '#2d2836',
+                  color: '#f4f1f8',
+                  border: '1px solid #3c3548',
+                  borderRadius: '999px',
+                  padding: '8px 15px',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  marginTop: '6px',
+                  fontFamily: 'var(--font-sans)',
+                }}
+              >
+                <Lock size={13} />
+                <span>My vault</span>
+              </button>
+            </div>
+
+            <div style={{ fontSize: '20px', fontWeight: 700, color: '#ffffff', margin: '0 0 3px', letterSpacing: '-0.01em' }}>
+              Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, {(user?.name || 'Patient').split(' ')[0]}.
+            </div>
+            <p style={{ fontFamily: 'var(--font-sans)', fontSize: '13.5px', color: '#a59faf', margin: '0 0 18px' }}>
+              Your health records and what&apos;s next.
+            </p>
+
+            {/* Lavender AI Brief Card */}
+            <div
+              style={{
+                backgroundColor: '#e6dffd',
+                borderRadius: '24px',
+                padding: '18px 18px 16px',
+                color: '#1b1724',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
+                <div style={{ minWidth: 0 }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      backgroundColor: '#f6f3fe',
+                      color: '#2b2438',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      padding: '5px 12px',
+                      borderRadius: '999px',
+                      marginBottom: '12px',
+                    }}
+                  >
+                    <Sparkles size={13} /> AI brief
+                  </span>
+                  <div style={{ fontSize: '22px', fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.02em', marginBottom: '6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {allDocuments[0]?.title || 'Preventive care brief'}
+                  </div>
+                  <div style={{ fontSize: '13.5px', color: '#4f485c', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 500 }}>
+                    <Calendar size={14} />
+                    <span>
+                      {allDocuments[0]?.createdAt
+                        ? new Date(allDocuments[0].createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                        : `${totalDocs} record${totalDocs === 1 ? '' : 's'} synced`}
+                    </span>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    width: '58px',
+                    height: '58px',
+                    borderRadius: '18px',
+                    backgroundColor: '#d3c4fa',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    color: '#2f2544',
+                    transform: 'rotate(8deg)',
+                    marginTop: '6px',
+                  }}
+                >
+                  <Calendar size={26} strokeWidth={1.9} />
+                </div>
+              </div>
+
+              <Link
+                to="/ai-insights"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  marginTop: '18px',
+                  fontSize: '14.5px',
+                  fontWeight: 700,
+                  color: '#1b1724',
+                  textDecoration: 'none',
+                }}
+              >
+                <span>Review your visit checklist</span>
+                <ArrowRight size={17} strokeWidth={2.2} />
+              </Link>
+            </div>
+
+            {/* Yellow + Dark Pill Actions */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '16px' }}>
               <Link
                 to="/upload"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  backgroundColor: '#0f3e17',
-                  color: '#ffffff',
+                  justifyContent: 'center',
+                  gap: '7px',
+                  backgroundColor: '#f6e472',
+                  color: '#161616',
                   borderRadius: '999px',
-                  padding: '9px 16px',
-                  fontSize: '12.5px',
+                  padding: '13px 16px',
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                }}
+              >
+                <Plus size={16} strokeWidth={2.5} />
+                <span>Add a record</span>
+              </Link>
+              <Link
+                to="/ai-insights"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '7px',
+                  backgroundColor: '#2d2836',
+                  color: '#ffffff',
+                  border: '1px solid #3c3548',
+                  borderRadius: '999px',
+                  padding: '13px 16px',
+                  fontSize: '14px',
                   fontWeight: 600,
                   textDecoration: 'none',
                 }}
               >
-                <Plus size={14} /> Upload first record
+                <Sparkles size={15} />
+                <span>Ask AI</span>
               </Link>
             </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {allDocuments.slice(0, 5).map((doc) => {
-                const typeStyle =
-                  doc.documentType === 'lab-report'
-                    ? { bg: '#e4f0e7', color: '#0f3e17', label: 'Lab results', Icon: Activity }
-                    : doc.documentType === 'prescription'
-                    ? { bg: '#e6eef2', color: '#214b59', label: 'Prescriptions', Icon: Pill }
-                    : doc.documentType === 'scan'
-                    ? { bg: '#f4ece1', color: '#7c5318', label: 'Imaging', Icon: Eye }
-                    : { bg: '#eceae4', color: '#3b4f3f', label: 'Visit notes', Icon: FileText };
-                const Icon = typeStyle.Icon;
-                const dateLabel = doc.createdAt
-                  ? new Date(doc.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-                  : 'Recent';
-                return (
-                  <Link
-                    key={doc._id}
-                    to="/my-scans"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e7eee8',
-                      borderRadius: '16px',
-                      padding: '12px 14px',
-                      textDecoration: 'none',
-                      color: '#0f3e17',
-                    }}
-                  >
-                    <div
+          </div>
+
+          {/* Bottom Cream Sheet: Recent Records */}
+          <div
+            style={{
+              flex: 1,
+              backgroundColor: '#fbf8f2',
+              borderTopLeftRadius: '28px',
+              borderTopRightRadius: '28px',
+              padding: '22px 20px 28px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: '20px', fontWeight: 700, color: '#161616', margin: 0, letterSpacing: '-0.02em' }}>
+                Recent records
+              </h2>
+              <Link
+                to="/my-scans"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '13.5px', fontWeight: 600, color: '#4b4554', textDecoration: 'none' }}
+              >
+                <span>View all</span>
+                <ChevronRight size={15} />
+              </Link>
+            </div>
+
+            {allDocuments.length === 0 ? (
+              <div style={{ padding: '22px 16px', textAlign: 'center', backgroundColor: '#faf7f1', border: '1px solid #ece6dc', borderRadius: '16px' }}>
+                <p style={{ fontFamily: 'var(--font-sans)', fontSize: '13.5px', color: '#6e6a62', margin: '0 0 12px' }}>
+                  No clinical records uploaded yet.
+                </p>
+                <Link
+                  to="/upload"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    backgroundColor: '#161616',
+                    color: '#ffffff',
+                    borderRadius: '999px',
+                    padding: '9px 16px',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <Plus size={14} /> Upload first record
+                </Link>
+              </div>
+            ) : (
+              <div>
+                {allDocuments.slice(0, 5).map((doc, idx) => {
+                  const typeStyle =
+                    doc.documentType === 'lab-report'
+                      ? { bg: '#d1f0df', color: '#163d28', label: 'Lab results', Icon: FlaskConical }
+                      : doc.documentType === 'prescription'
+                      ? { bg: '#d9ebfe', color: '#1d3c63', label: 'Prescriptions', Icon: Pill }
+                      : doc.documentType === 'scan'
+                      ? { bg: '#fde1cc', color: '#5c3317', label: 'Imaging', Icon: Eye }
+                      : idx % 3 === 2
+                      ? { bg: '#fde1cc', color: '#5c3317', label: 'Insurance', Icon: CreditCard }
+                      : { bg: '#e7e0f7', color: '#2b2438', label: 'Visit notes', Icon: Calendar };
+                  const Icon = typeStyle.Icon;
+                  const dateLabel = doc.createdAt
+                    ? new Date(doc.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                    : 'Recent';
+                  return (
+                    <Link
+                      key={doc._id}
+                      to="/my-scans"
                       style={{
-                        width: '40px',
-                        height: '40px',
-                        borderRadius: '12px',
-                        backgroundColor: typeStyle.bg,
-                        color: typeStyle.color,
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
+                        gap: '14px',
+                        padding: '13px 0',
+                        borderBottom: idx < Math.min(allDocuments.length, 5) - 1 ? '1px solid #ede8df' : 'none',
+                        textDecoration: 'none',
+                        color: '#161616',
                       }}
                     >
-                      <Icon size={18} />
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '14px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {doc.title || 'Clinical Document'}
+                      <div
+                        style={{
+                          width: '44px',
+                          height: '44px',
+                          borderRadius: '14px',
+                          backgroundColor: typeStyle.bg,
+                          color: typeStyle.color,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Icon size={20} strokeWidth={1.9} />
                       </div>
-                      <div style={{ fontSize: '12px', color: '#5b7561', marginTop: '2px' }}>
-                        {dateLabel} · {typeStyle.label}
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: '15px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#161616' }}>
+                          {doc.title || 'Clinical Document'}
+                        </div>
+                        <div style={{ fontSize: '13px', color: '#6e6a62', marginTop: '2px' }}>
+                          {dateLabel} · {typeStyle.label}
+                        </div>
                       </div>
-                    </div>
-                    <ChevronRight size={16} color="#8aa08f" />
-                  </Link>
-                );
-              })}
-            </div>
-          )}
+                      <ChevronRight size={17} color="#7d7870" />
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

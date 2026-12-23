@@ -173,293 +173,330 @@ export const AIInsights = () => {
       <div className="mobile-app-view">
         <div
           style={{
-            backgroundColor: '#faf8f5',
+            backgroundColor: '#fbf8f2',
             minHeight: 'calc(100vh - 84px)',
             display: 'flex',
             flexDirection: 'column',
-            padding: '20px 18px 16px',
-            color: '#0f3e17',
+            padding: '22px 18px 16px',
+            color: '#161616',
+            fontFamily: 'var(--font-sans)',
             boxSizing: 'border-box',
           }}
         >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-          <span style={{ fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.12em', color: '#5c7861', textTransform: 'uppercase' }}>
-            MEDISAGE VAULT
-          </span>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event('medisage:open-mobile-menu'))}
-            style={{
-              background: '#eef4ef',
-              border: '1px solid #d5e3d7',
-              borderRadius: '999px',
-              padding: '4px 10px',
-              fontSize: '11.5px',
-              fontWeight: 600,
-              color: '#0f3e17',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-            }}
-          >
-            <Lock size={11} /> Menu
-          </button>
-        </div>
+          {/* Top Eyebrow */}
+          <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase', marginBottom: '2px' }}>
+            MEDICAL VAULT
+          </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-          <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '34px', fontWeight: 500, color: '#0f3e17', margin: 0, lineHeight: 1.1 }}>
-            Ask AI
-          </h1>
-          <button
-            type="button"
-            onClick={() => setChatMessages([])}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              backgroundColor: '#e4efe6',
-              color: '#0f3e17',
-              border: '1px solid #cce0d0',
-              borderRadius: '999px',
-              padding: '7px 13px',
-              fontSize: '12px',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            <Plus size={13} /> New chat
-          </button>
-        </div>
-
-        {/* Context Bar */}
-        <button
-          type="button"
-          onClick={() => setProvenanceOpen(true)}
-          style={{
-            width: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            backgroundColor: '#ffffff',
-            border: '1px solid #e1ebe3',
-            borderRadius: '14px',
-            padding: '10px 13px',
-            marginBottom: '16px',
-            cursor: 'pointer',
-            color: '#0f3e17',
-            fontSize: '12.5px',
-            fontWeight: 600,
-          }}
-        >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            <Lock size={13} color="#4d6b53" />
-            <span>Using: Clinical Vault Records</span>
-          </span>
-          <ChevronRight size={14} color="#7e9683" />
-        </button>
-
-        {/* Chat Thread */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '14px' }}>
-          {chatMessages.length === 0 ? (
-            <div
-              style={{
-                backgroundColor: '#e4efe6',
-                borderRadius: '18px',
-                padding: '16px',
-                color: '#0f3e17',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                <div
-                  style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '999px',
-                    backgroundColor: '#0f3e17',
-                    color: '#ffffff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Sparkles size={13} />
-                </div>
-                <span style={{ fontSize: '13.5px', fontWeight: 700 }}>Vault AI</span>
-              </div>
-              <p style={{ fontSize: '13.5px', lineHeight: 1.55, margin: '0 0 12px', color: '#1b4123' }}>
-                Ask anything about your lab panels, prescriptions, or upcoming visits. I ground answers in your uploaded records.
-              </p>
-              <button
-                type="button"
-                onClick={() => setProvenanceOpen(true)}
-                style={{
-                  width: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #d5e4d8',
-                  borderRadius: '12px',
-                  padding: '9px 12px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: '#0f3e17',
-                  cursor: 'pointer',
-                }}
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <FileText size={13} /> Source: Clinical Vault
-                </span>
-                <ChevronRight size={13} />
-              </button>
-            </div>
-          ) : (
-            chatMessages.map((msg, idx) => (
-              <div
-                key={idx}
-                style={{
-                  display: 'flex',
-                  justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start',
-                }}
-              >
-                {msg.role === 'user' ? (
-                  <div
-                    style={{
-                      maxWidth: '82%',
-                      backgroundColor: '#f2e7c9',
-                      color: '#0f3e17',
-                      borderRadius: '18px 18px 4px 18px',
-                      padding: '11px 14px',
-                      fontSize: '13.5px',
-                      fontWeight: 600,
-                      lineHeight: 1.45,
-                    }}
-                  >
-                    {msg.content}
-                  </div>
-                ) : (
-                  <div
-                    style={{
-                      maxWidth: '92%',
-                      backgroundColor: '#e4efe6',
-                      color: '#0f3e17',
-                      borderRadius: '18px 18px 18px 4px',
-                      padding: '14px',
-                      fontSize: '13.5px',
-                      lineHeight: 1.55,
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '6px', fontWeight: 700, fontSize: '12.5px' }}>
-                      <Sparkles size={13} /> Vault AI
-                    </div>
-                    <div style={{ whiteSpace: 'pre-wrap' }}>{msg.content}</div>
-                  </div>
-                )}
-              </div>
-            ))
-          )}
-
-          {chatLoading && (
-            <div style={{ backgroundColor: '#e4efe6', borderRadius: '16px', padding: '12px 14px', fontSize: '13px', color: '#3b5c43' }}>
-              Synthesizing your clinical records...
-            </div>
-          )}
-        </div>
-
-        {/* Suggestion Chips */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', marginBottom: '12px' }}>
-          {savedPrompts.slice(0, 2).map((p, i) => (
+          {/* Title + Lavender + New chat Pill */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+            <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: '36px', fontWeight: 800, color: '#161616', margin: 0, lineHeight: 1.05, letterSpacing: '-0.03em' }}>
+              Ask AI
+            </h1>
             <button
-              key={i}
               type="button"
-              onClick={() => sendPrompt(p)}
+              onClick={() => setChatMessages([])}
               style={{
-                alignSelf: 'flex-start',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                backgroundColor: '#ffffff',
-                border: '1px solid #dce6de',
+                backgroundColor: '#e9e2fb',
+                color: '#1b1724',
+                border: 'none',
                 borderRadius: '999px',
-                padding: '7px 13px',
-                fontSize: '12px',
-                fontWeight: 600,
-                color: '#2e4e35',
+                padding: '9px 15px',
+                fontSize: '13px',
+                fontWeight: 700,
                 cursor: 'pointer',
+                fontFamily: 'var(--font-sans)',
               }}
             >
-              <Sparkles size={12} color="#0f3e17" />
-              <span>{p}</span>
+              <Plus size={14} strokeWidth={2.5} />
+              <span>New chat</span>
             </button>
-          ))}
-        </div>
+          </div>
 
-        {/* Sticky Input Bar */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            sendPrompt(inputMsg);
-          }}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            backgroundColor: '#ffffff',
-            border: '1px solid #d7e3d9',
-            borderRadius: '999px',
-            padding: '6px 6px 6px 12px',
-            boxShadow: '0 4px 14px rgba(15, 62, 23, 0.06)',
-          }}
-        >
+          {/* Context Bar */}
           <button
             type="button"
             onClick={() => setProvenanceOpen(true)}
-            aria-label="Inspect sources"
-            style={{ background: 'none', border: 'none', padding: '4px', color: '#5c7861', cursor: 'pointer', display: 'flex' }}
-          >
-            <Paperclip size={16} />
-          </button>
-          <input
-            type="text"
-            value={inputMsg}
-            onChange={(e) => setInputMsg(e.target.value)}
-            placeholder="Ask about your records"
             style={{
-              flex: 1,
-              border: 'none',
-              outline: 'none',
-              fontSize: '13.5px',
-              color: '#0f3e17',
-              backgroundColor: 'transparent',
-              minWidth: 0,
-            }}
-          />
-          <button
-            type="submit"
-            disabled={chatLoading || !inputMsg.trim()}
-            aria-label="Send message"
-            style={{
-              width: '34px',
-              height: '34px',
-              borderRadius: '999px',
-              border: 'none',
-              backgroundColor: '#0f3e17',
-              color: '#ffffff',
+              width: '100%',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
+              justifyContent: 'space-between',
+              backgroundColor: '#faf7f1',
+              border: '1px solid #e6e0d5',
+              borderRadius: '16px',
+              padding: '12px 15px',
+              marginBottom: '18px',
               cursor: 'pointer',
-              opacity: chatLoading || !inputMsg.trim() ? 0.45 : 1,
-              flexShrink: 0,
+              color: '#3c3647',
+              fontSize: '13.5px',
+              fontWeight: 600,
+              fontFamily: 'var(--font-sans)',
             }}
           >
-            <ArrowUp size={16} />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <Lock size={15} color="#5e5769" />
+              <span>Using: Clinical Vault Records</span>
+            </span>
+            <ChevronRight size={16} color="#5e5769" />
           </button>
-        </form>
-        <p style={{ textAlign: 'center', fontSize: '11px', color: '#6b8270', margin: '8px 0 0' }}>
-          AI can make mistakes. Not medical advice.
-        </p>
+
+          {/* Chat Thread */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '14px' }}>
+            {chatMessages.length === 0 ? (
+              <>
+                {/* Prompt preview bubble (yellow speech bubble like reference) */}
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <div style={{ position: 'relative', maxWidth: '80%' }}>
+                    <div
+                      style={{
+                        backgroundColor: '#f7e576',
+                        color: '#161616',
+                        borderRadius: '20px',
+                        padding: '13px 17px',
+                        fontSize: '14.5px',
+                        fontWeight: 600,
+                        lineHeight: 1.35,
+                      }}
+                    >
+                      What should I ask about my health records?
+                    </div>
+                    <div
+                      style={{
+                        position: 'absolute',
+                        right: '14px',
+                        bottom: '-7px',
+                        width: 0,
+                        height: 0,
+                        borderLeft: '8px solid transparent',
+                        borderRight: '4px solid transparent',
+                        borderTop: '9px solid #f7e576',
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Lavender Vault AI Card with Cute Yellow Orb Avatar */}
+                <div
+                  style={{
+                    backgroundColor: '#e6dffd',
+                    borderRadius: '24px',
+                    padding: '18px',
+                    color: '#1b1724',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '11px', marginBottom: '12px' }}>
+                    <div
+                      style={{
+                        width: '40px',
+                        height: '40px',
+                        borderRadius: '999px',
+                        background: 'radial-gradient(circle at 60% 65%, #ffbb33 10%, #ffe7ae 100%)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                      }}
+                    >
+                      <svg width="26" height="26" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                        <circle cx="14" cy="17" r="4" fill="#fff" />
+                        <circle cx="24" cy="19" r="4" fill="#fff" />
+                        <circle cx="13" cy="17" r="2" fill="#0a0a0a" />
+                        <circle cx="23" cy="19" r="2" fill="#0a0a0a" />
+                        <path d="M12 11 Q15 8 19 11" stroke="#0a0a0a" strokeWidth="2.2" strokeLinecap="round" />
+                        <path d="M14 27 Q20 31 26 26" stroke="#0a0a0a" strokeWidth="2.4" strokeLinecap="round" />
+                      </svg>
+                    </div>
+                    <span style={{ fontSize: '15.5px', fontWeight: 700, color: '#2b2438' }}>Vault AI</span>
+                  </div>
+
+                  <p style={{ fontFamily: 'var(--font-sans)', fontSize: '14.5px', lineHeight: 1.5, margin: '0 0 8px', color: '#1b1724' }}>
+                    I can summarize your vaulted records and prepare you for visits:
+                  </p>
+                  <ul style={{ margin: '0 0 14px', paddingLeft: '18px', fontSize: '14px', lineHeight: 1.55, color: '#2b2438' }}>
+                    <li>Explain lab panels and biomarkers</li>
+                    <li>Check medications and visit checklists</li>
+                  </ul>
+
+                  <button
+                    type="button"
+                    onClick={() => setProvenanceOpen(true)}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      backgroundColor: '#f6f3fe',
+                      border: '1px solid #dbd1f6',
+                      borderRadius: '14px',
+                      padding: '11px 14px',
+                      fontSize: '13.5px',
+                      fontWeight: 600,
+                      color: '#2b2438',
+                      cursor: 'pointer',
+                      fontFamily: 'var(--font-sans)',
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                      <FileText size={15} />
+                      <span>Source: Clinical Vault Records</span>
+                    </span>
+                    <ChevronRight size={15} />
+                  </button>
+                </div>
+              </>
+            ) : (
+              chatMessages.map((msg, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    display: 'flex',
+                    justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start',
+                  }}
+                >
+                  {msg.role === 'user' ? (
+                    <div style={{ position: 'relative', maxWidth: '82%' }}>
+                      <div
+                        style={{
+                          backgroundColor: '#f7e576',
+                          color: '#161616',
+                          borderRadius: '20px',
+                          padding: '12px 16px',
+                          fontSize: '14px',
+                          fontWeight: 600,
+                          lineHeight: 1.4,
+                        }}
+                      >
+                        {msg.content}
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        maxWidth: '94%',
+                        backgroundColor: '#e6dffd',
+                        color: '#1b1724',
+                        borderRadius: '22px',
+                        padding: '16px',
+                        fontSize: '14px',
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: 700, fontSize: '13.5px', color: '#2b2438' }}>
+                        <Sparkles size={14} /> Vault AI
+                      </div>
+                      <div style={{ whiteSpace: 'pre-wrap' }}>{msg.content}</div>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+
+            {chatLoading && (
+              <div style={{ backgroundColor: '#e6dffd', borderRadius: '18px', padding: '12px 15px', fontSize: '13.5px', color: '#3c3647' }}>
+                Synthesizing your clinical records...
+              </div>
+            )}
+          </div>
+
+          {/* Suggestion Chips */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' }}>
+            {['Help me make a checklist', 'Find my insurance card'].map((p, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => sendPrompt(p)}
+                style={{
+                  alignSelf: 'flex-start',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                  backgroundColor: '#faf7f1',
+                  border: '1px solid #e6e0d5',
+                  borderRadius: '999px',
+                  padding: '8px 15px',
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  color: '#2b2438',
+                  cursor: 'pointer',
+                  fontFamily: 'var(--font-sans)',
+                }}
+              >
+                <Sparkles size={13} color="#5e5769" />
+                <span>{p}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Sticky Input Bar */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendPrompt(inputMsg);
+            }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              backgroundColor: '#faf7f1',
+              border: '1px solid #e2dcd0',
+              borderRadius: '26px',
+              padding: '7px 7px 7px 14px',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setProvenanceOpen(true)}
+              aria-label="Inspect sources"
+              style={{ background: 'none', border: 'none', padding: '4px', color: '#6e6a62', cursor: 'pointer', display: 'flex' }}
+            >
+              <Paperclip size={18} />
+            </button>
+            <input
+              type="text"
+              value={inputMsg}
+              onChange={(e) => setInputMsg(e.target.value)}
+              placeholder="Ask about your records"
+              style={{
+                flex: 1,
+                border: 'none',
+                outline: 'none',
+                fontSize: '14.5px',
+                color: '#161616',
+                backgroundColor: 'transparent',
+                minWidth: 0,
+                fontFamily: 'var(--font-sans)',
+              }}
+            />
+            <button
+              type="submit"
+              disabled={chatLoading || !inputMsg.trim()}
+              aria-label="Send message"
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '14px',
+                border: 'none',
+                backgroundColor: '#221d2b',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                opacity: chatLoading || !inputMsg.trim() ? 0.55 : 1,
+                flexShrink: 0,
+              }}
+            >
+              <ArrowUp size={18} />
+            </button>
+          </form>
+          <p style={{ fontFamily: 'var(--font-sans)', textAlign: 'center', fontSize: '11.5px', color: '#6e6a62', margin: '8px 0 0' }}>
+            AI can make mistakes. Not medical advice.
+          </p>
         </div>
       </div>
 
