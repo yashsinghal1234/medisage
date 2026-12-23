@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { ChevronRight, Menu, X, Home, Folder, Sparkles } from 'lucide-react';
 import { VaultSidebar } from './VaultSidebar';
-import { DashboardNavbar } from './DashboardNavbar';
 import { Footer } from './Footer';
 import { EmergencyModal } from './EmergencyModal';
 import { FhirPassportModal } from './FhirPassportModal';
@@ -21,12 +20,15 @@ export const VaultLayout = ({
   onSearchChange,
   counts: externalCounts,
   rightAction,
+  hideMobileTopbar = false,
 }) => {
   const { user } = useAuth();
+  const location = useLocation();
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
   const [showPassportModal, setShowPassportModal] = useState(false);
   const [showProvenanceModal, setShowProvenanceModal] = useState(false);
   const [showProfileSwitcher, setShowProfileSwitcher] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [counts, setCounts] = useState(externalCounts || {});
 
   useEffect(() => {
@@ -50,6 +52,17 @@ export const VaultLayout = ({
     return () => { cancelled = true; };
   }, [externalCounts]);
 
+  useEffect(() => {
+    const openDrawer = () => setMobileDrawerOpen(true);
+    window.addEventListener('medisage:open-mobile-menu', openDrawer);
+    return () => window.removeEventListener('medisage:open-mobile-menu', openDrawer);
+  }, []);
+
+  const handleMobileSelectType = (type) => {
+    if (onSelectType) onSelectType(type);
+    setMobileDrawerOpen(false);
+  };
+
   return (
     <div style={{ backgroundColor: '#f3f6f2', minHeight: '100vh', display: 'flex' }}>
       <VaultSidebar
@@ -64,7 +77,61 @@ export const VaultLayout = ({
         onOpenProfileSwitcher={() => setShowProfileSwitcher(true)}
       />
 
+      {/* Mobile Slide-Over Sidebar Drawer */}
+      {mobileDrawerOpen && (
+        <div
+          className="mobile-drawer-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMobileDrawerOpen(false);
+          }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 62, 23, 0.45)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 9998,
+            display: 'flex',
+          }}
+        >
+          <div style={{ position: 'relative', height: '100%', maxWidth: '84vw', overflowY: 'auto', backgroundColor: '#f3f6f2' }}>
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(false)}
+              aria-label="Close navigation menu"
+              style={{
+                position: 'absolute',
+                top: '14px',
+                right: '12px',
+                zIndex: 10,
+                background: '#ffffff',
+                border: '1px solid #d5e3d7',
+                borderRadius: '8px',
+                padding: '5px',
+                color: '#0f3e17',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <X size={16} />
+            </button>
+            <VaultSidebar
+              selectedType={selectedType}
+              onSelectType={handleMobileSelectType}
+              counts={counts}
+              searchQuery={searchQuery}
+              onSearchChange={onSearchChange}
+              onOpenEmergencyModal={() => { setMobileDrawerOpen(false); setShowEmergencyModal(true); }}
+              onOpenPassportModal={() => { setMobileDrawerOpen(false); setShowPassportModal(true); }}
+              onOpenProvenanceModal={() => { setMobileDrawerOpen(false); setShowProvenanceModal(true); }}
+              onOpenProfileSwitcher={() => { setMobileDrawerOpen(false); setShowProfileSwitcher(true); }}
+            />
+          </div>
+        </div>
+      )}
+
       <div
+        className="vault-main-shell"
         style={{
           flex: 1,
           minWidth: 0,
@@ -77,46 +144,60 @@ export const VaultLayout = ({
           overflow: 'hidden',
         }}
       >
-        <div className="mobile-only-navbar">
-          <DashboardNavbar
-            onOpenEmergencyModal={() => setShowEmergencyModal(true)}
-            onOpenPassportModal={() => setShowPassportModal(true)}
-          />
-        </div>
-
-        {/* Top Breadcrumb Bar (matching reference screenshot) */}
+        {/* Top Breadcrumb Bar (with mobile menu button on < 960px) */}
         <div
+          className={`vault-topbar ${hideMobileTopbar ? 'vault-topbar-hide-mobile' : ''}`}
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '12px',
-            padding: '18px 34px',
+            gap: '10px',
+            padding: '16px 34px',
             borderBottom: '1px solid #e6eee7',
             backgroundColor: '#fcfbf9',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', color: '#6b8270' }}>
-            <Link to="/dashboard" style={{ color: '#6b8270', textDecoration: 'none', fontWeight: 500 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', color: '#6b8270', minWidth: 0 }}>
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              onClick={() => setMobileDrawerOpen(true)}
+              aria-label="Open navigation menu"
+              style={{
+                background: '#eef4ef',
+                border: '1px solid #d5e3d7',
+                borderRadius: '8px',
+                padding: '6px 8px',
+                color: '#0f3e17',
+                cursor: 'pointer',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginRight: '4px',
+              }}
+            >
+              <Menu size={16} />
+            </button>
+            <Link to="/dashboard" style={{ color: '#6b8270', textDecoration: 'none', fontWeight: 500, whiteSpace: 'nowrap' }}>
               {section}
             </Link>
-            <ChevronRight size={14} />
-            <span style={{ color: '#0f3e17', fontWeight: 600 }}>{breadcrumb}</span>
+            <ChevronRight size={14} style={{ flexShrink: 0 }} />
+            <span style={{ color: '#0f3e17', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{breadcrumb}</span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {rightAction}
             <Link
               to="/upload"
               style={{
                 backgroundColor: '#0f3e17',
                 color: '#ffffff',
-                padding: '8px 16px',
+                padding: '7px 14px',
                 borderRadius: '10px',
-                fontSize: '13px',
+                fontSize: '12.5px',
                 fontWeight: 600,
                 textDecoration: 'none',
+                whiteSpace: 'nowrap',
               }}
             >
               + Deposit Record
@@ -124,12 +205,66 @@ export const VaultLayout = ({
           </div>
         </div>
 
-        <div style={{ flex: 1 }}>
+        <div className="vault-content-wrap" style={{ flex: 1 }}>
           {children}
         </div>
 
-        <Footer />
+        <div className="vault-footer-wrap">
+          <Footer />
+        </div>
       </div>
+
+      {/* Mobile Floating Bottom Tab Bar (Today / Vault / Ask AI) */}
+      <nav
+        aria-label="Mobile Vault Navigation"
+        className="mobile-bottom-dock"
+        style={{
+          position: 'fixed',
+          bottom: '14px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 900,
+          backgroundColor: 'rgba(255, 255, 255, 0.96)',
+          backdropFilter: 'blur(12px)',
+          border: '1px solid #dce6de',
+          borderRadius: '999px',
+          padding: '5px',
+          boxShadow: '0 10px 30px rgba(15, 62, 23, 0.14)',
+          alignItems: 'center',
+          gap: '4px',
+        }}
+      >
+        {[
+          { label: 'Today', to: '/dashboard', icon: Home, active: location.pathname === '/dashboard' },
+          { label: 'Vault', to: '/my-scans', icon: Folder, active: location.pathname === '/my-scans' },
+          { label: 'Ask AI', to: '/ai-insights', icon: Sparkles, active: location.pathname === '/ai-insights' },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <Link
+              key={tab.to}
+              to={tab.to}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '9px 16px',
+                borderRadius: '999px',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                textDecoration: 'none',
+                backgroundColor: tab.active ? '#0f3e17' : 'transparent',
+                color: tab.active ? '#ffffff' : '#58705e',
+                transition: 'all 0.18s ease',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <Icon size={15} />
+              <span>{tab.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
       <EmergencyModal user={user} isOpen={showEmergencyModal} onClose={() => setShowEmergencyModal(false)} />
       <DocumentProvenanceViewer isOpen={showProvenanceModal} onClose={() => setShowProvenanceModal(false)} />
@@ -137,10 +272,20 @@ export const VaultLayout = ({
       <ProfileSwitcher isOpen={showProfileSwitcher} onClose={() => setShowProfileSwitcher(false)} />
 
       <style>{`
-        .mobile-only-navbar { display: none; }
+        .mobile-menu-btn { display: none; }
+        .mobile-bottom-dock { display: none; }
         @media (max-width: 960px) {
           .vault-sidebar { display: none !important; }
-          .mobile-only-navbar { display: block !important; }
+          .mobile-drawer-backdrop .vault-sidebar { display: flex !important; width: 264px !important; }
+          .mobile-menu-btn { display: inline-flex !important; }
+          .vault-main-shell { border-radius: 0 !important; box-shadow: none !important; }
+          .vault-topbar { padding: 12px 16px !important; }
+        }
+        @media (max-width: 768px) {
+          .mobile-bottom-dock { display: inline-flex !important; }
+          .vault-footer-wrap { display: none !important; }
+          .vault-topbar-hide-mobile { display: none !important; }
+          .vault-content-wrap { padding-bottom: 84px; }
         }
       `}</style>
     </div>

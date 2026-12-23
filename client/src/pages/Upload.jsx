@@ -451,7 +451,7 @@ export const Upload = () => {
             </span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
             {[
               { num: 1, title: 'Deskew & Clean', desc: 'Contrast normalization' },
               { num: 2, title: 'Optical OCR', desc: 'Coordinate bounding boxes' },
@@ -493,7 +493,7 @@ export const Upload = () => {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '1fr 1.15fr',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
             gap: '24px',
             marginBottom: '28px',
           }}
@@ -742,7 +742,7 @@ export const Upload = () => {
             </div>
 
             {/* Core Fields (Always Visible, Clean & High Signal) */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: '14px', marginBottom: showAdvancedEdit ? '16px' : '0' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px', marginBottom: showAdvancedEdit ? '16px' : '0' }}>
               <div>
                 <label style={{ fontSize: '11px', fontWeight: 700, color: '#0f3e17', display: 'block', marginBottom: '4px' }}>
                   DOCUMENT TITLE *
@@ -791,7 +791,7 @@ export const Upload = () => {
             {/* Advanced Fields (Collapsible so it's not overwhelming!) */}
             {showAdvancedEdit && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', paddingTop: '14px', borderTop: '1px solid #f0f4f1' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
                   <div>
                     <label style={{ fontSize: '11px', fontWeight: 700, color: '#0f3e17', display: 'block', marginBottom: '4px' }}>
                       ATTENDING PHYSICIAN
@@ -818,7 +818,7 @@ export const Upload = () => {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
                   <div>
                     <label style={{ fontSize: '11px', fontWeight: 700, color: '#0f3e17', display: 'block', marginBottom: '4px' }}>
                       DIAGNOSIS / CLINICAL ASSESSMENT

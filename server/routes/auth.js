@@ -42,6 +42,55 @@ const DATA_FILE = path.join(__dirname, '../data/users.json');
 const authRate = () => authLimiter;
 
 // ------------------------------------------------------------------
+// OWASP Authentication Hardening Constants
+// ------------------------------------------------------------------
+const BCRYPT_ROUNDS = 12;
+const MAX_FAILED_ATTEMPTS = 5;
+const FAILED_WINDOW_MS = 15 * 60 * 1000; // 15 min observation window
+const BASE_LOCK_MS = 15 * 60 * 1000; // 15 min initial lock (doubles up to 60 min)
+const MAX_LOCK_MS = 60 * 60 * 1000;
+const GENERIC_LOGIN_ERROR = 'Invalid email or password.';
+// Precomputed dummy hash (same cost factor) so unknown-email requests
+// spend equivalent CPU time to real password checks (timing-attack defense).
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync('medisage-timing-defense-placeholder', BCRYPT_ROUNDS);
+const COMMON_PASSWORDS = new Set([
+  'password', 'password1', 'password123', 'passw0rd', '12345678', '123456789',
+  '1234567890', 'qwerty123', 'qwertyuiop', 'admin123', 'welcome1', 'welcome123',
+  'letmein1', 'abc12345', 'iloveyou1', 'medisage1', 'medisage123',
+]);
+
+const isAccountLocked = (user) => Boolean(user?.lockUntil && new Date(user.lockUntil).getTime() > Date.now());
+
+const remainingLockSeconds = (user) => {
+  if (!user?.lockUntil) return 0;
+  return Math.max(1, Math.ceil((new Date(user.lockUntil).getTime() - Date.now()) / 1000));
+};
+
+const applyFailedLogin = (user) => {
+  const now = Date.now();
+  const lastFail = user.lastFailedLoginAt ? new Date(user.lastFailedLoginAt).getTime() : 0;
+  const attempts = now - lastFail > FAILED_WINDOW_MS ? 1 : (user.failedLoginAttempts || 0) + 1;
+  user.failedLoginAttempts = attempts;
+  user.lastFailedLoginAt = new Date(now);
+  if (attempts >= MAX_FAILED_ATTEMPTS) {
+    const lockCount = (user.lockCount || 0) + 1;
+    const lockDuration = Math.min(BASE_LOCK_MS * Math.pow(2, lockCount - 1), MAX_LOCK_MS);
+    user.lockCount = lockCount;
+    user.lockUntil = new Date(now + lockDuration);
+    return { locked: true, lockDurationMs: lockDuration };
+  }
+  return { locked: false, attemptsLeft: MAX_FAILED_ATTEMPTS - attempts };
+};
+
+const clearLoginFailures = (user) => {
+  user.failedLoginAttempts = 0;
+  user.lockUntil = null;
+  user.lockCount = 0;
+  user.lastFailedLoginAt = null;
+  user.lastLoginAt = new Date();
+};
+
+// ------------------------------------------------------------------
 // Local JSON store (offline fallback — development/demo only)
 // ------------------------------------------------------------------
 
@@ -80,7 +129,18 @@ const saveLocalUsers = (users) => {
 };
 
 const sanitizeUser = (user) => {
-  const { password, resetPasswordToken, resetPasswordExpires, tokenVersion, __v, ...safeUser } = user;
+  const {
+    password,
+    resetPasswordToken,
+    resetPasswordExpires,
+    tokenVersion,
+    failedLoginAttempts,
+    lockUntil,
+    lockCount,
+    lastFailedLoginAt,
+    __v,
+    ...safeUser
+  } = user;
   if (!safeUser.id && safeUser._id) safeUser.id = safeUser._id;
   return safeUser;
 };
@@ -171,7 +231,13 @@ const registerChecks = [
   body('password')
     .isLength({ min: 8, max: 64 }).withMessage('Password must be 8–64 characters')
     .matches(/[A-Za-z]/).withMessage('Password must contain a letter')
-    .matches(/\d/).withMessage('Password must contain a digit'),
+    .matches(/\d/).withMessage('Password must contain a digit')
+    .custom((value) => {
+      if (COMMON_PASSWORDS.has(String(value).toLowerCase())) {
+        throw new Error('This password is too common. Please choose a stronger password.');
+      }
+      return true;
+    }),
   body('role').optional({ nullable: true }).isString(),
   body('dateOfBirth').optional({ nullable: true }).isString(),
   body('bloodGroup').optional({ nullable: true }).isString(),
@@ -202,7 +268,7 @@ router.post('/register', authRate(), validate(registerChecks), async (req, res) 
           return res.status(400).json({ error: 'An account with this email already exists' });
         }
 
-        const hashedPassword = await bcrypt.hash(password, 10);
+        const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
         const user = new User({
           name,
           email: cleanEmail,
@@ -234,7 +300,7 @@ router.post('/register', authRate(), validate(registerChecks), async (req, res) 
       return res.status(400).json({ error: 'An account with this email already exists' });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const newUser = {
       _id: 'user-' + Date.now(),
       name,
@@ -276,11 +342,29 @@ router.post('/login', authRate(), validate(loginChecks), async (req, res) => {
       try {
         const user = await User.findOne({ email: cleanEmail });
         if (user) {
+          if (isAccountLocked(user)) {
+            const retryAfter = remainingLockSeconds(user);
+            res.set('Retry-After', String(retryAfter));
+            audit({ req, userId: user._id, action: 'login_blocked_locked', outcome: 'failure', meta: { retryAfter, mode: 'mongodb' } });
+            return res.status(429).json({
+              error: `Too many failed sign-in attempts. Please try again in ${Math.ceil(retryAfter / 60)} minute(s) or reset your password.`,
+            });
+          }
           const isValid = await bcrypt.compare(password, user.password);
           if (!isValid) {
-            audit({ req, userId: user._id, action: 'login_failed', outcome: 'failure', meta: { reason: 'wrong_password', mode: 'mongodb' } });
-            return res.status(401).json({ error: 'Incorrect password. Please verify your credentials.' });
+            const status = applyFailedLogin(user);
+            await user.save();
+            audit({
+              req,
+              userId: user._id,
+              action: status.locked ? 'account_locked' : 'login_failed',
+              outcome: 'failure',
+              meta: { reason: 'wrong_password', attempts: user.failedLoginAttempts, mode: 'mongodb' },
+            });
+            return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
           }
+          clearLoginFailures(user);
+          await user.save();
           const tokens = await issueTokens(user);
           audit({ req, userId: user._id, action: 'login', meta: { role: user.role || 'patient', mode: 'mongodb' } });
           return res.json({
@@ -296,16 +380,39 @@ router.post('/login', authRate(), validate(loginChecks), async (req, res) => {
 
     // Local JSON store
     const localUsers = getLocalUsers();
-    const user = localUsers.find((u) => u.email.toLowerCase() === cleanEmail);
+    const userIdx = localUsers.findIndex((u) => u.email.toLowerCase() === cleanEmail);
+    const user = userIdx !== -1 ? localUsers[userIdx] : null;
     if (!user) {
-      audit({ req, action: 'login_failed', outcome: 'failure', meta: { reason: 'unknown_email', mode: 'local' } });
-      return res.status(401).json({ error: 'No account found with this email. Please create a vault account.' });
+      // Constant-work dummy hash compare to prevent timing-based email enumeration
+      await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
+      audit({ req, action: 'login_failed', outcome: 'failure', meta: { reason: 'invalid_credentials', mode: 'local' } });
+      return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
+    }
+    if (isAccountLocked(user)) {
+      const retryAfter = remainingLockSeconds(user);
+      res.set('Retry-After', String(retryAfter));
+      audit({ req, userId: user._id, action: 'login_blocked_locked', outcome: 'failure', meta: { retryAfter, mode: 'local' } });
+      return res.status(429).json({
+        error: `Too many failed sign-in attempts. Please try again in ${Math.ceil(retryAfter / 60)} minute(s) or reset your password.`,
+      });
     }
     const isValid = await bcrypt.compare(password, user.password);
     if (!isValid) {
-      audit({ req, userId: user._id, action: 'login_failed', outcome: 'failure', meta: { reason: 'wrong_password', mode: 'local' } });
-      return res.status(401).json({ error: 'Incorrect password. Please verify your credentials.' });
+      const status = applyFailedLogin(user);
+      localUsers[userIdx] = user;
+      saveLocalUsers(localUsers);
+      audit({
+        req,
+        userId: user._id,
+        action: status.locked ? 'account_locked' : 'login_failed',
+        outcome: 'failure',
+        meta: { reason: 'wrong_password', attempts: user.failedLoginAttempts, mode: 'local' },
+      });
+      return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
     }
+    clearLoginFailures(user);
+    localUsers[userIdx] = user;
+    saveLocalUsers(localUsers);
 
     const tokens = await issueTokens(user);
     audit({ req, userId: user._id, action: 'login', meta: { role: user.role || 'patient', mode: 'local' } });
@@ -344,7 +451,14 @@ router.post('/refresh', async (req, res) => {
       try {
         const stored = await RefreshToken.findOne({ jti: decoded.jti });
         if (stored && stored.revokedAt) {
-          audit({ req, userId: decoded.userId, action: 'refresh_failed', outcome: 'failure', meta: { reason: 'revoked_session' } });
+          // Reuse detection: a previously rotated refresh token was replayed.
+          // Revoke all active sessions for this user and bump tokenVersion.
+          await RefreshToken.updateMany({ userId: decoded.userId, revokedAt: null }, { revokedAt: new Date() });
+          if (userInMongo(decoded.userId)) {
+            await User.updateOne({ _id: decoded.userId }, { $inc: { tokenVersion: 1 } });
+          }
+          clearTokenCookies(res);
+          audit({ req, userId: decoded.userId, action: 'refresh_token_reuse_detected', outcome: 'failure', meta: { jti: decoded.jti } });
           return res.status(401).json({ error: 'Session revoked. Please sign in again.' });
         }
         if (stored) stored.revokedAt = new Date(); // rotation: single use
@@ -716,7 +830,7 @@ router.put(
 router.post(
   '/forgot-password',
   authRate(),
-  validate([body('email').trim().isEmail().withMessage('A valid email is required').normalizeEmail()]),
+  validate([body('email').trim().isEmail().withMessage('A valid email is required').normalizeEmail({ gmail_remove_dots: false })]),
   async (req, res) => {
     try {
       const cleanEmail = req.body.email.toLowerCase().trim();
@@ -770,6 +884,7 @@ router.post(
 // ------------------------------------------------------------------
 router.post(
   '/reset-password',
+  authRate(),
   validate([
     body('token').isString().isLength({ min: 16 }).withMessage('Reset token is required'),
     body('password')
@@ -801,18 +916,20 @@ router.post(
         return res.status(400).json({ error: 'Reset link is invalid or has expired. Please request a new one.' });
       }
 
-      const newPasswordHash = await bcrypt.hash(req.body.password, 10);
+      const newPasswordHash = await bcrypt.hash(req.body.password, BCRYPT_ROUNDS);
       if (isLocal) {
         const localUsers = getLocalUsers();
         localUsers[user._localIdx].password = newPasswordHash;
         localUsers[user._localIdx].resetPasswordToken = null;
         localUsers[user._localIdx].resetPasswordExpires = null;
+        clearLoginFailures(localUsers[user._localIdx]);
         saveLocalUsers(localUsers);
       } else {
         user.password = newPasswordHash;
         user.resetPasswordToken = null;
         user.resetPasswordExpires = null;
         user.tokenVersion = (user.tokenVersion || 0) + 1;
+        clearLoginFailures(user);
         await user.save();
         await RefreshToken.updateMany({ userId: user._id, revokedAt: null }, { revokedAt: new Date() });
       }

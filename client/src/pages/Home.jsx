@@ -116,11 +116,12 @@ export const Home = () => {
     <div style={{ backgroundColor: 'var(--color-cream-paper)', minHeight: '100vh' }}>
       <Navbar />
 
-      <main>
+      <main style={{ overflowX: 'hidden' }}>
         {/* HERO SECTION WITH LIVE WORKING DASHBOARD PREVIEW */}
         <section style={{ paddingTop: '10px', paddingBottom: '24px' }}>
           <div className="container">
             <div
+              className="home-hero-grid"
               style={{
                 display: 'grid',
                 gridTemplateColumns: '540px 1fr',
@@ -135,11 +136,13 @@ export const Home = () => {
                   flexDirection: 'column',
                   gap: '18px',
                   height: '100%',
+                  minWidth: 0,
                 }}
               >
                 {/* Top Sage Card */}
                 <div
                   ref={sageCardRef}
+                  className="home-sage-card"
                   style={{
                     backgroundColor: '#a9d4b2', // Sage Mist wash
                     borderRadius: '18px',
@@ -158,8 +161,8 @@ export const Home = () => {
                       style={{
                         fontFamily: "'Playfair Display', 'Newsreader', 'Cormorant Garamond', 'Faire Octave', Georgia, serif",
                         fontWeight: 400,
-                        fontSize: '74px',
-                        lineHeight: 1.02,
+                        fontSize: 'clamp(40px, 8vw, 74px)',
+                        lineHeight: 1.04,
                         letterSpacing: '-0.035em',
                         color: '#0f3e17',
                         margin: 0,
@@ -246,6 +249,7 @@ export const Home = () => {
                 style={{
                   transformOrigin: 'center bottom',
                   willChange: 'transform, opacity',
+                  minWidth: 0,
                 }}
               >
                 <InteractiveDashboardPreview />
@@ -352,6 +356,13 @@ export const Home = () => {
       </main>
 
       <Footer />
+      <style>{`
+        @media (max-width: 960px) {
+          .home-hero-grid { grid-template-columns: 1fr !important; }
+          .home-sage-card { padding: 32px 22px !important; min-height: auto !important; }
+          .interactive-preview-shell { padding: 20px 14px !important; min-height: auto !important; }
+        }
+      `}</style>
     </div>
   );
 };

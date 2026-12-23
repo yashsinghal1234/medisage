@@ -116,6 +116,7 @@ export const WhySection = () => {
 
         {/* ================= 3 FEATURE CARDS (Z-INDEX 25: FLOATING ABOVE CIRCLES) ================= */}
         <div
+          className="mobile-stack-grid"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',

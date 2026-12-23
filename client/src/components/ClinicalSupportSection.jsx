@@ -82,6 +82,7 @@ export const ClinicalSupportSection = () => {
     >
       <div className="container">
         <div
+          className="mobile-stack-grid"
           style={{
             display: 'grid',
             gridTemplateColumns: '580px 1fr',
@@ -93,7 +94,8 @@ export const ClinicalSupportSection = () => {
           <div
             ref={leftCardRef}
             style={{
-              width: '580px',
+              width: '100%',
+              maxWidth: '580px',
               height: '590px',
               backgroundColor: '#e1f4df', // Keylime wash
               borderRadius: '24px',

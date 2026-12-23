@@ -570,7 +570,7 @@ export const AccurateEhrSection = () => {
               gap: '52px',
               alignItems: 'center',
             }}
-            className="accurate-ehr-grid"
+            className="accurate-ehr-grid mobile-stack-grid"
           >
             {/* LEFT COLUMN: EHR COPY & PILLS */}
             <div
@@ -718,9 +718,9 @@ export const AccurateEhrSection = () => {
                   backgroundColor: '#ffffff',
                   borderRadius: '24px',
                   padding: '42px 44px',
-                  width: '575px',
+                  width: '100%',
+                  maxWidth: 'min(575px, 100%)',
                   minHeight: '510px',
-                  maxWidth: '100%',
                   boxShadow: '0 16px 45px rgba(15, 62, 23, 0.09)',
                   display: 'flex',
                   flexDirection: 'column',
@@ -973,9 +973,9 @@ export const AccurateEhrSection = () => {
                     position: 'absolute',
                     left: '-65px',
                     bottom: '-35px',
-                    width: '515px',
+                    width: '100%',
+                    maxWidth: 'min(515px, 96%)',
                     minHeight: '430px',
-                    maxWidth: '96%',
                     backgroundColor: '#ffffff',
                     borderRadius: '22px',
                     padding: '34px 36px',
@@ -1318,7 +1318,7 @@ export const AccurateEhrSection = () => {
               gap: '52px',
               alignItems: 'center',
             }}
-            className="accurate-ehr-grid"
+            className="accurate-ehr-grid mobile-stack-grid"
           >
             {/* LEFT COLUMN: CRM COPY & PILLS */}
             <div
@@ -1464,8 +1464,8 @@ export const AccurateEhrSection = () => {
                   backgroundColor: '#ffffff',
                   borderRadius: '26px',
                   padding: '44px 44px',
-                  width: '610px',
-                  maxWidth: '100%',
+                  width: '100%',
+                  maxWidth: 'min(610px, 100%)',
                   boxShadow: '0 16px 45px rgba(15, 62, 23, 0.09)',
                   display: 'flex',
                   flexDirection: 'column',
@@ -1839,7 +1839,7 @@ export const AccurateEhrSection = () => {
               gap: '52px',
               alignItems: 'center',
             }}
-            className="accurate-ehr-grid"
+            className="accurate-ehr-grid mobile-stack-grid"
           >
             {/* LEFT COLUMN: BILLING COPY & PILLS */}
             <div
@@ -1986,8 +1986,8 @@ export const AccurateEhrSection = () => {
                   backgroundColor: '#ffffff',
                   borderRadius: '26px',
                   padding: '38px 42px',
-                  width: '560px',
-                  maxWidth: '100%',
+                  width: '100%',
+                  maxWidth: 'min(560px, 100%)',
                   minHeight: '480px',
                   boxShadow: '0 16px 45px rgba(15, 62, 23, 0.09)',
                   display: 'flex',

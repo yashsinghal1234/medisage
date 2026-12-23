@@ -104,7 +104,7 @@ export const ComplianceSection = () => {
           gap: '64px',
           alignItems: 'start',
         }}
-        className="compliance-main-grid"
+        className="compliance-main-grid mobile-stack-grid"
       >
         {/* LEFT COLUMN: BADGE & HEADLINE */}
         <div ref={leftColRef} style={{ maxWidth: '480px' }}>

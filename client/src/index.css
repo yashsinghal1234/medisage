@@ -100,6 +100,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
 body {
@@ -376,5 +377,63 @@ a {
 
   .grid-2, .grid-3 {
     grid-template-columns: 1fr;
+  }
+}
+
+.vault-main-pad {
+  padding: 26px 34px 56px;
+}
+
+@media (max-width: 768px) {
+  h1 {
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.6px;
+  }
+
+  h2 {
+    font-size: 26px;
+  }
+
+  .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .section-padding {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .vault-main-pad {
+    padding: 18px 16px 40px !important;
+  }
+
+  .mobile-stack-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .mobile-stack-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.desktop-only-view {
+  display: block;
+}
+
+.mobile-app-view {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .desktop-only-view {
+    display: none !important;
+  }
+
+  .mobile-app-view {
+    display: block !important;
   }
 }

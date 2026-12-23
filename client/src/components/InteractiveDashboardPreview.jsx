@@ -15,10 +15,36 @@ export const InteractiveDashboardPreview = () => {
 
   // Animation Refs
   const containerRef = useRef(null);
+  const scalerHostRef = useRef(null);
+  const scaledContentRef = useRef(null);
   const crmBadgeRef = useRef(null);
   const submitBtnRef = useRef(null);
   const cursorLineRef = useRef(null);
   const tooltipRef = useRef(null);
+  const [scale, setScale] = useState(1);
+  const [scaledHeight, setScaledHeight] = useState(null);
+  const BASE_WIDTH = 660;
+
+  // Keep the 3-card horizontal pipeline proportional on narrow mobile viewports
+  useEffect(() => {
+    const host = scalerHostRef.current;
+    const content = scaledContentRef.current;
+    if (!host || !content) return;
+
+    const updateScale = () => {
+      const availableWidth = host.clientWidth;
+      if (!availableWidth) return;
+      const nextScale = availableWidth < BASE_WIDTH ? availableWidth / BASE_WIDTH : 1;
+      setScale(nextScale);
+      setScaledHeight(nextScale < 1 ? content.offsetHeight * nextScale : null);
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(host);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
 
   // Automated Live Video Dashboard Loop
   useEffect(() => {
@@ -133,6 +159,7 @@ export const InteractiveDashboardPreview = () => {
   return (
     <div
       ref={containerRef}
+      className="interactive-preview-shell"
       style={{
         backgroundColor: 'var(--color-slate-hush)',
         borderRadius: '18px',
@@ -145,15 +172,29 @@ export const InteractiveDashboardPreview = () => {
         width: '100%',
       }}
     >
-      {/* 5-Column Grid with Dedicated Natural Connector Slots */}
+      {/* Responsive Scaler Host keeps 3-card horizontal flow intact on mobile */}
       <div
+        ref={scalerHostRef}
         style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 44px 1.15fr 44px 1fr',
-          alignItems: 'center',
           width: '100%',
+          height: scaledHeight ? `${scaledHeight}px` : 'auto',
+          overflow: 'hidden',
+          position: 'relative',
         }}
       >
+        <div
+          ref={scaledContentRef}
+          className="interactive-preview-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 44px 1.15fr 44px 1fr',
+            gap: '12px',
+            alignItems: 'center',
+            width: scale < 1 ? `${BASE_WIDTH}px` : '100%',
+            transform: scale < 1 ? `scale(${scale})` : 'none',
+            transformOrigin: 'top left',
+          }}
+        >
         {/* ================= CARD 1: CRM (Patient Intake) ================= */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', zIndex: 2 }}>
           <div
@@ -278,6 +319,7 @@ export const InteractiveDashboardPreview = () => {
 
         {/* ================= CONNECTOR 1 (CRM -> EHR) ================= */}
         <div
+          className="preview-arrow-col"
           style={{
             height: '110px',
             width: '100%',
@@ -462,6 +504,7 @@ export const InteractiveDashboardPreview = () => {
 
         {/* ================= CONNECTOR 2 (EHR -> BIOMARKERS) ================= */}
         <div
+          className="preview-arrow-col"
           style={{
             height: '110px',
             width: '100%',
@@ -630,6 +673,7 @@ export const InteractiveDashboardPreview = () => {
           >
             BIOMARKERS
           </div>
+        </div>
         </div>
       </div>
 

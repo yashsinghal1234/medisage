@@ -132,7 +132,7 @@ export const Timeline = () => {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
             gap: '18px',
             marginBottom: '42px',
           }}

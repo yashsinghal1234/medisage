@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { 
   FileText, Activity, Pill, Eye, LayoutGrid, List, 
   Search, ShieldCheck, Download, Trash2, ArrowRight, Sparkles, ChevronRight, Stethoscope,
-  X, ShieldAlert, ArrowUpRight, Check, Folder
+  X, ShieldAlert, ArrowUpRight, Check, Folder, Lock, Plus, Calendar
 } from 'lucide-react';
 import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge, PrimaryButton } from '../components/PillBadge';
@@ -216,8 +216,280 @@ export const Dashboard = () => {
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       counts={{ all: totalDocs, lab: labCount, rx: rxCount, scan: scanCount, discharge: dischargeCount }}
+      hideMobileTopbar
     >
-      <main style={{ padding: '26px 34px 56px', maxWidth: '1280px', width: '100%', boxSizing: 'border-box' }}>
+      {/* ================= MOBILE TODAY VIEW (<= 768px) ================= */}
+      <div className="mobile-app-view" style={{ backgroundColor: '#0f3e17', minHeight: '100%' }}>
+        <div style={{ padding: '20px 18px 28px', color: '#ffffff' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+            <span style={{ fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.12em', color: '#a9d4b2', textTransform: 'uppercase' }}>
+              MEDISAGE VAULT
+            </span>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('medisage:open-mobile-menu'))}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                color: '#ffffff',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                borderRadius: '999px',
+                padding: '6px 12px',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <Lock size={12} />
+              <span>My vault</span>
+            </button>
+          </div>
+
+          <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '34px', fontWeight: 500, color: '#ffffff', margin: '0 0 8px', lineHeight: 1.1 }}>
+            Today
+          </h1>
+          <p style={{ fontSize: '14.5px', fontWeight: 600, color: '#ffffff', margin: '0 0 2px' }}>
+            Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, {(user?.name || 'Patient').split(' ')[0]}.
+          </p>
+          <p style={{ fontSize: '12.5px', color: 'rgba(255, 255, 255, 0.72)', margin: '0 0 16px' }}>
+            Your health records and what's next.
+          </p>
+
+          {/* Highlight AI Brief Card */}
+          <div
+            style={{
+              backgroundColor: '#e4efe6',
+              borderRadius: '18px',
+              padding: '16px',
+              color: '#0f3e17',
+              boxShadow: '0 8px 20px rgba(0, 0, 0, 0.12)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
+              <div style={{ minWidth: 0 }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    backgroundColor: '#ffffff',
+                    color: '#0f3e17',
+                    fontSize: '10.5px',
+                    fontWeight: 700,
+                    padding: '3px 9px',
+                    borderRadius: '999px',
+                    marginBottom: '8px',
+                  }}
+                >
+                  <Sparkles size={11} /> AI brief
+                </span>
+                <div style={{ fontSize: '18px', fontWeight: 700, lineHeight: 1.2, marginBottom: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {allDocuments[0]?.title || 'Preventive Care Brief'}
+                </div>
+                <div style={{ fontSize: '12px', color: '#3b5c43', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <Calendar size={12} />
+                  <span>
+                    {allDocuments[0]?.createdAt
+                      ? new Date(allDocuments[0].createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                      : `${totalDocs} record${totalDocs === 1 ? '' : 's'} in vault`}
+                  </span>
+                </div>
+              </div>
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '12px',
+                  backgroundColor: '#cfe4d3',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  color: '#0f3e17',
+                }}
+              >
+                <FileText size={18} />
+              </div>
+            </div>
+
+            <Link
+              to="/ai-insights"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginTop: '12px',
+                paddingTop: '10px',
+                borderTop: '1px solid rgba(15, 62, 23, 0.12)',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                color: '#0f3e17',
+                textDecoration: 'none',
+              }}
+            >
+              <span>Review your health summary</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          {/* Primary Action Pills */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '14px' }}>
+            <Link
+              to="/upload"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                backgroundColor: '#a9d4b2',
+                color: '#0f3e17',
+                borderRadius: '999px',
+                padding: '11px 14px',
+                fontSize: '13px',
+                fontWeight: 700,
+                textDecoration: 'none',
+              }}
+            >
+              <Plus size={15} />
+              <span>Add a record</span>
+            </Link>
+            <Link
+              to="/ai-insights"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                color: '#ffffff',
+                border: '1px solid rgba(255, 255, 255, 0.18)',
+                borderRadius: '999px',
+                padding: '11px 14px',
+                fontSize: '13px',
+                fontWeight: 600,
+                textDecoration: 'none',
+              }}
+            >
+              <Sparkles size={14} />
+              <span>Ask AI</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Bottom Cream Sheet: Recent Records */}
+        <div
+          style={{
+            backgroundColor: '#faf8f5',
+            borderTopLeftRadius: '26px',
+            borderTopRightRadius: '26px',
+            padding: '22px 18px 24px',
+            minHeight: '42vh',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '21px', fontWeight: 500, color: '#0f3e17', margin: 0 }}>
+              Recent records
+            </h2>
+            <Link
+              to="/my-scans"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '12.5px', fontWeight: 600, color: '#4d6b53', textDecoration: 'none' }}
+            >
+              <span>View all</span>
+              <ChevronRight size={14} />
+            </Link>
+          </div>
+
+          {allDocuments.length === 0 ? (
+            <div style={{ backgroundColor: '#ffffff', border: '1px solid #e4ece6', borderRadius: '16px', padding: '22px 16px', textAlign: 'center' }}>
+              <p style={{ fontSize: '13.5px', color: '#4d6b53', margin: '0 0 12px' }}>
+                No clinical records uploaded yet.
+              </p>
+              <Link
+                to="/upload"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: '#0f3e17',
+                  color: '#ffffff',
+                  borderRadius: '999px',
+                  padding: '9px 16px',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                }}
+              >
+                <Plus size={14} /> Upload first record
+              </Link>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {allDocuments.slice(0, 5).map((doc) => {
+                const typeStyle =
+                  doc.documentType === 'lab-report'
+                    ? { bg: '#e4f0e7', color: '#0f3e17', label: 'Lab results', Icon: Activity }
+                    : doc.documentType === 'prescription'
+                    ? { bg: '#e6eef2', color: '#214b59', label: 'Prescriptions', Icon: Pill }
+                    : doc.documentType === 'scan'
+                    ? { bg: '#f4ece1', color: '#7c5318', label: 'Imaging', Icon: Eye }
+                    : { bg: '#eceae4', color: '#3b4f3f', label: 'Visit notes', Icon: FileText };
+                const Icon = typeStyle.Icon;
+                const dateLabel = doc.createdAt
+                  ? new Date(doc.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                  : 'Recent';
+                return (
+                  <Link
+                    key={doc._id}
+                    to="/my-scans"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px',
+                      backgroundColor: '#ffffff',
+                      border: '1px solid #e7eee8',
+                      borderRadius: '16px',
+                      padding: '12px 14px',
+                      textDecoration: 'none',
+                      color: '#0f3e17',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '40px',
+                        height: '40px',
+                        borderRadius: '12px',
+                        backgroundColor: typeStyle.bg,
+                        color: typeStyle.color,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Icon size={18} />
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: '14px', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {doc.title || 'Clinical Document'}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#5b7561', marginTop: '2px' }}>
+                        {dateLabel} · {typeStyle.label}
+                      </div>
+                    </div>
+                    <ChevronRight size={16} color="#8aa08f" />
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ================= DESKTOP VAULT VIEW (> 768px) ================= */}
+      <div className="desktop-only-view">
+      <main className="vault-main-pad" style={{ maxWidth: '1280px', width: '100%', boxSizing: 'border-box' }}>
         {/* FOLDERS SECTION (matching reference 3D folder cards) */}
         <div style={{ marginBottom: '30px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
@@ -291,8 +563,8 @@ export const Dashboard = () => {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(215px, 1fr))',
-              gap: '16px',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+              gap: '14px',
             }}
           >
             {folderCards.map((folder) => {
@@ -501,6 +773,7 @@ export const Dashboard = () => {
 
         {/* MAIN VAULT GRID & DETAILS SPLIT */}
         <div
+          className="dashboard-split-grid"
           style={{
             display: 'grid',
             gridTemplateColumns: activeDocDetail ? '1.25fr 1fr' : '1fr',
@@ -775,11 +1048,11 @@ export const Dashboard = () => {
                   backgroundColor: '#ffffff',
                   border: '1px solid #dce8df',
                   borderRadius: '16px',
-                  overflow: 'hidden',
+                  overflowX: 'auto',
                   boxShadow: '0 2px 8px rgba(15, 62, 23, 0.04)',
                 }}
               >
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                <table style={{ width: '100%', minWidth: '620px', borderCollapse: 'collapse', fontSize: '13px' }}>
                   <thead style={{ backgroundColor: '#f6faf7', borderBottom: '1px solid #dce8df', color: '#0f3e17', textAlign: 'left', fontWeight: 600 }}>
                     <tr>
                       <th style={{ padding: '12px 16px' }}>Category</th>
@@ -1077,6 +1350,7 @@ export const Dashboard = () => {
           <ClinicalSurveillanceReminders />
         </div>
       </main>
+      </div>
 
       <EmergencyModal
         user={user}
@@ -1100,6 +1374,12 @@ export const Dashboard = () => {
         onClose={() => setShowOnboardingModal(false)}
         onComplete={() => setShowOnboardingModal(false)}
       />
+
+      <style>{`
+        @media (max-width: 960px) {
+          .dashboard-split-grid { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
     </VaultLayout>
   );
 };

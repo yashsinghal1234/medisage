@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import gsap from 'gsap';
 import { useAuth } from '../context/AuthContext';
 import { Logo } from './Logo';
@@ -13,6 +13,7 @@ export const Navbar = () => {
 
   // Dropdown States
   const [activeDropdown, setActiveDropdown] = useState(null); // 'resources' | 'offer' | null
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const closeTimeoutRef = useRef(null);
 
   // Entrance motion: drops smoothly from above on site load
@@ -137,6 +138,7 @@ export const Navbar = () => {
 
         {/* Center Navigation Links */}
         <nav
+          className="nav-desktop-links"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -272,7 +274,7 @@ export const Navbar = () => {
         </nav>
 
         {/* Right CTA Action: closes dropdown immediately on hover */}
-        <div onMouseEnter={closeDropdownImmediately} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div className="nav-desktop-cta" onMouseEnter={closeDropdownImmediately} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           {isAuthenticated ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div
@@ -385,7 +387,112 @@ export const Navbar = () => {
             </div>
           )}
         </div>
+
+        {/* Mobile Menu Toggle Button */}
+        <button
+          type="button"
+          className="nav-mobile-toggle"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="Toggle navigation menu"
+          style={{
+            background: '#eef4ef',
+            border: '1px solid #d5e3d7',
+            borderRadius: '10px',
+            padding: '8px',
+            color: '#0f3e17',
+            cursor: 'pointer',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </div>
+
+      {/* Mobile Dropdown Drawer */}
+      {mobileMenuOpen && (
+        <div
+          className="nav-mobile-drawer"
+          style={{
+            backgroundColor: '#fffefc',
+            borderTop: '1px solid #e6eee7',
+            borderBottom: '1px solid #dce8df',
+            padding: '16px 20px 20px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+            boxShadow: '0 12px 28px rgba(15, 62, 23, 0.1)',
+          }}
+        >
+          <Link to="/#about" onClick={() => setMobileMenuOpen(false)} style={{ padding: '8px 4px', fontSize: '15px', color: '#0f3e17', fontWeight: 500, textDecoration: 'none' }}>About</Link>
+          <Link to="/#case-studies" onClick={() => setMobileMenuOpen(false)} style={{ padding: '8px 4px', fontSize: '15px', color: '#0f3e17', fontWeight: 500, textDecoration: 'none' }}>Case Studies</Link>
+          <Link to="/#careers" onClick={() => setMobileMenuOpen(false)} style={{ padding: '8px 4px', fontSize: '15px', color: '#0f3e17', fontWeight: 500, textDecoration: 'none' }}>Careers</Link>
+          <div style={{ height: '1px', backgroundColor: '#e6eee7', margin: '4px 0' }} />
+          {isAuthenticated ? (
+            <Link
+              to="/dashboard"
+              onClick={() => setMobileMenuOpen(false)}
+              style={{
+                backgroundColor: '#0f3e17',
+                color: '#fffefc',
+                padding: '11px 18px',
+                borderRadius: '999px',
+                textAlign: 'center',
+                fontSize: '14px',
+                fontWeight: 600,
+                textDecoration: 'none',
+              }}
+            >
+              Open My Vault
+            </Link>
+          ) : (
+            <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                style={{
+                  flex: 1,
+                  textAlign: 'center',
+                  padding: '10px 14px',
+                  borderRadius: '999px',
+                  border: '1.5px solid rgba(15, 62, 23, 0.25)',
+                  color: '#0f3e17',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                }}
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                style={{
+                  flex: 1,
+                  textAlign: 'center',
+                  padding: '10px 14px',
+                  borderRadius: '999px',
+                  backgroundColor: '#0f3e17',
+                  color: '#fffefc',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                }}
+              >
+                Create Vault
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+
+      <style>{`
+        .nav-mobile-toggle { display: none; }
+        @media (max-width: 960px) {
+          .nav-desktop-links, .nav-desktop-cta { display: none !important; }
+          .nav-mobile-toggle { display: inline-flex !important; }
+        }
+      `}</style>
 
       {/* COMPACT FLOATING MEGA DROPDOWN CARD WITH FLUID HARDWARE-ACCELERATED TRANSITIONS */}
       <div

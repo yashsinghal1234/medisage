@@ -55,7 +55,7 @@ export const Footer = () => {
             gap: '24px',
             alignItems: 'stretch',
           }}
-          className="footer-main-grid"
+          className="footer-main-grid mobile-stack-grid"
         >
           {/* ================= LEFT COLUMN ================= */}
           <div

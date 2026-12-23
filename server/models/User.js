@@ -55,6 +55,26 @@ const userSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+  failedLoginAttempts: {
+    type: Number,
+    default: 0,
+  },
+  lockUntil: {
+    type: Date,
+    default: null,
+  },
+  lockCount: {
+    type: Number,
+    default: 0,
+  },
+  lastFailedLoginAt: {
+    type: Date,
+    default: null,
+  },
+  lastLoginAt: {
+    type: Date,
+    default: null,
+  },
   resetPasswordToken: {
     type: String,
     default: null,

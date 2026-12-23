@@ -95,6 +95,7 @@ export const EhrShowcaseSection = () => {
       <div className="container" style={{ position: 'relative', overflow: 'visible' }}>
         {/* ================= TOP ROW: CONCENTRIC RINGS (LEFT) + HEADLINE (RIGHT) ================= */}
         <div
+          className="mobile-stack-grid"
           style={{
             display: 'grid',
             gridTemplateColumns: '380px 1fr', // Ample room for both rings and wide headline
@@ -277,6 +278,7 @@ export const EhrShowcaseSection = () => {
 
           {/* Inner Two-Column EHR Interface Canvas */}
           <div
+            className="mobile-stack-grid"
             style={{
               display: 'grid',
               gridTemplateColumns: '1.2fr 1fr',

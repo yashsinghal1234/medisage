@@ -144,7 +144,7 @@ export const ProductSpeaksSection = () => {
             minHeight: '440px',
             marginBottom: '70px',
           }}
-          className="product-speaks-top-grid"
+          className="product-speaks-top-grid mobile-stack-grid"
         >
           {/* LEFT: TITLE */}
           <div style={{ position: 'relative', zIndex: 2 }}>

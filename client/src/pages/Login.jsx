@@ -19,6 +19,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { authService } from '../services/api';
 import { Logo } from '../components/Logo';
+import HeroCharacters from '../components/HeroCharacters';
 
 // Official Multi-Color Google G Icon
 const GoogleIcon = ({ size = 20 }) => (
@@ -69,11 +70,13 @@ export const Login = () => {
 
   const switchTab = (tab) => {
     setActiveTab(tab);
+    setMobileForgot(false);
     setErrorMessage('');
     window.history.replaceState(null, '', tab === 'signup' ? '/register' : '/login');
   };
 
   // Sign In Form States
+  const [mobileForgot, setMobileForgot] = useState(false);
   const [signInEmail, setSignInEmail] = useState('');
   const [signInPassword, setSignInPassword] = useState('');
   const [showSignInPassword, setShowSignInPassword] = useState(false);
@@ -89,6 +92,8 @@ export const Login = () => {
     agreeTerms: true,
   });
   const [showSignUpPassword, setShowSignUpPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // General States
   const [submitting, setSubmitting] = useState(false);
@@ -206,11 +211,15 @@ export const Login = () => {
       setErrorMessage('Please accept the HIPAA privacy charter and terms to initialize your vault.');
       return;
     }
+    if (confirmPassword && signUpData.password !== confirmPassword) {
+      setErrorMessage('Passwords do not match. Please re-enter your password.');
+      return;
+    }
     setErrorMessage('');
     setSubmitting(true);
     try {
       await register({
-        name: signUpData.name,
+        name: signUpData.name.trim() || signUpData.email.split('@')[0] || 'Patient',
         email: signUpData.email,
         password: signUpData.password,
         role: signUpData.role,
@@ -251,8 +260,632 @@ export const Login = () => {
         fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
       }}
     >
-      {/* ================= MAIN AUTH WORKSPACE ================= */}
+      {/* ================= MOBILE AUTH VIEW (<= 768px) ================= */}
+      <div className="mobile-app-view">
+        <div
+          style={{
+            minHeight: '100dvh',
+            backgroundColor: '#e8f3ff',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {/* Illustrated Header Banner */}
+          <div
+            style={{
+              position: 'relative',
+              width: '100%',
+              flex: mobileForgot ? 1 : '0 0 auto',
+              display: 'flex',
+              alignItems: mobileForgot ? 'center' : 'flex-start',
+              justifyContent: 'center',
+              background: 'linear-gradient(180deg, #ffffff 0%, #e7f2fe 100%)',
+              overflow: 'hidden',
+            }}
+          >
+            <HeroCharacters />
+          </div>
+
+          {/* Rounded-Top Bottom Sheet */}
+          <div
+            style={{
+              flex: mobileForgot ? '0 0 auto' : 1,
+              position: 'relative',
+              zIndex: 2,
+              backgroundColor: '#ffffff',
+              borderTopLeftRadius: '28px',
+              borderTopRightRadius: '28px',
+              marginTop: mobileForgot ? '-24px' : activeTab === 'signup' ? '-76px' : '-36px',
+              padding: mobileForgot ? '24px 20px 26px' : activeTab === 'signup' ? '16px 20px 14px' : '20px 20px 18px',
+              boxShadow: '0 -8px 28px rgba(15, 23, 42, 0.08)',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-start',
+              fontFamily: 'var(--font-sans)',
+            }}
+          >
+            <div style={{ textAlign: 'center', marginBottom: '12px' }}>
+              <h1
+                style={{
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: '20px',
+                  lineHeight: '24px',
+                  fontWeight: 700,
+                  color: '#111',
+                  margin: 0,
+                  letterSpacing: '-0.02em',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '7px',
+                }}
+              >
+                {mobileForgot ? (
+                  <>
+                    <span>Reset password</span>
+                    <KeyRound size={18} color="#111" strokeWidth={2.2} />
+                  </>
+                ) : activeTab === 'signin' ? (
+                  <>
+                    <span>Welcome back!</span>
+                    <Sparkles size={18} color="#111" strokeWidth={2.2} />
+                  </>
+                ) : (
+                  <>
+                    <span>Create your account</span>
+                    <Sparkles size={18} color="#111" strokeWidth={2.2} />
+                  </>
+                )}
+              </h1>
+              <p style={{ fontSize: '13.5px', color: '#72747f', margin: '3px 0 0' }}>
+                {mobileForgot
+                  ? 'Enter your email to receive a reset link'
+                  : activeTab === 'signin'
+                  ? 'Sign in to Medical Vault'
+                  : 'Get started with Medical Vault'}
+              </p>
+            </div>
+
+            {errorMessage && (
+              <div
+                style={{
+                  backgroundColor: '#fef2f2',
+                  border: '1px solid #fecaca',
+                  color: '#991b1b',
+                  borderRadius: '12px',
+                  padding: '10px 12px',
+                  fontSize: '12.5px',
+                  marginBottom: '14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <AlertCircle size={15} style={{ flexShrink: 0 }} />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {mobileForgot ? (
+              <div>
+                {forgotSuccess ? (
+                  <div
+                    style={{
+                      backgroundColor: '#f0f7f2',
+                      border: '1px solid #cce3d2',
+                      borderRadius: '14px',
+                      padding: '14px',
+                      textAlign: 'center',
+                      color: '#0f3e17',
+                    }}
+                  >
+                    <div style={{ fontSize: '15px', fontWeight: 700, marginBottom: '4px' }}>Check your inbox</div>
+                    <p style={{ fontSize: '13px', color: '#4d6b53', margin: '0 0 12px', lineHeight: 1.45 }}>
+                      If an account exists for <strong>{forgotEmail}</strong>, a reset link has been sent.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileForgot(false);
+                        setForgotSuccess(false);
+                      }}
+                      style={{
+                        height: '40px',
+                        width: '100%',
+                        cursor: 'pointer',
+                        borderRadius: '999px',
+                        border: 'none',
+                        backgroundColor: '#080808',
+                        fontSize: '14.5px',
+                        fontWeight: 600,
+                        color: '#ffffff',
+                      }}
+                    >
+                      Back to Sign in
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleForgotSubmit}>
+                    <label
+                      style={{
+                        display: 'flex',
+                        height: '38px',
+                        alignItems: 'center',
+                        gap: '10px',
+                        borderRadius: '11px',
+                        border: '1px solid #e6e7eb',
+                        backgroundColor: '#ffffff',
+                        padding: '0 12px',
+                        color: '#23233a',
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <Mail size={16} />
+                      <input
+                        type="email"
+                        required
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                        placeholder="Email address"
+                        style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '14.5px', color: '#23233a', outline: 'none' }}
+                      />
+                    </label>
+
+                    <button
+                      type="submit"
+                      style={{
+                        marginTop: '12px',
+                        height: '40px',
+                        width: '100%',
+                        cursor: 'pointer',
+                        borderRadius: '999px',
+                        border: 'none',
+                        backgroundColor: '#080808',
+                        fontSize: '14.5px',
+                        fontWeight: 600,
+                        color: '#ffffff',
+                      }}
+                    >
+                      Send reset link
+                    </button>
+                  </form>
+                )}
+
+                <p style={{ marginTop: '14px', textAlign: 'center', fontSize: '13px', color: '#72747f', marginBottom: 0 }}>
+                  Remembered your password?
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileForgot(false);
+                      setForgotSuccess(false);
+                    }}
+                    style={{ marginLeft: '8px', background: 'none', border: 'none', color: '#1570d6', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: '13px' }}
+                  >
+                    Sign in
+                  </button>
+                </p>
+              </div>
+            ) : activeTab === 'signin' ? (
+              <form onSubmit={handleSignIn}>
+                <label
+                  style={{
+                    display: 'flex',
+                    height: '38px',
+                    alignItems: 'center',
+                    gap: '10px',
+                    borderRadius: '11px',
+                    border: '1px solid #e6e7eb',
+                    backgroundColor: '#ffffff',
+                    padding: '0 12px',
+                    color: '#23233a',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  <Mail size={16} />
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={signInEmail}
+                    onChange={(e) => setSignInEmail(e.target.value)}
+                    placeholder="Email address"
+                    style={{
+                      minWidth: 0,
+                      flex: 1,
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      fontSize: '14.5px',
+                      color: '#23233a',
+                      outline: 'none',
+                    }}
+                  />
+                </label>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    height: '38px',
+                    alignItems: 'center',
+                    gap: '10px',
+                    borderRadius: '11px',
+                    border: '1px solid #e6e7eb',
+                    backgroundColor: '#ffffff',
+                    padding: '0 12px',
+                    color: '#23233a',
+                    marginTop: '10px',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  <Lock size={16} />
+                  <input
+                    name="password"
+                    type={showSignInPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    aria-label="Password"
+                    value={signInPassword}
+                    onChange={(e) => setSignInPassword(e.target.value)}
+                    placeholder="Password"
+                    style={{
+                      minWidth: 0,
+                      flex: 1,
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      fontSize: '14.5px',
+                      color: '#23233a',
+                      outline: 'none',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowSignInPassword((v) => !v)}
+                    aria-label={showSignInPassword ? 'Hide password' : 'Show password'}
+                    style={{ background: 'none', border: 'none', color: '#23233a', cursor: 'pointer', display: 'flex', padding: 0 }}
+                  >
+                    {showSignInPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+
+                <div style={{ marginTop: '8px', textAlign: 'right', lineHeight: '18px' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotEmail(signInEmail);
+                      setForgotSuccess(false);
+                      setMobileForgot(true);
+                    }}
+                    style={{ background: 'none', border: 'none', fontSize: '13px', fontWeight: 500, color: '#1570d6', cursor: 'pointer', padding: 0 }}
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  style={{
+                    marginTop: '8px',
+                    height: '40px',
+                    width: '100%',
+                    cursor: 'pointer',
+                    borderRadius: '999px',
+                    border: 'none',
+                    backgroundColor: '#080808',
+                    fontSize: '14.5px',
+                    fontWeight: 600,
+                    color: '#ffffff',
+                  }}
+                >
+                  {submitting ? 'Signing in...' : 'Sign in'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleSignUp} style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
+                <label
+                  style={{
+                    display: 'flex',
+                    height: '38px',
+                    alignItems: 'center',
+                    gap: '10px',
+                    borderRadius: '11px',
+                    border: '1px solid #e6e7eb',
+                    backgroundColor: '#ffffff',
+                    padding: '0 12px',
+                    color: '#23233a',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  <Mail size={16} />
+                  <input
+                    type="email"
+                    required
+                    value={signUpData.email}
+                    onChange={(e) => setSignUpData({ ...signUpData, email: e.target.value })}
+                    placeholder="Email address"
+                    style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '14.5px', color: '#23233a', outline: 'none' }}
+                  />
+                </label>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    height: '38px',
+                    alignItems: 'center',
+                    gap: '10px',
+                    borderRadius: '11px',
+                    border: '1px solid #e6e7eb',
+                    backgroundColor: '#ffffff',
+                    padding: '0 12px',
+                    color: '#23233a',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  <Lock size={16} />
+                  <input
+                    type={showSignUpPassword ? 'text' : 'password'}
+                    required
+                    minLength={8}
+                    value={signUpData.password}
+                    onChange={(e) => setSignUpData({ ...signUpData, password: e.target.value })}
+                    placeholder="Password"
+                    style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '14.5px', color: '#23233a', outline: 'none' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowSignUpPassword(!showSignUpPassword)}
+                    aria-label="Toggle password visibility"
+                    style={{ background: 'none', border: 'none', color: '#23233a', cursor: 'pointer', display: 'flex', padding: 0 }}
+                  >
+                    {showSignUpPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    height: '38px',
+                    alignItems: 'center',
+                    gap: '10px',
+                    borderRadius: '11px',
+                    border: '1px solid #e6e7eb',
+                    backgroundColor: '#ffffff',
+                    padding: '0 12px',
+                    color: '#23233a',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  <Lock size={16} />
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    required
+                    minLength={8}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Confirm password"
+                    style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '14.5px', color: '#23233a', outline: 'none' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label="Toggle confirm password visibility"
+                    style={{ background: 'none', border: 'none', color: '#23233a', cursor: 'pointer', display: 'flex', padding: 0 }}
+                  >
+                    {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+
+                <div style={{ fontSize: '11.5px', color: '#72747f', marginTop: '-2px' }}>
+                  Use at least 8 characters.
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  style={{
+                    height: '40px',
+                    width: '100%',
+                    cursor: 'pointer',
+                    borderRadius: '999px',
+                    border: 'none',
+                    backgroundColor: '#080808',
+                    fontSize: '14.5px',
+                    fontWeight: 600,
+                    color: '#ffffff',
+                    marginTop: '2px',
+                  }}
+                >
+                  {submitting ? 'Creating account...' : 'Create account'}
+                </button>
+              </form>
+            )}
+
+            {!mobileForgot && (
+              <>
+                <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: '#8a8c95' }}>
+              <div style={{ flex: 1, height: '1px', backgroundColor: '#ececef' }} />
+              <span>or continue with</span>
+              <div style={{ flex: 1, height: '1px', backgroundColor: '#ececef' }} />
+            </div>
+
+            <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px' }}>
+              <button
+                type="button"
+                onClick={handleGoogleClick}
+                disabled={googleLoading}
+                aria-label="Continue with Google"
+                style={{
+                  display: 'flex',
+                  width: '42px',
+                  height: '42px',
+                  cursor: 'pointer',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: '999px',
+                  border: '1px solid #ececef',
+                  backgroundColor: '#ffffff',
+                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+                }}
+              >
+                <GoogleIcon size={18} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setErrorMessage('Apple Sign-In is coming soon. Please use Google or email and password.')}
+                aria-label="Continue with Apple"
+                style={{
+                  display: 'flex',
+                  width: '42px',
+                  height: '42px',
+                  cursor: 'pointer',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: '999px',
+                  border: '1px solid #ececef',
+                  backgroundColor: '#ffffff',
+                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+                }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#111" aria-hidden="true">
+                  <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
+                </svg>
+              </button>
+            </div>
+
+            <p style={{ marginTop: '10px', textAlign: 'center', fontSize: '13px', color: '#72747f', marginBottom: 0 }}>
+              {mobileForgot ? (
+              <div>
+                {forgotSuccess ? (
+                  <div
+                    style={{
+                      backgroundColor: '#f0f7f2',
+                      border: '1px solid #cce3d2',
+                      borderRadius: '14px',
+                      padding: '14px',
+                      textAlign: 'center',
+                      color: '#0f3e17',
+                    }}
+                  >
+                    <div style={{ fontSize: '15px', fontWeight: 700, marginBottom: '4px' }}>Check your inbox</div>
+                    <p style={{ fontSize: '13px', color: '#4d6b53', margin: '0 0 12px', lineHeight: 1.45 }}>
+                      If an account exists for <strong>{forgotEmail}</strong>, a reset link has been sent.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileForgot(false);
+                        setForgotSuccess(false);
+                      }}
+                      style={{
+                        height: '40px',
+                        width: '100%',
+                        cursor: 'pointer',
+                        borderRadius: '999px',
+                        border: 'none',
+                        backgroundColor: '#080808',
+                        fontSize: '14.5px',
+                        fontWeight: 600,
+                        color: '#ffffff',
+                      }}
+                    >
+                      Back to Sign in
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleForgotSubmit}>
+                    <label
+                      style={{
+                        display: 'flex',
+                        height: '38px',
+                        alignItems: 'center',
+                        gap: '10px',
+                        borderRadius: '11px',
+                        border: '1px solid #e6e7eb',
+                        backgroundColor: '#ffffff',
+                        padding: '0 12px',
+                        color: '#23233a',
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <Mail size={16} />
+                      <input
+                        type="email"
+                        required
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                        placeholder="Email address"
+                        style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '14.5px', color: '#23233a', outline: 'none' }}
+                      />
+                    </label>
+
+                    <button
+                      type="submit"
+                      style={{
+                        marginTop: '12px',
+                        height: '40px',
+                        width: '100%',
+                        cursor: 'pointer',
+                        borderRadius: '999px',
+                        border: 'none',
+                        backgroundColor: '#080808',
+                        fontSize: '14.5px',
+                        fontWeight: 600,
+                        color: '#ffffff',
+                      }}
+                    >
+                      Send reset link
+                    </button>
+                  </form>
+                )}
+
+                <p style={{ marginTop: '14px', textAlign: 'center', fontSize: '13px', color: '#72747f', marginBottom: 0 }}>
+                  Remembered your password?
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileForgot(false);
+                      setForgotSuccess(false);
+                    }}
+                    style={{ marginLeft: '8px', background: 'none', border: 'none', color: '#1570d6', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: '13px' }}
+                  >
+                    Sign in
+                  </button>
+                </p>
+              </div>
+            ) : activeTab === 'signin' ? (
+                <>
+                  Don&apos;t have an account?
+                  <button
+                    type="button"
+                    onClick={() => switchTab('signup')}
+                    style={{ marginLeft: '8px', background: 'none', border: 'none', color: '#1570d6', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: '14px' }}
+                  >
+                    Sign up
+                  </button>
+                </>
+              ) : (
+                <>
+                  Already have an account?
+                  <button
+                    type="button"
+                    onClick={() => switchTab('signin')}
+                    style={{ marginLeft: '8px', background: 'none', border: 'none', color: '#1570d6', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: '14px' }}
+                  >
+                    Log in
+                  </button>
+                </>
+              )}
+            </p>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ================= MAIN AUTH WORKSPACE (DESKTOP > 768px) ================= */}
       <main
+        className="desktop-only-view"
         style={{
           flex: 1,
           display: 'flex',
@@ -573,8 +1206,8 @@ export const Login = () => {
                     {googleLoading
                       ? 'Signing in with Google...'
                       : activeTab === 'signin'
-                      ? 'Continue with Google'
-                      : 'Sign up with Google'}
+                        ? 'Continue with Google'
+                        : 'Sign up with Google'}
                   </span>
                 </button>
               </div>
@@ -597,7 +1230,106 @@ export const Login = () => {
               </div>
 
               {/* ================= FORM 1: SIGN IN ================= */}
-              {activeTab === 'signin' ? (
+              {mobileForgot ? (
+              <div>
+                {forgotSuccess ? (
+                  <div
+                    style={{
+                      backgroundColor: '#f0f7f2',
+                      border: '1px solid #cce3d2',
+                      borderRadius: '14px',
+                      padding: '14px',
+                      textAlign: 'center',
+                      color: '#0f3e17',
+                    }}
+                  >
+                    <div style={{ fontSize: '15px', fontWeight: 700, marginBottom: '4px' }}>Check your inbox</div>
+                    <p style={{ fontSize: '13px', color: '#4d6b53', margin: '0 0 12px', lineHeight: 1.45 }}>
+                      If an account exists for <strong>{forgotEmail}</strong>, a reset link has been sent.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileForgot(false);
+                        setForgotSuccess(false);
+                      }}
+                      style={{
+                        height: '40px',
+                        width: '100%',
+                        cursor: 'pointer',
+                        borderRadius: '999px',
+                        border: 'none',
+                        backgroundColor: '#080808',
+                        fontSize: '14.5px',
+                        fontWeight: 600,
+                        color: '#ffffff',
+                      }}
+                    >
+                      Back to Sign in
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleForgotSubmit}>
+                    <label
+                      style={{
+                        display: 'flex',
+                        height: '38px',
+                        alignItems: 'center',
+                        gap: '10px',
+                        borderRadius: '11px',
+                        border: '1px solid #e6e7eb',
+                        backgroundColor: '#ffffff',
+                        padding: '0 12px',
+                        color: '#23233a',
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <Mail size={16} />
+                      <input
+                        type="email"
+                        required
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                        placeholder="Email address"
+                        style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '14.5px', color: '#23233a', outline: 'none' }}
+                      />
+                    </label>
+
+                    <button
+                      type="submit"
+                      style={{
+                        marginTop: '12px',
+                        height: '40px',
+                        width: '100%',
+                        cursor: 'pointer',
+                        borderRadius: '999px',
+                        border: 'none',
+                        backgroundColor: '#080808',
+                        fontSize: '14.5px',
+                        fontWeight: 600,
+                        color: '#ffffff',
+                      }}
+                    >
+                      Send reset link
+                    </button>
+                  </form>
+                )}
+
+                <p style={{ marginTop: '14px', textAlign: 'center', fontSize: '13px', color: '#72747f', marginBottom: 0 }}>
+                  Remembered your password?
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileForgot(false);
+                      setForgotSuccess(false);
+                    }}
+                    style={{ marginLeft: '8px', background: 'none', border: 'none', color: '#1570d6', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: '13px' }}
+                  >
+                    Sign in
+                  </button>
+                </p>
+              </div>
+            ) : activeTab === 'signin' ? (
                 <form onSubmit={handleSignIn} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   {/* Email Field */}
                   <div>
@@ -1015,6 +1747,7 @@ export const Login = () => {
 
       {/* ================= COMPACT SUB-FOOTER ================= */}
       <footer
+        className="desktop-only-view"
         style={{
           padding: '14px 24px 20px 24px',
           textAlign: 'center',
@@ -1163,11 +1896,11 @@ export const Login = () => {
                       fontWeight: 600,
                       cursor: 'pointer',
                     }}
-                    >
-                      Continue
-                    </button>
-                  </div>
-                </form>
+                  >
+                    Continue
+                  </button>
+                </div>
+              </form>
             </div>
 
             {/* Disclaimer */}
