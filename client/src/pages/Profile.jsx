@@ -1,16 +1,20 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, LogOut } from 'lucide-react';
+import { Check, LogOut, Fingerprint } from 'lucide-react';
+import { startRegistration } from '@simplewebauthn/browser';
 import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge, PrimaryButton } from '../components/PillBadge';
 import { EmergencyModal } from '../components/EmergencyModal';
 import { useAuth } from '../context/AuthContext';
+import { authService } from '../services/api';
 
 export const Profile = () => {
   const { user, updateProfile, logout } = useAuth();
   const navigate = useNavigate();
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [passkeyStatus, setPasskeyStatus] = useState('');
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',
@@ -41,6 +45,27 @@ export const Profile = () => {
     updateProfile(updated);
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 3000);
+  };
+
+  const handleAddPasskey = async () => {
+    setPasskeyStatus('');
+    if (!window.PublicKeyCredential) {
+      setPasskeyStatus('Passkeys are not supported on this browser.');
+      return;
+    }
+    setPasskeyBusy(true);
+    try {
+      const options = await authService.getPasskeyRegisterOptions();
+      const attestation = await startRegistration({ optionsJSON: options });
+      await authService.verifyPasskeyRegister(attestation, navigator.platform || 'Device Passkey');
+      setPasskeyStatus('Passkey added! You can now sign in with Face ID or Fingerprint.');
+    } catch (err) {
+      if (err?.name !== 'NotAllowedError' && err?.name !== 'AbortError') {
+        setPasskeyStatus(err?.response?.data?.error || err?.message || 'Could not add passkey.');
+      }
+    } finally {
+      setPasskeyBusy(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -85,6 +110,27 @@ export const Profile = () => {
             </button>
             <button
               type="button"
+              onClick={handleAddPasskey}
+              disabled={passkeyBusy}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px',
+                padding: '10px 18px',
+                borderRadius: '999px',
+                border: '1px solid #cce0d0',
+                backgroundColor: '#eef5ef',
+                color: '#0f3e17',
+                fontSize: '13px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <Fingerprint size={15} />
+              <span>{passkeyBusy ? 'Setting up...' : 'Add Passkey'}</span>
+            </button>
+            <button
+              type="button"
               onClick={handleLogout}
               style={{
                 display: 'inline-flex',
@@ -105,6 +151,22 @@ export const Profile = () => {
             </button>
           </div>
         </div>
+
+        {passkeyStatus && (
+          <div
+            style={{
+              backgroundColor: passkeyStatus.startsWith('Passkey added') ? 'var(--color-keylime-wash)' : '#fef2f2',
+              color: passkeyStatus.startsWith('Passkey added') ? 'var(--color-forest-ink)' : '#991b1b',
+              padding: '12px 18px',
+              borderRadius: '14px',
+              marginBottom: '18px',
+              fontSize: '13.5px',
+              fontWeight: 500,
+            }}
+          >
+            {passkeyStatus}
+          </div>
+        )}
 
         {savedNotice && (
           <div

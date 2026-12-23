@@ -86,6 +86,20 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: null,
   },
+  passkeyChallenge: {
+    type: String,
+    default: null,
+  },
+  passkeys: [{
+    credentialID: { type: String, required: true },
+    publicKey: { type: String, required: true }, // base64url encoded Uint8Array
+    counter: { type: Number, default: 0 },
+    deviceType: { type: String, default: 'singleDevice' },
+    backedUp: { type: Boolean, default: false },
+    transports: [{ type: String }],
+    name: { type: String, default: 'Passkey' },
+    createdAt: { type: Date, default: Date.now },
+  }],
   createdAt: {
     type: Date,
     default: Date.now,

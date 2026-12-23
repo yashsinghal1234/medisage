@@ -303,6 +303,35 @@ export const authService = {
     }
   },
 
+  async getPasskeyRegisterOptions() {
+    const res = await api.post('/auth/passkey/register/options', {});
+    return res.data;
+  },
+
+  async verifyPasskeyRegister(response, name = 'Device Passkey') {
+    const res = await api.post('/auth/passkey/register/verify', { response, name });
+    return res.data;
+  },
+
+  async getPasskeyLoginOptions(email = '') {
+    const res = await api.post('/auth/passkey/login/options', email ? { email } : {});
+    return res.data;
+  },
+
+  async verifyPasskeyLogin(challengeId, response) {
+    try {
+      const res = await api.post('/auth/passkey/login/verify', { challengeId, response });
+      if (res.data && res.data.token) {
+        localStorage.removeItem('medisage_token');
+        localStorage.setItem('medisage_user', JSON.stringify(res.data.user));
+        return res.data;
+      }
+      throw new Error(res.data?.error || 'Passkey sign-in failed');
+    } catch (err) {
+      throw new Error(extractApiError(err, 'Passkey sign-in failed.'));
+    }
+  },
+
   async loginDemo() {
     try {
       const res = await api.post('/auth/demo');

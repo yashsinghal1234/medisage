@@ -36,6 +36,12 @@ const auditTrail = require('../services/auditTrail');
 const mailer = require('../services/mailer');
 const { GoogleAuthError, isGoogleConfigured, verifyGoogleCredential } = require('../services/googleAuth');
 const { AppleAuthError, isAppleConfigured, verifyAppleCredential } = require('../services/appleAuth');
+const {
+  generateRegistrationOptions,
+  verifyRegistrationResponse,
+  generateAuthenticationOptions,
+  verifyAuthenticationResponse,
+} = require('@simplewebauthn/server');
 
 const router = express.Router();
 const JWT_SECRET = config.JWT_SECRET;
@@ -139,10 +145,13 @@ const sanitizeUser = (user) => {
     lockUntil,
     lockCount,
     lastFailedLoginAt,
+    passkeyChallenge,
+    passkeys,
     __v,
     ...safeUser
   } = user;
   if (!safeUser.id && safeUser._id) safeUser.id = safeUser._id;
+  safeUser.passkeyCount = Array.isArray(passkeys) ? passkeys.length : 0;
   return safeUser;
 };
 
@@ -514,6 +523,230 @@ router.post('/logout', authMiddleware, async (req, res) => {
     res.json({ message: 'Signed out. Tokens were cleared (cookies removed; local browser storage should be cleared by the client).' });
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+});
+
+// ------------------------------------------------------------------
+// 5c. PASSKEYS (WebAuthn — Face ID / Touch ID / Fingerprint)
+// ------------------------------------------------------------------
+const passkeyChallenges = new Map();
+const PASSKEY_CHALLENGE_TTL_MS = 5 * 60 * 1000;
+
+const prunePasskeyChallenges = () => {
+  const now = Date.now();
+  for (const [k, v] of passkeyChallenges.entries()) {
+    if (now - v.createdAt > PASSKEY_CHALLENGE_TTL_MS) passkeyChallenges.delete(k);
+  }
+};
+
+const getRpContext = (req) => {
+  const reqOrigin = req.header('Origin') || '';
+  const allowed = [
+    ...config.CORS_ORIGINS,
+    ...(config.APP_PUBLIC_URL ? [config.APP_PUBLIC_URL] : []),
+    'http://localhost:3000',
+    'http://localhost:5173',
+  ].filter(Boolean);
+  const origin = allowed.includes(reqOrigin)
+    ? reqOrigin
+    : config.APP_PUBLIC_URL || config.CORS_ORIGINS[0] || 'http://localhost:3000';
+  const rpID = new URL(origin).hostname;
+  return { origin, rpID, rpName: 'MediSage Health Vault' };
+};
+
+router.post('/passkey/register/options', authMiddleware, async (req, res) => {
+  try {
+    prunePasskeyChallenges();
+    const { rpID, rpName } = getRpContext(req);
+    const user = userInMongo(req.userId)
+      ? await User.findById(req.userId)
+      : getLocalUsers().find((u) => u._id === req.userId);
+    if (!user) return res.status(404).json({ error: 'Account not found.' });
+
+    const existingPasskeys = Array.isArray(user.passkeys) ? user.passkeys : [];
+    const options = await generateRegistrationOptions({
+      rpName,
+      rpID,
+      userName: user.email,
+      userDisplayName: user.name || user.email,
+      userID: new Uint8Array(Buffer.from(String(user._id))),
+      attestationType: 'none',
+      excludeCredentials: existingPasskeys.map((pk) => ({
+        id: pk.credentialID,
+        transports: pk.transports || [],
+      })),
+      authenticatorSelection: {
+        residentKey: 'preferred',
+        userVerification: 'preferred',
+      },
+    });
+
+    passkeyChallenges.set(`reg:${req.userId}`, {
+      challenge: options.challenge,
+      createdAt: Date.now(),
+    });
+    return res.json(options);
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Unable to start passkey setup.' });
+  }
+});
+
+router.post('/passkey/register/verify', authMiddleware, async (req, res) => {
+  try {
+    prunePasskeyChallenges();
+    const { origin, rpID } = getRpContext(req);
+    const entry = passkeyChallenges.get(`reg:${req.userId}`);
+    if (!entry) {
+      return res.status(400).json({ error: 'Passkey setup session expired. Please try again.' });
+    }
+    passkeyChallenges.delete(`reg:${req.userId}`);
+
+    const verification = await verifyRegistrationResponse({
+      response: req.body?.response,
+      expectedChallenge: entry.challenge,
+      expectedOrigin: origin,
+      expectedRPID: rpID,
+    });
+
+    if (!verification.verified || !verification.registrationInfo) {
+      return res.status(400).json({ error: 'Passkey verification failed. Please try again.' });
+    }
+
+    const { credential, credentialDeviceType, credentialBackedUp } = verification.registrationInfo;
+    const newPasskey = {
+      credentialID: credential.id,
+      publicKey: Buffer.from(credential.publicKey).toString('base64url'),
+      counter: credential.counter || 0,
+      deviceType: credentialDeviceType || 'singleDevice',
+      backedUp: Boolean(credentialBackedUp),
+      transports: credential.transports || [],
+      name: (typeof req.body?.name === 'string' && req.body.name.trim().slice(0, 60)) || 'Device Passkey',
+      createdAt: new Date(),
+    };
+
+    if (userInMongo(req.userId)) {
+      const user = await User.findById(req.userId);
+      if (!user) return res.status(404).json({ error: 'Account not found.' });
+      user.passkeys = [...(user.passkeys || []), newPasskey];
+      await user.save();
+    } else {
+      const localUsers = getLocalUsers();
+      const idx = localUsers.findIndex((u) => u._id === req.userId);
+      if (idx === -1) return res.status(404).json({ error: 'Account not found.' });
+      localUsers[idx].passkeys = [...(localUsers[idx].passkeys || []), newPasskey];
+      saveLocalUsers(localUsers);
+    }
+
+    audit({ req, userId: req.userId, action: 'passkey_registered', meta: { deviceType: newPasskey.deviceType } });
+    return res.json({ verified: true, message: 'Passkey added to your account.' });
+  } catch (err) {
+    return res.status(400).json({ error: err.message || 'Passkey registration failed.' });
+  }
+});
+
+router.post('/passkey/login/options', authRate(), async (req, res) => {
+  try {
+    prunePasskeyChallenges();
+    const { rpID } = getRpContext(req);
+    const cleanEmail = typeof req.body?.email === 'string' ? req.body.email.toLowerCase().trim() : '';
+
+    let allowCredentials = undefined;
+    if (cleanEmail) {
+      const user = mongoReady()
+        ? await User.findOne({ email: cleanEmail })
+        : getLocalUsers().find((u) => u.email.toLowerCase() === cleanEmail);
+      if (user && Array.isArray(user.passkeys) && user.passkeys.length > 0) {
+        allowCredentials = user.passkeys.map((pk) => ({
+          id: pk.credentialID,
+          transports: pk.transports || [],
+        }));
+      }
+    }
+
+    const options = await generateAuthenticationOptions({
+      rpID,
+      allowCredentials,
+      userVerification: 'preferred',
+    });
+
+    const challengeId = crypto.randomBytes(16).toString('hex');
+    passkeyChallenges.set(`auth:${challengeId}`, {
+      challenge: options.challenge,
+      createdAt: Date.now(),
+    });
+    return res.json({ options, challengeId });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Unable to start passkey sign-in.' });
+  }
+});
+
+router.post('/passkey/login/verify', authRate(), async (req, res) => {
+  try {
+    prunePasskeyChallenges();
+    const { origin, rpID } = getRpContext(req);
+    const { challengeId, response } = req.body || {};
+    const entry = challengeId ? passkeyChallenges.get(`auth:${challengeId}`) : null;
+    if (!entry || !response?.id) {
+      return res.status(400).json({ error: 'Passkey sign-in session expired. Please try again.' });
+    }
+    passkeyChallenges.delete(`auth:${challengeId}`);
+
+    let user = null;
+    let isLocal = false;
+    if (mongoReady()) {
+      user = await User.findOne({ 'passkeys.credentialID': response.id });
+    }
+    if (!user) {
+      const localUsers = getLocalUsers();
+      user = localUsers.find((u) => (u.passkeys || []).some((pk) => pk.credentialID === response.id));
+      if (user) isLocal = true;
+    }
+    if (!user) {
+      audit({ req, action: 'passkey_login_failed', outcome: 'failure', meta: { reason: 'unknown_credential' } });
+      return res.status(401).json({ error: 'No account found for this passkey.' });
+    }
+
+    const passkeyIdx = (user.passkeys || []).findIndex((pk) => pk.credentialID === response.id);
+    const stored = user.passkeys[passkeyIdx];
+
+    const verification = await verifyAuthenticationResponse({
+      response,
+      expectedChallenge: entry.challenge,
+      expectedOrigin: origin,
+      expectedRPID: rpID,
+      credential: {
+        id: stored.credentialID,
+        publicKey: new Uint8Array(Buffer.from(stored.publicKey, 'base64url')),
+        counter: stored.counter || 0,
+        transports: stored.transports || [],
+      },
+    });
+
+    if (!verification.verified) {
+      audit({ req, userId: user._id, action: 'passkey_login_failed', outcome: 'failure', meta: { reason: 'invalid_signature' } });
+      return res.status(401).json({ error: 'Passkey verification failed.' });
+    }
+
+    user.passkeys[passkeyIdx].counter = verification.authenticationInfo.newCounter;
+    clearLoginFailures(user);
+    if (isLocal) {
+      const localUsers = getLocalUsers();
+      const uIdx = localUsers.findIndex((u) => u._id === user._id);
+      if (uIdx !== -1) localUsers[uIdx] = user;
+      saveLocalUsers(localUsers);
+    } else {
+      await user.save();
+    }
+
+    const tokens = await issueTokens(user);
+    audit({ req, userId: user._id, action: 'passkey_login', meta: { mode: isLocal ? 'local' : 'mongodb' } });
+    return res.json({
+      message: 'Passkey authentication successful',
+      ...tokenCookies(res, tokens),
+      user: isLocal ? sanitizeUser(user) : publicProfile(user, user.role || 'patient'),
+    });
+  } catch (err) {
+    return res.status(401).json({ error: err.message || 'Passkey sign-in failed.' });
   }
 });
 

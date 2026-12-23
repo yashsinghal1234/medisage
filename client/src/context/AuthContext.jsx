@@ -195,6 +195,12 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  const loginWithPasskey = async (challengeId, response) => {
+    const data = await authService.verifyPasskeyLogin(challengeId, response);
+    setUser(data.user);
+    return data;
+  };
+
   const logout = async () => {
     await authService.logout();
     setUser(null);
@@ -244,6 +250,7 @@ export const AuthProvider = ({ children }) => {
         loginDemo,
         loginWithGoogle,
         loginWithApple,
+        loginWithPasskey,
         logout,
         updateProfile,
       }}

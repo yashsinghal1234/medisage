@@ -15,7 +15,9 @@ import {
   AlertCircle,
   KeyRound,
   ExternalLink,
+  Fingerprint,
 } from 'lucide-react';
+import { startAuthentication } from '@simplewebauthn/browser';
 import { useAuth } from '../context/AuthContext';
 import { authService } from '../services/api';
 import { Logo } from '../components/Logo';
@@ -46,7 +48,7 @@ const GoogleIcon = ({ size = 20 }) => (
 export const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, register, loginWithGoogle, loginWithApple, isAuthenticated } = useAuth();
+  const { login, register, loginWithGoogle, loginWithPasskey, isAuthenticated } = useAuth();
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -121,6 +123,30 @@ export const Login = () => {
     return score;
   };
   const passStrength = getPasswordStrength(signUpData.password);
+
+  // ================= PASSKEY (WEBAUTHN) AUTHENTICATION FLOW =================
+  const handlePasskeyLogin = async () => {
+    setErrorMessage('');
+    if (!window.PublicKeyCredential) {
+      setErrorMessage('Passkeys are not supported on this browser/device.');
+      return;
+    }
+    setGoogleLoading(true);
+    try {
+      const { options, challengeId } = await authService.getPasskeyLoginOptions(signInEmail || '');
+      const assertion = await startAuthentication({ optionsJSON: options });
+      await loginWithPasskey(challengeId, assertion);
+      const target = location.state?.from?.pathname || '/dashboard';
+      navigate(target, { replace: true });
+    } catch (err) {
+      if (err?.name === 'NotAllowedError' || err?.name === 'AbortError') {
+        return;
+      }
+      setErrorMessage(err?.message || 'No passkey found for this device. Sign in first and add a passkey in Profile.');
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   // ================= APPLE AUTHENTICATION FLOW =================
   const handleAppleClick = async () => {
@@ -292,9 +318,10 @@ export const Login = () => {
 
   return (
     <div
+      className="auth-page-root"
       style={{
         backgroundColor: '#faf8f5',
-        minHeight: '100vh',
+        minHeight: '100dvh',
         display: 'flex',
         flexDirection: 'column',
         boxSizing: 'border-box',
@@ -783,9 +810,10 @@ export const Login = () => {
 
               <button
                 type="button"
-                onClick={handleAppleClick}
+                onClick={handlePasskeyLogin}
                 disabled={googleLoading}
-                aria-label="Continue with Apple"
+                aria-label="Sign in with Passkey"
+                title="Sign in with Passkey (Face ID / Fingerprint)"
                 style={{
                   display: 'flex',
                   width: '42px',
@@ -799,9 +827,7 @@ export const Login = () => {
                   boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
                 }}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="#111" aria-hidden="true">
-                  <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
-                </svg>
+                <Fingerprint size={20} color="#111" strokeWidth={2} />
               </button>
             </div>
 
@@ -2124,6 +2150,12 @@ export const Login = () => {
       <style>{`
         @keyframes spin {
           to { transform: rotate(360deg); }
+        }
+        @media (max-width: 768px) {
+          .auth-page-root {
+            background-color: #ffffff !important;
+            min-height: 100dvh !important;
+          }
         }
         @media (max-width: 900px) {
           .auth-main-card {
