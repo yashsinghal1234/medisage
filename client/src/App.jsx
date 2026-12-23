@@ -94,6 +94,7 @@ export function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/my-scans" element={<Navigate to="/scans" replace />} />
           <Route
             path="/admin"
             element={

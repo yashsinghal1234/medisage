@@ -240,7 +240,7 @@ export const VaultLayout = ({
       >
         {[
           { label: 'Today', to: '/dashboard', icon: Home, active: location.pathname === '/dashboard' },
-          { label: 'Vault', to: '/my-scans', icon: Folder, active: location.pathname === '/my-scans' },
+          { label: 'Vault', to: '/scans', icon: Folder, active: location.pathname === '/scans' },
           { label: 'Ask AI', to: '/ai-insights', icon: Sparkles, active: location.pathname === '/ai-insights' },
           { label: 'Timeline', to: '/timeline', icon: Clock, active: location.pathname === '/timeline' },
           { label: 'Insurance', to: '/insurance', icon: ShieldCheck, active: location.pathname === '/insurance' },

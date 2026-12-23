@@ -240,47 +240,26 @@ export const Dashboard = () => {
                 </h1>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
-                <Link
-                  to="/my-scans"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    backgroundColor: '#2d2836',
-                    color: '#f4f1f8',
-                    border: '1px solid #3c3548',
-                    borderRadius: '999px',
-                    padding: '8px 14px',
-                    fontSize: '12.5px',
-                    fontWeight: 600,
-                    textDecoration: 'none',
-                    fontFamily: 'var(--font-sans)',
-                  }}
-                >
-                  <Lock size={13} />
-                  <span>My vault</span>
-                </Link>
-                <Link
-                  to="/profile"
-                  aria-label="Profile & Logout"
-                  style={{
-                    width: '34px',
-                    height: '34px',
-                    borderRadius: '999px',
-                    backgroundColor: '#e6dffd',
-                    color: '#1b1724',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    textDecoration: 'none',
-                  }}
-                >
-                  {userInitial}
-                </Link>
-              </div>
+              <Link
+                to="/profile"
+                aria-label="Profile & Logout"
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '999px',
+                  backgroundColor: '#e6dffd',
+                  color: '#1b1724',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '13.5px',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  marginTop: '6px',
+                }}
+              >
+                {userInitial}
+              </Link>
             </div>
 
             <div style={{ fontSize: '20px', fontWeight: 700, color: '#ffffff', margin: '0 0 3px', letterSpacing: '-0.01em' }}>
@@ -501,7 +480,7 @@ export const Dashboard = () => {
                 Recent records
               </h2>
               <Link
-                to="/my-scans"
+                to="/scans"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '13.5px', fontWeight: 600, color: '#4b4554', textDecoration: 'none' }}
               >
                 <span>View all</span>
@@ -552,7 +531,7 @@ export const Dashboard = () => {
                   return (
                     <Link
                       key={doc._id}
-                      to="/my-scans"
+                      to="/scans"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
