@@ -17,11 +17,12 @@ const pupil = (cx, cy, r) => (
   <circle cx={cx} cy={cy} r={r} fill="#0a0a0a" />
 );
 
-export default function HeroCharacters() {
+export default function HeroCharacters({ style }) {
   return (
     <svg
       viewBox="0 95 740 635"
-      style={{ display: 'block', width: '100%', height: 'auto', flexShrink: 0 }}
+      preserveAspectRatio="xMidYMid meet"
+      style={{ display: 'block', width: '100%', height: 'auto', maxHeight: '100%', flexShrink: 0, ...style }}
       aria-hidden="true"
     >
       <defs>

@@ -265,38 +265,45 @@ export const Login = () => {
         <div
           style={{
             minHeight: '100dvh',
+            width: '100%',
             backgroundColor: '#e8f3ff',
             display: 'flex',
             flexDirection: 'column',
+            overflowX: 'hidden',
+            fontFamily: 'var(--font-sans)',
           }}
         >
-          {/* Illustrated Header Banner */}
+          {/* Illustrated Header Banner — adapts to phone height without clipping characters */}
           <div
             style={{
               position: 'relative',
               width: '100%',
-              flex: mobileForgot ? 1 : '0 0 auto',
+              flex: '1 1 auto',
+              minHeight: '180px',
+              maxHeight: mobileForgot ? '52dvh' : activeTab === 'signup' ? '36dvh' : '42dvh',
               display: 'flex',
-              alignItems: mobileForgot ? 'center' : 'flex-start',
+              alignItems: 'center',
               justifyContent: 'center',
+              paddingTop: 'env(safe-area-inset-top, 0px)',
               background: 'linear-gradient(180deg, #ffffff 0%, #e7f2fe 100%)',
               overflow: 'hidden',
+              boxSizing: 'border-box',
             }}
           >
-            <HeroCharacters />
+            <HeroCharacters style={{ width: 'auto', height: '100%', maxWidth: '100%' }} />
           </div>
 
           {/* Rounded-Top Bottom Sheet */}
           <div
             style={{
-              flex: mobileForgot ? '0 0 auto' : 1,
+              flex: '0 0 auto',
               position: 'relative',
               zIndex: 2,
               backgroundColor: '#ffffff',
               borderTopLeftRadius: '28px',
               borderTopRightRadius: '28px',
-              marginTop: mobileForgot ? '-24px' : activeTab === 'signup' ? '-76px' : '-36px',
-              padding: mobileForgot ? '24px 20px 26px' : activeTab === 'signup' ? '16px 20px 14px' : '20px 20px 18px',
+              marginTop: '-18px',
+              padding: '20px 20px calc(20px + env(safe-area-inset-bottom, 0px))',
               boxShadow: '0 -8px 28px rgba(15, 23, 42, 0.08)',
               display: 'flex',
               flexDirection: 'column',
@@ -388,6 +395,7 @@ export const Login = () => {
                       onClick={() => {
                         setMobileForgot(false);
                         setForgotSuccess(false);
+                        setErrorMessage('');
                       }}
                       style={{
                         height: '40px',
@@ -458,6 +466,7 @@ export const Login = () => {
                     onClick={() => {
                       setMobileForgot(false);
                       setForgotSuccess(false);
+                      setErrorMessage('');
                     }}
                     style={{ marginLeft: '8px', background: 'none', border: 'none', color: '#1570d6', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: '13px' }}
                   >
@@ -553,6 +562,7 @@ export const Login = () => {
                     onClick={() => {
                       setForgotEmail(signInEmail);
                       setForgotSuccess(false);
+                      setErrorMessage('');
                       setMobileForgot(true);
                     }}
                     style={{ background: 'none', border: 'none', fontSize: '13px', fontWeight: 500, color: '#1570d6', cursor: 'pointer', padding: 0 }}
@@ -776,6 +786,7 @@ export const Login = () => {
                       onClick={() => {
                         setMobileForgot(false);
                         setForgotSuccess(false);
+                        setErrorMessage('');
                       }}
                       style={{
                         height: '40px',
@@ -846,6 +857,7 @@ export const Login = () => {
                     onClick={() => {
                       setMobileForgot(false);
                       setForgotSuccess(false);
+                      setErrorMessage('');
                     }}
                     style={{ marginLeft: '8px', background: 'none', border: 'none', color: '#1570d6', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: '13px' }}
                   >
@@ -1252,6 +1264,7 @@ export const Login = () => {
                       onClick={() => {
                         setMobileForgot(false);
                         setForgotSuccess(false);
+                        setErrorMessage('');
                       }}
                       style={{
                         height: '40px',
@@ -1322,6 +1335,7 @@ export const Login = () => {
                     onClick={() => {
                       setMobileForgot(false);
                       setForgotSuccess(false);
+                      setErrorMessage('');
                     }}
                     style={{ marginLeft: '8px', background: 'none', border: 'none', color: '#1570d6', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: '13px' }}
                   >
