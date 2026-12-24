@@ -965,882 +965,308 @@ export const Login = () => {
       <main
         className="desktop-only-view"
         style={{
-          flex: 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '32px 20px',
+          minHeight: '100vh',
+          width: '100%',
+          display: 'grid',
+          gridTemplateColumns: '48% 52%',
+          fontFamily: 'var(--font-sans)',
           boxSizing: 'border-box',
         }}
       >
-        <div
+        {/* LEFT PANEL: Soft Sky + Medical Vault + HeroCharacters + Caption */}
+        <section
           style={{
-            maxWidth: '1080px',
-            width: '100%',
-            backgroundColor: '#ffffff',
-            borderRadius: '26px',
-            boxShadow: '0 20px 50px rgba(15, 62, 23, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04)',
-            border: '1px solid rgba(15, 62, 23, 0.1)',
-            overflow: 'hidden',
-            display: 'grid',
-            gridTemplateColumns: '1fr 1.25fr',
+            backgroundColor: '#ecf4fd',
+            padding: '28px 36px 32px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            minHeight: '100vh',
             boxSizing: 'border-box',
           }}
-          className="auth-main-card"
         >
-          {/* ================= LEFT COLUMN: CLEAN EDITORIAL ARTWORK & STORY ================= */}
-          <div
-            style={{
-              backgroundImage: "url('/auth_hero.jpg')",
-              backgroundSize: 'cover',
-              backgroundPosition: 'center top',
-              padding: '36px 36px 28px 36px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              position: 'relative',
-              overflow: 'hidden',
-            }}
-            className="auth-left-hero"
-          >
-            {/* Top Typography directly on sage polka dot paper texture */}
-            <div>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  backgroundColor: '#0f3e17',
-                  color: '#ffffff',
-                  padding: '5px 12px',
-                  borderRadius: '999px',
-                  marginBottom: '16px',
-                  boxShadow: '0 2px 8px rgba(15, 62, 23, 0.16)',
-                }}
-              >
-                <ShieldCheck size={13} color="#a3d1ac" />
-                <span style={{ fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                  256-Bit Encrypted Vault
-                </span>
-              </div>
-
-              <h2
-                style={{
-                  fontFamily: "'Playfair Display', Georgia, serif",
-                  fontSize: '28px',
-                  fontWeight: 400,
-                  lineHeight: 1.18,
-                  color: '#0a2e12',
-                  letterSpacing: '-0.02em',
-                  margin: '0 0 10px 0',
-                  maxWidth: '350px',
-                }}
-              >
-                Your complete health history, unified in serene clarity.
-              </h2>
-
-              <p
-                style={{
-                  fontFamily: "'Newsreader', 'Cormorant Garamond', Georgia, serif",
-                  fontSize: '15px',
-                  lineHeight: 1.55,
-                  color: '#13391b',
-                  margin: 0,
-                  maxWidth: '330px',
-                  letterSpacing: '0.005em',
-                }}
-              >
-                Decoupled personal health records with automated lab parsing, deterministic provenance, and predictive biomarker modeling.
-              </p>
+          {/* Brand */}
+          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', textDecoration: 'none', color: '#111111' }}>
+            <div style={{ width: '32px', height: '32px', borderRadius: '9px', backgroundColor: '#151319', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Lock size={15} />
             </div>
+            <span style={{ fontSize: '16px', fontWeight: 800, letterSpacing: '-0.02em' }}>Medical Vault</span>
+          </Link>
 
-            {/* Bottom Subtle Security Pill (clinician is 100% visible & unblocked) */}
+          {/* Centered Rounded Art Card */}
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '16px 0' }}>
             <div
               style={{
-                alignSelf: 'flex-start',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                backgroundColor: 'rgba(255, 255, 255, 0.88)',
-                backdropFilter: 'blur(8px)',
-                padding: '6px 14px',
-                borderRadius: '999px',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
-                border: '1px solid rgba(255, 255, 255, 0.7)',
-                marginTop: '28px',
+                width: '100%',
+                maxWidth: '420px',
+                backgroundColor: '#ffffff',
+                borderRadius: '28px',
+                overflow: 'hidden',
+                boxShadow: '0 14px 40px rgba(21, 56, 110, 0.08)',
+                padding: '10px',
+                boxSizing: 'border-box',
               }}
             >
-              <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#22c55e' }} />
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#0f3e17', letterSpacing: '0.02em' }}>
-                HIPAA Certified • Provenance Traceable
-              </span>
+              <HeroCharacters />
             </div>
           </div>
 
-          {/* ================= RIGHT COLUMN: PROPER AUTH FORMS & GOOGLE AUTH ================= */}
-          <div
-            style={{
-              padding: '34px 40px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              boxSizing: 'border-box',
-              backgroundColor: '#ffffff',
-            }}
-            className="auth-right-content"
-          >
-            <div>
-              {/* Brand Logo (clicking navigates to Home) */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  marginBottom: '22px',
-                  paddingBottom: '16px',
-                  borderBottom: '1px solid #edf4ef',
-                }}
-              >
-                <Logo size={27} fontSize="22.5px" color="#000000" to="/" />
+          {/* Bottom Caption */}
+          <div>
+            <div style={{ fontSize: '20px', fontWeight: 800, color: '#111111', letterSpacing: '-0.02em', lineHeight: 1.25 }}>
+              Your health records in one place.
+            </div>
+            <div style={{ fontSize: '13.5px', color: '#5b6472', marginTop: '4px' }}>
+              Keep medical records and personal documents together.
+            </div>
+          </div>
+        </section>
+
+        {/* RIGHT PANEL: Pure White Centered Auth Form */}
+        <section
+          style={{
+            backgroundColor: '#ffffff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '40px 32px',
+            minHeight: '100vh',
+            boxSizing: 'border-box',
+          }}
+        >
+          <div style={{ width: '100%', maxWidth: '390px' }}>
+            <h1 style={{ fontSize: '28px', fontWeight: 800, color: '#111111', textAlign: 'center', margin: '0 0 6px', letterSpacing: '-0.025em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+              <span>{activeTab === 'signup' ? 'Create your account' : 'Welcome back!'}</span>
+              <Sparkles size={22} color="#111111" />
+            </h1>
+            <p style={{ fontSize: '14.5px', color: '#72747f', textAlign: 'center', margin: '0 0 24px' }}>
+              {activeTab === 'signup' ? 'Get started with Medical Vault' : 'Sign in to Medical Vault'}
+            </p>
+
+            {errorMessage && (
+              <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '12px', padding: '10px 14px', fontSize: '13px', fontWeight: 500, marginBottom: '14px' }}>
+                {errorMessage}
               </div>
+            )}
 
-              {/* Segmented Pill Switcher */}
-              <div
-                style={{
-                  display: 'flex',
-                  backgroundColor: '#f1f5f2',
-                  padding: '4px',
-                  borderRadius: '13px',
-                  border: '1px solid #e2ebe4',
-                  marginBottom: '20px',
-                }}
-              >
-                <button
-                  type="button"
-                  id="tab-signin-btn"
-                  onClick={() => switchTab('signin')}
-                  style={{
-                    flex: 1,
-                    padding: '9px 18px',
-                    borderRadius: '10px',
-                    border: 'none',
-                    backgroundColor: activeTab === 'signin' ? '#ffffff' : 'transparent',
-                    color: activeTab === 'signin' ? '#0f3e17' : '#57715c',
-                    fontFamily: "'Plus Jakarta Sans', sans-serif",
-                    fontSize: '14px',
-                    fontWeight: activeTab === 'signin' ? 700 : 500,
-                    boxShadow: activeTab === 'signin' ? '0 2px 8px rgba(15, 62, 23, 0.1)' : 'none',
-                    cursor: 'pointer',
-                    transition: 'all 0.18s ease',
-                  }}
-                >
-                  Sign In to Vault
-                </button>
+            {activeTab === 'signin' ? (
+              <form onSubmit={handleSignIn} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', height: '48px', borderRadius: '14px', border: '1px solid #e6e7eb', padding: '0 14px', backgroundColor: '#ffffff' }}>
+                  <Mail size={17} color="#52525b" />
+                  <input
+                    type="email"
+                    required
+                    value={signInEmail}
+                    onChange={(e) => setSignInEmail(e.target.value)}
+                    placeholder="Email address"
+                    style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: '14.5px', color: '#111111', backgroundColor: 'transparent' }}
+                  />
+                </label>
 
-                <button
-                  type="button"
-                  id="tab-signup-btn"
-                  onClick={() => switchTab('signup')}
-                  style={{
-                    flex: 1,
-                    padding: '9px 18px',
-                    borderRadius: '10px',
-                    border: 'none',
-                    backgroundColor: activeTab === 'signup' ? '#ffffff' : 'transparent',
-                    color: activeTab === 'signup' ? '#0f3e17' : '#57715c',
-                    fontFamily: "'Plus Jakarta Sans', sans-serif",
-                    fontSize: '14px',
-                    fontWeight: activeTab === 'signup' ? 700 : 500,
-                    boxShadow: activeTab === 'signup' ? '0 2px 8px rgba(15, 62, 23, 0.1)' : 'none',
-                    cursor: 'pointer',
-                    transition: 'all 0.18s ease',
-                  }}
-                >
-                  Create Account
-                </button>
-              </div>
-
-              {/* Title & Subtitle */}
-              <div style={{ marginBottom: '18px' }}>
-                <h3
-                  style={{
-                    margin: 0,
-                    fontFamily: "'Playfair Display', Georgia, serif",
-                    fontSize: '24px',
-                    fontWeight: 500,
-                    color: '#0f3e17',
-                    letterSpacing: '-0.02em',
-                  }}
-                >
-                  {activeTab === 'signin' ? 'Welcome back to your vault' : 'Create your personal vault'}
-                </h3>
-                <p
-                  style={{
-                    fontFamily: "'Newsreader', 'Cormorant Garamond', Georgia, serif",
-                    margin: '6px 0 0 0',
-                    fontSize: '15px',
-                    color: '#556d58',
-                    lineHeight: 1.5,
-                    letterSpacing: '0.005em',
-                  }}
-                >
-                  {activeTab === 'signin'
-                    ? 'Enter your clinical credentials or sign in with Google to access your records.'
-                    : 'Initialize patient-owned health records with end-to-end 256-bit encryption.'}
-                </p>
-              </div>
-
-              {/* Error Banner */}
-              {errorMessage && (
-                <div
-                  style={{
-                    backgroundColor: '#fef2f2',
-                    border: '1px solid #fca5a5',
-                    borderRadius: '10px',
-                    padding: '10px 14px',
-                    color: '#991b1b',
-                    fontSize: '12.5px',
-                    marginBottom: '16px',
-                    lineHeight: 1.4,
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    justifyContent: 'space-between',
-                    gap: '10px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <AlertCircle size={15} color="#dc2626" style={{ flexShrink: 0 }} />
-                    <span>{errorMessage}</span>
-                  </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', height: '48px', borderRadius: '14px', border: '1px solid #e6e7eb', padding: '0 14px', backgroundColor: '#ffffff' }}>
+                  <Lock size={17} color="#52525b" />
+                  <input
+                    type={showSignInPassword ? 'text' : 'password'}
+                    required
+                    value={signInPassword}
+                    onChange={(e) => setSignInPassword(e.target.value)}
+                    placeholder="Password"
+                    style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: '14.5px', color: '#111111', backgroundColor: 'transparent' }}
+                  />
                   <button
                     type="button"
-                    onClick={() => setErrorMessage('')}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#991b1b',
-                      cursor: 'pointer',
-                      padding: 0,
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
+                    onClick={() => setShowSignInPassword((v) => !v)}
+                    aria-label="Toggle password"
+                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#52525b', display: 'flex' }}
                   >
-                    <X size={14} />
+                    {showSignInPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
                 </div>
-              )}
 
-              {/* ================= GOOGLE AUTH BUTTON ================= */}
-              <div style={{ marginBottom: '18px' }}>
-                <button
-                  type="button"
-                  id="google-auth-btn"
-                  onClick={handleGoogleClick}
-                  disabled={submitting || googleLoading}
-                  style={{
-                    width: '100%',
-                    padding: '11px 18px',
-                    backgroundColor: '#ffffff',
-                    border: '1.5px solid #d5ded7',
-                    borderRadius: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '12px',
-                    cursor: googleLoading ? 'wait' : 'pointer',
-                    fontFamily: "'Plus Jakarta Sans', sans-serif",
-                    fontSize: '14px',
-                    fontWeight: 600,
-                    color: '#2d3748',
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                    transition: 'all 0.18s ease',
-                    position: 'relative',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#f9fbf9';
-                    e.currentTarget.style.borderColor = '#0f3e17';
-                    e.currentTarget.style.boxShadow = '0 3px 10px rgba(15, 62, 23, 0.08)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = '#ffffff';
-                    e.currentTarget.style.borderColor = '#d5ded7';
-                    e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)';
-                  }}
-                >
-                  {googleLoading ? (
-                    <div
-                      style={{
-                        width: '18px',
-                        height: '18px',
-                        border: '2px solid #34A853',
-                        borderTopColor: 'transparent',
-                        borderRadius: '50%',
-                        animation: 'spin 0.7s linear infinite',
-                      }}
-                    />
-                  ) : (
-                    <GoogleIcon size={19} />
-                  )}
-                  <span>
-                    {googleLoading
-                      ? 'Signing in with Google...'
-                      : activeTab === 'signin'
-                        ? 'Continue with Google'
-                        : 'Sign up with Google'}
-                  </span>
-                </button>
-              </div>
-
-              {/* Divider */}
-              <div style={{ display: 'flex', alignItems: 'center', margin: '14px 0 18px 0', gap: '12px' }}>
-                <div style={{ flex: 1, height: '1px', backgroundColor: '#e2ede4' }} />
-                <span
-                  style={{
-                    fontSize: '11px',
-                    color: '#6e8574',
-                    fontWeight: 700,
-                    letterSpacing: '0.06em',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  or continue with email
-                </span>
-                <div style={{ flex: 1, height: '1px', backgroundColor: '#e2ede4' }} />
-              </div>
-
-              {/* ================= FORM 1: SIGN IN ================= */}
-              {mobileForgot ? (
-              <div>
-                {forgotSuccess ? (
-                  <div
-                    style={{
-                      backgroundColor: '#f0f7f2',
-                      border: '1px solid #cce3d2',
-                      borderRadius: '14px',
-                      padding: '14px',
-                      textAlign: 'center',
-                      color: '#0f3e17',
-                    }}
-                  >
-                    <div style={{ fontSize: '15px', fontWeight: 700, marginBottom: '4px' }}>Check your inbox</div>
-                    <p style={{ fontSize: '13px', color: '#4d6b53', margin: '0 0 12px', lineHeight: 1.45 }}>
-                      If an account exists for <strong>{forgotEmail}</strong>, a reset link has been sent.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileForgot(false);
-                        setForgotSuccess(false);
-                        setErrorMessage('');
-                      }}
-                      style={{
-                        height: '44px',
-                        width: '100%',
-                        cursor: 'pointer',
-                        borderRadius: '999px',
-                        border: 'none',
-                        backgroundColor: '#080808',
-                        fontSize: '15px',
-                        fontWeight: 600,
-                        color: '#ffffff',
-                      }}
-                    >
-                      Back to Sign in
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleForgotSubmit}>
-                    <label
-                      style={{
-                        display: 'flex',
-                        height: '44px',
-                        alignItems: 'center',
-                        gap: '10px',
-                        borderRadius: '13px',
-                        border: '1px solid #e6e7eb',
-                        backgroundColor: '#ffffff',
-                        padding: '0 12px',
-                        color: '#23233a',
-                        boxSizing: 'border-box',
-                      }}
-                    >
-                      <Mail size={16} />
-                      <input
-                        type="email"
-                        required
-                        value={forgotEmail}
-                        onChange={(e) => setForgotEmail(e.target.value)}
-                        placeholder="Email address"
-                        style={{ minWidth: 0, flex: 1, border: 'none', backgroundColor: 'transparent', fontSize: '15px', color: '#23233a', outline: 'none' }}
-                      />
-                    </label>
-
-                    <button
-                      type="submit"
-                      style={{
-                        marginTop: '12px',
-                        height: '44px',
-                        width: '100%',
-                        cursor: 'pointer',
-                        borderRadius: '999px',
-                        border: 'none',
-                        backgroundColor: '#080808',
-                        fontSize: '15px',
-                        fontWeight: 600,
-                        color: '#ffffff',
-                      }}
-                    >
-                      Send reset link
-                    </button>
-                  </form>
-                )}
-
-                <p style={{ marginTop: '14px', textAlign: 'center', fontSize: '13px', color: '#72747f', marginBottom: 0 }}>
-                  Remembered your password?
+                <div style={{ textAlign: 'right', marginTop: '-2px' }}>
                   <button
                     type="button"
                     onClick={() => {
-                      setMobileForgot(false);
-                      setForgotSuccess(false);
                       setErrorMessage('');
+                      setShowForgotModal(true);
                     }}
-                    style={{ marginLeft: '8px', background: 'none', border: 'none', color: '#1570d6', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: '13px' }}
+                    style={{ background: 'none', border: 'none', padding: 0, fontSize: '13.5px', fontWeight: 600, color: '#1570d6', cursor: 'pointer' }}
                   >
-                    Sign in
+                    Forgot password?
                   </button>
-                </p>
-              </div>
-            ) : activeTab === 'signin' ? (
-                <form onSubmit={handleSignIn} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                  {/* Email Field */}
-                  <div>
-                    <label
-                      htmlFor="signin-email"
-                      style={{
-                        fontSize: '11.5px',
-                        fontWeight: 700,
-                        color: '#1a4325',
-                        display: 'block',
-                        marginBottom: '6px',
-                        letterSpacing: '0.04em',
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      Email Address
-                    </label>
-                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                      <Mail size={16} color="#355e3e" style={{ position: 'absolute', left: '13px' }} />
-                      <input
-                        id="signin-email"
-                        type="email"
-                        required
-                        value={signInEmail}
-                        onChange={(e) => setSignInEmail(e.target.value)}
-                        placeholder="you@hospital.org or personal@gmail.com"
-                        style={{
-                          width: '100%',
-                          padding: '11px 14px 11px 40px',
-                          borderRadius: '13px',
-                          border: '1.5px solid #d5e3da',
-                          backgroundColor: '#fbfdfb',
-                          fontSize: '13.5px',
-                          fontFamily: "'Plus Jakarta Sans', sans-serif",
-                          color: '#0f3e17',
-                          outline: 'none',
-                          boxSizing: 'border-box',
-                          transition: 'all 0.15s ease',
-                        }}
-                        onFocus={(e) => {
-                          e.target.style.borderColor = '#0f3e17';
-                          e.target.style.backgroundColor = '#ffffff';
-                          e.target.style.boxShadow = '0 0 0 3px rgba(15, 62, 23, 0.08)';
-                        }}
-                        onBlur={(e) => {
-                          e.target.style.borderColor = '#d5e3da';
-                          e.target.style.backgroundColor = '#fbfdfb';
-                          e.target.style.boxShadow = 'none';
-                        }}
-                      />
-                    </div>
-                  </div>
+                </div>
 
-                  {/* Password Field */}
-                  <div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: '6px',
-                      }}
-                    >
-                      <label
-                        htmlFor="signin-password"
-                        style={{
-                          fontSize: '11.5px',
-                          fontWeight: 700,
-                          color: '#1a4325',
-                          letterSpacing: '0.04em',
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        Password
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setForgotEmail(signInEmail);
-                          setShowForgotModal(true);
-                          setForgotSuccess(false);
-                        }}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          fontSize: '12px',
-                          color: '#164d23',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                          padding: 0,
-                        }}
-                      >
-                        Forgot?
-                      </button>
-                    </div>
-                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                      <Lock size={16} color="#355e3e" style={{ position: 'absolute', left: '13px' }} />
-                      <input
-                        id="signin-password"
-                        type={showSignInPassword ? 'text' : 'password'}
-                        required
-                        value={signInPassword}
-                        onChange={(e) => setSignInPassword(e.target.value)}
-                        placeholder="••••••••••••"
-                        style={{
-                          width: '100%',
-                          padding: '11px 40px 11px 40px',
-                          borderRadius: '13px',
-                          border: '1.5px solid #d5e3da',
-                          backgroundColor: '#fbfdfb',
-                          fontSize: '13.5px',
-                          fontFamily: "'Plus Jakarta Sans', sans-serif",
-                          color: '#0f3e17',
-                          outline: 'none',
-                          boxSizing: 'border-box',
-                          transition: 'all 0.15s ease',
-                        }}
-                        onFocus={(e) => {
-                          e.target.style.borderColor = '#0f3e17';
-                          e.target.style.backgroundColor = '#ffffff';
-                          e.target.style.boxShadow = '0 0 0 3px rgba(15, 62, 23, 0.08)';
-                        }}
-                        onBlur={(e) => {
-                          e.target.style.borderColor = '#d5e3da';
-                          e.target.style.backgroundColor = '#fbfdfb';
-                          e.target.style.boxShadow = 'none';
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowSignInPassword(!showSignInPassword)}
-                        style={{
-                          position: 'absolute',
-                          right: '12px',
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          color: '#556d58',
-                          display: 'flex',
-                          alignItems: 'center',
-                          padding: 0,
-                        }}
-                        title={showSignInPassword ? 'Hide password' : 'Show password'}
-                      >
-                        {showSignInPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </button>
-                    </div>
-                  </div>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  style={{ height: '48px', width: '100%', borderRadius: '999px', border: 'none', backgroundColor: '#080808', color: '#ffffff', fontSize: '15px', fontWeight: 700, cursor: 'pointer', marginTop: '2px' }}
+                >
+                  {submitting ? 'Signing in...' : 'Sign in'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleSignUp} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', height: '48px', borderRadius: '14px', border: '1px solid #e6e7eb', padding: '0 14px', backgroundColor: '#ffffff' }}>
+                  <User size={17} color="#52525b" />
+                  <input
+                    type="text"
+                    required
+                    value={signUpData.name}
+                    onChange={(e) => setSignUpData({ ...signUpData, name: e.target.value })}
+                    placeholder="Full name"
+                    style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: '14.5px', color: '#111111', backgroundColor: 'transparent' }}
+                  />
+                </label>
 
-                  {/* Primary Submit CTA */}
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', height: '48px', borderRadius: '14px', border: '1px solid #e6e7eb', padding: '0 14px', backgroundColor: '#ffffff' }}>
+                  <Mail size={17} color="#52525b" />
+                  <input
+                    type="email"
+                    required
+                    value={signUpData.email}
+                    onChange={(e) => setSignUpData({ ...signUpData, email: e.target.value })}
+                    placeholder="Email address"
+                    style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: '14.5px', color: '#111111', backgroundColor: 'transparent' }}
+                  />
+                </label>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', height: '48px', borderRadius: '14px', border: '1px solid #e6e7eb', padding: '0 14px', backgroundColor: '#ffffff' }}>
+                  <Lock size={17} color="#52525b" />
+                  <input
+                    type={showSignUpPassword ? 'text' : 'password'}
+                    required
+                    value={signUpData.password}
+                    onChange={(e) => setSignUpData({ ...signUpData, password: e.target.value })}
+                    placeholder="Password"
+                    style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: '14.5px', color: '#111111', backgroundColor: 'transparent' }}
+                  />
                   <button
-                    type="submit"
-                    id="signin-submit-btn"
-                    disabled={submitting || googleLoading}
-                    style={{
-                      backgroundColor: '#0f3e17',
-                      color: '#ffffff',
-                      border: 'none',
-                      borderRadius: '12px',
-                      padding: '13px 20px',
-                      fontFamily: "'Plus Jakarta Sans', sans-serif",
-                      fontSize: '15px',
-                      fontWeight: 600,
-                      cursor: submitting ? 'wait' : 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '8px',
-                      boxShadow: '0 4px 16px rgba(15, 62, 23, 0.2)',
-                      transition: 'all 0.15s ease',
-                      marginTop: '4px',
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!submitting) {
-                        e.currentTarget.style.backgroundColor = '#164d23';
-                        e.currentTarget.style.transform = 'translateY(-1px)';
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = '#0f3e17';
-                      e.currentTarget.style.transform = 'translateY(0)';
-                    }}
+                    type="button"
+                    onClick={() => setShowSignUpPassword((v) => !v)}
+                    aria-label="Toggle password"
+                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#52525b', display: 'flex' }}
                   >
-                    <span>{submitting ? 'Authenticating...' : 'Sign In to Health Vault'}</span>
-                    <ArrowRight size={16} />
+                    {showSignUpPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
-                </form>
-              ) : (
-                /* ================= FORM 2: SIGN UP ================= */
-                <form onSubmit={handleSignUp} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  {/* Full Name & Email Row */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }} className="auth-signup-row">
-                    <div>
-                      <label
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          color: '#1a4325',
-                          display: 'block',
-                          marginBottom: '5px',
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.04em',
-                        }}
-                      >
-                        Full Legal Name *
-                      </label>
-                      <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                        <User size={15} color="#355e3e" style={{ position: 'absolute', left: '11px' }} />
-                        <input
-                          type="text"
-                          required
-                          placeholder="Eleanor Vance"
-                          value={signUpData.name}
-                          onChange={(e) => setSignUpData({ ...signUpData, name: e.target.value })}
-                          style={{
-                            width: '100%',
-                            padding: '10px 12px 10px 34px',
-                            borderRadius: '10px',
-                            border: '1.5px solid #d5e3da',
-                            backgroundColor: '#fbfdfb',
-                            fontSize: '13px',
-                            fontFamily: "'Plus Jakarta Sans', sans-serif",
-                            color: '#0f3e17',
-                            outline: 'none',
-                            boxSizing: 'border-box',
-                          }}
-                          onFocus={(e) => (e.target.style.borderColor = '#0f3e17')}
-                          onBlur={(e) => (e.target.style.borderColor = '#d5e3da')}
-                        />
-                      </div>
-                    </div>
+                </div>
 
-                    <div>
-                      <label
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          color: '#1a4325',
-                          display: 'block',
-                          marginBottom: '5px',
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.04em',
-                        }}
-                      >
-                        Email Address *
-                      </label>
-                      <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                        <Mail size={15} color="#355e3e" style={{ position: 'absolute', left: '11px' }} />
-                        <input
-                          type="email"
-                          required
-                          placeholder="you@domain.com"
-                          value={signUpData.email}
-                          onChange={(e) => setSignUpData({ ...signUpData, email: e.target.value })}
-                          style={{
-                            width: '100%',
-                            padding: '10px 12px 10px 34px',
-                            borderRadius: '10px',
-                            border: '1.5px solid #d5e3da',
-                            backgroundColor: '#fbfdfb',
-                            fontSize: '13px',
-                            fontFamily: "'Plus Jakarta Sans', sans-serif",
-                            color: '#0f3e17',
-                            outline: 'none',
-                            boxSizing: 'border-box',
-                          }}
-                          onFocus={(e) => (e.target.style.borderColor = '#0f3e17')}
-                          onBlur={(e) => (e.target.style.borderColor = '#d5e3da')}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Master Password Field */}
-                  <div>
-                    <label
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        color: '#1a4325',
-                        display: 'block',
-                        marginBottom: '5px',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.04em',
-                      }}
-                    >
-                      Master Password *
-                    </label>
-                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                      <Lock size={15} color="#355e3e" style={{ position: 'absolute', left: '11px' }} />
-                      <input
-                        type={showSignUpPassword ? 'text' : 'password'}
-                        required
-                        placeholder="Min. 8 characters"
-                        value={signUpData.password}
-                        onChange={(e) => setSignUpData({ ...signUpData, password: e.target.value })}
-                        style={{
-                          width: '100%',
-                          padding: '10px 34px 10px 34px',
-                          borderRadius: '10px',
-                          border: '1.5px solid #d5e3da',
-                          backgroundColor: '#fbfdfb',
-                          fontSize: '13px',
-                          fontFamily: "'Plus Jakarta Sans', sans-serif",
-                          color: '#0f3e17',
-                          outline: 'none',
-                          boxSizing: 'border-box',
-                        }}
-                        onFocus={(e) => (e.target.style.borderColor = '#0f3e17')}
-                        onBlur={(e) => (e.target.style.borderColor = '#d5e3da')}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowSignUpPassword(!showSignUpPassword)}
-                        style={{
-                          position: 'absolute',
-                          right: '10px',
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          color: '#556d58',
-                          display: 'flex',
-                          alignItems: 'center',
-                          padding: 0,
-                        }}
-                      >
-                        {showSignUpPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Password Strength Meter */}
-                  {signUpData.password && (
-                    <div style={{ marginTop: '-4px' }}>
-                      <div style={{ display: 'flex', gap: '4px', height: '4px', width: '100%' }}>
-                        {[1, 2, 3, 4].map((step) => (
-                          <div
-                            key={step}
-                            style={{
-                              flex: 1,
-                              borderRadius: '2px',
-                              backgroundColor:
-                                passStrength >= step
-                                  ? passStrength <= 2
-                                    ? '#eab308'
-                                    : '#22c55e'
-                                  : '#e5e7eb',
-                              transition: 'background 0.2s',
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <div style={{ fontSize: '11px', color: '#556d58', marginTop: '3px', fontWeight: 500 }}>
-                        Security Level: {passStrength <= 1 ? 'Too short' : passStrength <= 2 ? 'Weak' : passStrength === 3 ? 'Good' : 'Strong & Encrypted'}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Terms Consent */}
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', marginTop: '2px' }}>
-                    <input
-                      type="checkbox"
-                      id="terms"
-                      checked={signUpData.agreeTerms}
-                      onChange={(e) => setSignUpData({ ...signUpData, agreeTerms: e.target.checked })}
-                      style={{ accentColor: '#0f3e17', cursor: 'pointer', marginTop: '2px', width: '14px', height: '14px' }}
-                    />
-                    <label htmlFor="terms" style={{ fontSize: '12px', color: '#47634d', cursor: 'pointer', lineHeight: 1.4 }}>
-                      I agree to MediSage's <strong>Clinical Privacy Charter</strong> and HIPAA encrypted custody protocol.
-                    </label>
-                  </div>
-
-                  {/* Submit CTA */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', height: '48px', borderRadius: '14px', border: '1px solid #e6e7eb', padding: '0 14px', backgroundColor: '#ffffff' }}>
+                  <Lock size={17} color="#52525b" />
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Confirm password"
+                    style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: '14.5px', color: '#111111', backgroundColor: 'transparent' }}
+                  />
                   <button
-                    type="submit"
-                    disabled={submitting || googleLoading}
-                    style={{
-                      backgroundColor: '#0f3e17',
-                      color: '#ffffff',
-                      border: 'none',
-                      borderRadius: '12px',
-                      padding: '13px 20px',
-                      fontFamily: "'Plus Jakarta Sans', sans-serif",
-                      fontSize: '14px',
-                      fontWeight: 600,
-                      cursor: submitting ? 'wait' : 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '8px',
-                      boxShadow: '0 4px 16px rgba(15, 62, 23, 0.2)',
-                      transition: 'all 0.15s ease',
-                      marginTop: '4px',
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!submitting) {
-                        e.currentTarget.style.backgroundColor = '#164d23';
-                        e.currentTarget.style.transform = 'translateY(-1px)';
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = '#0f3e17';
-                      e.currentTarget.style.transform = 'translateY(0)';
-                    }}
+                    type="button"
+                    onClick={() => setShowConfirmPassword((v) => !v)}
+                    aria-label="Toggle confirm password"
+                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#52525b', display: 'flex' }}
                   >
-                    <span>{submitting ? 'Initializing Vault...' : 'Initialize Health Vault'}</span>
-                    <ArrowRight size={16} />
+                    {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
-                </form>
-              )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  style={{ height: '48px', width: '100%', borderRadius: '999px', border: 'none', backgroundColor: '#080808', color: '#ffffff', fontSize: '15px', fontWeight: 700, cursor: 'pointer', marginTop: '4px' }}
+                >
+                  {submitting ? 'Creating account...' : 'Create account'}
+                </button>
+              </form>
+            )}
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '18px 0', fontSize: '12.5px', color: '#8a8c95' }}>
+              <span style={{ flex: 1, height: '1px', backgroundColor: '#ececef' }} />
+              <span>or continue with</span>
+              <span style={{ flex: 1, height: '1px', backgroundColor: '#ececef' }} />
             </div>
-          </div>
-        </div>
-      </main>
 
-      {/* ================= COMPACT SUB-FOOTER ================= */}
-      <footer
-        className="desktop-only-view"
-        style={{
-          padding: '14px 24px 20px 24px',
-          textAlign: 'center',
-          fontSize: '12px',
-          color: '#718576',
-          flexShrink: 0,
-        }}
-      >
-        <span>MediSage Health Vault • End-to-End HIPAA Compliant Architecture • </span>
-        <Link to="/" style={{ color: '#0f3e17', textDecoration: 'none', fontWeight: 600 }}>
-          Clinical Privacy Charter
-        </Link>
-      </footer>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={handleGoogleClick}
+                disabled={googleLoading}
+                style={{
+                  height: '44px',
+                  borderRadius: '999px',
+                  border: '1px solid #e6e7eb',
+                  backgroundColor: '#ffffff',
+                  color: '#111111',
+                  fontSize: '13.5px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                }}
+              >
+                <GoogleIcon size={18} />
+                <span>Google</span>
+              </button>
+              <button
+                type="button"
+                onClick={handlePasskeyLogin}
+                disabled={submitting}
+                style={{
+                  height: '44px',
+                  borderRadius: '999px',
+                  border: '1px solid #e6e7eb',
+                  backgroundColor: '#ffffff',
+                  color: '#111111',
+                  fontSize: '13.5px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                }}
+              >
+                <Fingerprint size={17} color="#111111" />
+                <span>Passkey</span>
+              </button>
+            </div>
+
+            <p style={{ textAlign: 'center', fontSize: '13.5px', color: '#72747f', marginTop: '20px', marginBottom: 0 }}>
+              {activeTab === 'signin' ? (
+                <>
+                  Don&apos;t have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMessage('');
+                      setActiveTab('signup');
+                    }}
+                    style={{ background: 'none', border: 'none', padding: 0, fontWeight: 700, color: '#1570d6', cursor: 'pointer', fontSize: '13.5px' }}
+                  >
+                    Sign up
+                  </button>
+                </>
+              ) : (
+                <>
+                  Already have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMessage('');
+                      setActiveTab('signin');
+                    }}
+                    style={{ background: 'none', border: 'none', padding: 0, fontWeight: 700, color: '#1570d6', cursor: 'pointer', fontSize: '13.5px' }}
+                  >
+                    Log in
+                  </button>
+                </>
+              )}
+            </p>
+          </div>
+        </section>
+      </main>
 
       {/* ================= GOOGLE ACCOUNT CHOOSER MODAL ================= */}
       {showGoogleModal && (
