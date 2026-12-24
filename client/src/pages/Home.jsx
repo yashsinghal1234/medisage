@@ -1,368 +1,130 @@
-import React, { useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import gsap from 'gsap';
-import { Navbar } from '../components/Navbar';
-import { Footer } from '../components/Footer';
-import { FeatureCard } from '../components/FeatureCard';
-import { FAQList } from '../components/FAQRow';
-import { InteractiveDashboardPreview } from '../components/InteractiveDashboardPreview';
-import { PartnerStrip } from '../components/PartnerStrip';
-import { ClinicalSupportSection } from '../components/ClinicalSupportSection';
-import { ProblemSection } from '../components/ProblemSection';
-import { WhySection } from '../components/WhySection';
-import { EhrShowcaseSection } from '../components/EhrShowcaseSection';
-import { AccurateEhrSection } from '../components/AccurateEhrSection';
-import { ProductSpeaksSection } from '../components/ProductSpeaksSection';
-import { ComplianceSection } from '../components/ComplianceSection';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { FileUp, ScanText, LineChart, ShieldAlert, QrCode, Users } from 'lucide-react';
+import { Logo } from '../components/Logo';
 
-export const Home = () => {
-  const navigate = useNavigate();
+const steps = [
+  { icon: FileUp, title: 'Upload', body: 'Add a prescription, lab report, scan or discharge summary.' },
+  { icon: ScanText, title: 'Check the source', body: 'MediSage reads it and links extracted values back to the original page.' },
+  { icon: LineChart, title: 'Follow the trend', body: 'See biomarkers and treatments over time on one timeline.' },
+];
 
-  // Animation refs
-  const sageCardRef = useRef(null);
-  const actionBtnRef = useRef(null);
-  const arrowRef = useRef(null);
-  const rightColumnRef = useRef(null);
+const extras = [
+  { icon: ShieldAlert, title: 'Drug safety checks', body: 'Flags listed drug interactions and recorded allergies.' },
+  { icon: QrCode, title: 'Emergency pass', body: 'A QR card with your key medical details.' },
+  { icon: Users, title: 'Family vaults', body: 'Switch between your records and your dependents’.' },
+];
 
-  // GSAP Entrance Animations ("from min to box" scale & expand motion)
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Left Sage Card: scales and expands from min (0.9) to full box (1)
-      if (sageCardRef.current) {
-        gsap.fromTo(
-          sageCardRef.current,
-          { scale: 0.9, y: 35, opacity: 0 },
-          { scale: 1, y: 0, opacity: 1, duration: 1.1, delay: 0.2, ease: 'power3.out' }
-        );
-      }
+const Cards = ({ items }) => (
+  <div className="lp-grid">
+    {items.map(({ icon: Icon, title, body }) => (
+      <article key={title} className="lp-card">
+        <Icon size={22} aria-hidden="true" />
+        <h3>{title}</h3>
+        <p>{body}</p>
+      </article>
+    ))}
+  </div>
+);
 
-      // Left Action Card: expands from min (0.92) to box (1)
-      if (actionBtnRef.current) {
-        gsap.fromTo(
-          actionBtnRef.current,
-          { scale: 0.92, y: 25, opacity: 0 },
-          { scale: 1, y: 0, opacity: 1, duration: 1.0, delay: 0.35, ease: 'power3.out' }
-        );
-      }
+export const Home = () => (
+  <div className="lp">
+    <div className="lp-hero">
+      <header className="lp-nav">
+        <Link to="/" aria-label="MediSage home" className="lp-brand"><Logo /></Link>
+        <nav className="lp-mid">
+          <a href="#how">How it works</a>
+          <a href="#features">Features</a>
+        </nav>
+        <div className="lp-auth">
+          <Link to="/login">Login</Link>
+          <Link to="/register" className="lp-btn lp-btn-white">Sign up</Link>
+        </div>
+      </header>
 
-      // Right Slate Panel: scales from min (0.9) to box (1)
-      if (rightColumnRef.current) {
-        gsap.fromTo(
-          rightColumnRef.current,
-          { scale: 0.9, y: 35, opacity: 0 },
-          { scale: 1, y: 0, opacity: 1, duration: 1.15, delay: 0.28, ease: 'power3.out' }
-        );
-      }
-    });
+      <h1>Your health,<br />not your folders</h1>
+      <p>
+        Upload reports and prescriptions into <strong>one private vault</strong>.<br />
+        Trace values back to <strong>the original page</strong>.<br />
+        See <strong>your trends over time</strong>.
+      </p>
+      <Link to="/register" className="lp-btn">Create your free vault</Link>
 
-    return () => ctx.revert();
-  }, []);
-
-  // Smooth "Explore Health Vault" button hover handlers (Color stays deep green #0f3e17)
-  const handleButtonMouseEnter = () => {
-    if (actionBtnRef.current) {
-      gsap.to(actionBtnRef.current, {
-        y: -3,
-        duration: 0.35,
-        ease: 'power2.out',
-      });
-    }
-    if (arrowRef.current) {
-      gsap.to(arrowRef.current, {
-        x: 10,
-        duration: 0.45,
-        ease: 'power3.out',
-      });
-    }
-  };
-
-  const handleButtonMouseLeave = () => {
-    if (actionBtnRef.current) {
-      gsap.to(actionBtnRef.current, {
-        y: 0,
-        duration: 0.45,
-        ease: 'power2.out',
-      });
-    }
-    if (arrowRef.current) {
-      gsap.to(arrowRef.current, {
-        x: 0,
-        duration: 0.45,
-        ease: 'power2.out',
-      });
-    }
-  };
-
-  const faqItems = [
-    {
-      question: 'How does MediSage synthesize scattered medical documents into actionable insights?',
-      answer: 'Our clinical AI pipeline ingests prescriptions, pathology biopsies, DICOM scans, and blood panels via OCR and medical entity extraction, mapping every biomarker and treatment over time into a unified, longitudinal health profile.',
-    },
-    {
-      question: 'Is patient health data encrypted and compliant with medical privacy standards?',
-      answer: 'Yes. Every record in your MediSage vault is encrypted with AES-256 at rest and transmitted using TLS 1.3. You hold complete cryptographic authority over your data, granting or revoking doctor access with single-use clinical passes.',
-    },
-    {
-      question: 'How does the AI provide preventive, botanical, and lifestyle guidance?',
-      answer: 'MediSage correlates your chronological biomarker trajectories (such as HbA1c, lipid subfractions, and inflammatory markers) to recommend evidence-backed nutritional, botanical, and lifestyle protocols tailored specifically to your physiology.',
-    },
-    {
-      question: 'How does the Emergency Medical Pass protect me during urgent situations?',
-      answer: 'Your emergency health pass generates a secure, instant triage profile with your blood group, life-critical allergy alerts, ongoing prescriptions, and emergency ICE contacts, accessible in seconds by attending first responders.',
-    },
-  ];
-
-  return (
-    <div style={{ backgroundColor: 'var(--color-cream-paper)', minHeight: '100vh' }}>
-      <Navbar />
-
-      <main style={{ overflowX: 'hidden' }}>
-        {/* HERO SECTION WITH LIVE WORKING DASHBOARD PREVIEW */}
-        <section style={{ paddingTop: '10px', paddingBottom: '24px' }}>
-          <div className="container">
-            <div
-              className="home-hero-grid"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '540px 1fr',
-                gap: '24px',
-                alignItems: 'stretch',
-              }}
-            >
-              {/* LEFT COLUMN: TOP SAGE CARD + BOTTOM FOREST ACTION CARD */}
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '18px',
-                  height: '100%',
-                  minWidth: 0,
-                }}
-              >
-                {/* Top Sage Card */}
-                <div
-                  ref={sageCardRef}
-                  className="home-sage-card"
-                  style={{
-                    backgroundColor: '#a9d4b2', // Sage Mist wash
-                    borderRadius: '18px',
-                    padding: '54px 46px 42px 46px',
-                    flex: 1,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    minHeight: '430px',
-                    transformOrigin: 'center bottom',
-                    willChange: 'transform, opacity',
-                  }}
-                >
-                  <div>
-                    <h1
-                      style={{
-                        fontFamily: "'Playfair Display', 'Newsreader', 'Cormorant Garamond', 'Faire Octave', Georgia, serif",
-                        fontWeight: 400,
-                        fontSize: 'clamp(40px, 8vw, 74px)',
-                        lineHeight: 1.04,
-                        letterSpacing: '-0.035em',
-                        color: '#0f3e17',
-                        margin: 0,
-                      }}
-                    >
-                      Fewer clicks.<br />
-                      More care.
-                    </h1>
-
-                    <p
-                      style={{
-                        fontFamily: 'var(--font-suisse-intl)',
-                        fontSize: '16px',
-                        lineHeight: 1.55,
-                        color: '#0f3e17',
-                        marginTop: '46px',
-                        marginBottom: 0,
-                        maxWidth: '440px',
-                        fontWeight: 400,
-                      }}
-                    >
-                      Transform scattered prescriptions, diagnostic scans, and blood panels into an AI-synthesized health record with personalized preventive guidance.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Bottom Forest Action Card: Deep Green #0f3e17 */}
-                <Link
-                  ref={actionBtnRef}
-                  to="/dashboard"
-                  className="btn-forest-action"
-                  onMouseEnter={handleButtonMouseEnter}
-                  onMouseLeave={handleButtonMouseLeave}
-                  style={{
-                    backgroundColor: '#0f3e17',
-                    borderRadius: '18px',
-                    padding: '28px 42px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    textDecoration: 'none',
-                    cursor: 'pointer',
-                    transformOrigin: 'center center',
-                    willChange: 'transform, opacity',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontFamily: 'var(--font-suisse-intl)',
-                      fontSize: '23px',
-                      fontWeight: 400,
-                      color: '#fffefc',
-                      letterSpacing: '-0.01em',
-                    }}
-                  >
-                    Explore Health Vault
-                  </span>
-
-                  {/* Long Slender White Trailing Arrow with GSAP Glide */}
-                  <svg
-                    ref={arrowRef}
-                    width="40"
-                    height="24"
-                    viewBox="0 0 40 24"
-                    fill="none"
-                    stroke="#fffefc"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    style={{
-                      display: 'block',
-                      willChange: 'transform',
-                    }}
-                  >
-                    <line x1="2" y1="12" x2="36" y2="12"></line>
-                    <polyline points="26 2 36 12 26 22"></polyline>
-                  </svg>
-                </Link>
-              </div>
-
-              {/* RIGHT COLUMN: LIVE WORKING VIDEO-DASHBOARD SIMULATION */}
-              <div
-                ref={rightColumnRef}
-                style={{
-                  transformOrigin: 'center bottom',
-                  willChange: 'transform, opacity',
-                  minWidth: 0,
-                }}
-              >
-                <InteractiveDashboardPreview />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* BEHAVIORAL HEALTH ORGANIZATIONS PARTNER STRIP */}
-        <PartnerStrip />
-
-        {/* BROAD CLINICAL SUPPORT SECTION (WITH BOTTOM-TO-UP ROLLING TEXT) */}
-        <ClinicalSupportSection />
-
-        {/* THE PROBLEM -> THE SOLUTION METAMORPHOSIS SECTION (WITH 7 CONVERGING LINES) */}
-        <ProblemSection />
-
-        {/* WHY EASE: 3-CARD SYSTEM WORKING TOGETHER */}
-        <WhySection />
-
-        {/* AN EHR DESIGNED FOR HOW CLINICIANS ACTUALLY WORK (CONCENTRIC CIRCLES + EHR SHOWCASE) */}
-        <EhrShowcaseSection />
-
-        {/* HORIZONTAL SHOWCASE: ACCURATE EHR -> ADMISSIONS CRM -> BILLING (PINNED HORIZONTAL SCROLL) */}
-        <AccurateEhrSection />
-
-        {/* OUR PRODUCT SPEAKS FOR ITSELF (CONCENTRIC NESTED RECTANGLES + EASE AT WORK) */}
-        <ProductSpeaksSection />
-
-        {/* STANDARDS AND REPORTING: COMPLIANCE YOU CAN COUNT ON */}
-        <ComplianceSection />
-
-        {/* THREE HEAVIER-TINTED SAGE FEATURE CARDS */}
-        <section id="features" className="section-padding">
-          <div className="container">
-            <div style={{ textAlign: 'center', marginBottom: '49px' }}>
-              <span className="eyebrow-label">CLINICAL ARCHITECTURE</span>
-              <h2
-                style={{
-                  fontFamily: 'var(--font-faire-octave)',
-                  fontSize: '40px',
-                  fontWeight: 400,
-                  color: '#0f3e17',
-                  letterSpacing: '-0.01em',
-                  marginBottom: '14px',
-                }}
-              >
-                Built for clinical precision, rendered on watercolor paper.
-              </h2>
-              <p style={{ maxWidth: '620px', margin: '0 auto', fontSize: '15px', color: '#555' }}>
-                Surfaces are flat and shadowless; depth comes from layered botanical tinted panels and generous breathing room.
-              </p>
-            </div>
-
-            <div className="grid-3">
-              <FeatureCard
-                eyebrow="MODULE 01"
-                title="Universal Document Vault"
-                body="Prescriptions, pathology biopsies, DICOM scans, and blood reports automatically indexed with diagnosis tags and prescribing physicians."
-                tag="DigiLocker FHIR"
-                variant="sage"
-              />
-
-              <FeatureCard
-                eyebrow="MODULE 02"
-                title="AI Biomarker Synthesis"
-                body="Longitudinal tracking connects fasting lipids, HbA1c, and vitals over time to generate tailored botanical, dietary, and preventive guidance."
-                tag="Clinical AI"
-                variant="sage"
-              />
-
-              <FeatureCard
-                eyebrow="MODULE 03"
-                title="Insurance & Emergency Pass"
-                body="Personalized health insurance matching for pre-existing diagnoses alongside an instant 1-click emergency medical triage pass."
-                tag="Policy & ICE Pass"
-                variant="sage"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* TWO-COLUMN FAQ SECTION */}
-        <section id="faq" className="section-padding">
-          <div className="container">
-            <div style={{ marginBottom: '42px' }}>
-              <span className="eyebrow-label">CLINICAL QUESTIONS</span>
-              <h2
-                style={{
-                  fontFamily: 'var(--font-faire-octave)',
-                  fontSize: '40px',
-                  fontWeight: 400,
-                  color: '#0f3e17',
-                  margin: 0,
-                }}
-              >
-                Frequently Asked Inquiries
-              </h2>
-            </div>
-
-            <FAQList items={faqItems} />
-          </div>
-        </section>
-      </main>
-
-      <Footer />
-      <style>{`
-        @media (max-width: 960px) {
-          .home-hero-grid { grid-template-columns: 1fr !important; }
-          .home-sage-card { padding: 32px 22px !important; min-height: auto !important; }
-          .interactive-preview-shell { padding: 20px 14px !important; min-height: auto !important; }
-        }
-      `}</style>
+      <div className="lp-scene" aria-label="Illustration: a paper lab report becomes an organised record">
+        <div className="lp-sheet lp-sheet-before">
+          <span className="lp-tag">Paper report</span>
+          {[82, 64, 91, 55, 76, 68].map((w, i) => <i key={i} style={{ width: `${w}%` }} />)}
+        </div>
+        <div className="lp-sheet lp-sheet-after">
+          <span className="lp-tag">In your vault</span>
+          <b>Blood test · Sample</b>
+          <dl>
+            <dt>HbA1c</dt><dd>5.6 %</dd>
+            <dt>LDL</dt><dd>98 mg/dL</dd>
+            <dt>Vitamin D</dt><dd>31 ng/mL</dd>
+          </dl>
+        </div>
+        <div className="lp-folder"><span>MediSage vault</span></div>
+      </div>
     </div>
-  );
-};
+
+    <main className="lp-wrap">
+      <section id="how" className="lp-section">
+        <h2>How it works</h2>
+        <Cards items={steps} />
+      </section>
+
+      <section id="features" className="lp-section">
+        <h2>Also in your vault</h2>
+        <Cards items={extras} />
+      </section>
+
+      <section className="lp-cta">
+        <h2>Start with one report.</h2>
+        <Link to="/register" className="lp-btn">Get started</Link>
+      </section>
+    </main>
+
+    <footer className="lp-wrap lp-foot">
+      <span>© {new Date().getFullYear()} MediSage</span>
+      <span>Not a substitute for advice from a doctor.</span>
+    </footer>
+
+    <style>{`
+      .lp { background:#fff; color:#111; min-height:100vh; font-family:var(--font-sans); }
+      .lp-wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+      .lp a { text-decoration:none; color:inherit; white-space:nowrap; }
+      .lp h1,.lp h2,.lp h3,.lp p { font-family:var(--font-sans); }
+      .lp .lp-btn { display:inline-block; background:#080808; color:#fff; border-radius:999px; padding:15px 30px; font-size:16px; font-weight:600; }
+      .lp-hero { margin:12px; border-radius:36px; overflow:hidden; text-align:center; color:#fff; background:linear-gradient(180deg,#4f8a78 0%,#86b8a4 55%,#d3e8dd 100%); }
+      .lp-nav { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:12px 12px 12px 24px; font-weight:600; font-size:15px; }
+      .lp-brand { justify-self:start; filter:brightness(0) invert(1); }
+      .lp-mid { display:flex; gap:28px; }
+      .lp-auth { justify-self:end; display:flex; align-items:center; gap:24px; }
+      .lp .lp-btn-white { background:#fff; color:#080808; }
+      .lp .lp-hero h1 { color:#fff; font-size:clamp(40px,7.5vw,96px); line-height:.98; letter-spacing:-0.045em; font-weight:700; margin:64px 16px 0; }
+      .lp .lp-hero p, .lp .lp-hero p strong { color:#fff; }
+      .lp-hero p { font-size:clamp(16px,1.6vw,21px); line-height:1.5; margin:32px 16px 32px; }
+      .lp-scene { position:relative; height:320px; max-width:680px; margin:40px auto 0; text-align:left; color:#1a3320; }
+      .lp-sheet { position:absolute; top:24px; width:44%; height:280px; background:#fff; border-radius:18px; padding:30px 20px; box-shadow:0 12px 32px rgba(15,62,23,.14); }
+      .lp-sheet-before { left:6%; transform:rotate(-5deg); }
+      .lp-sheet-after { right:6%; transform:rotate(4deg); }
+      .lp-sheet i { display:block; height:8px; border-radius:8px; background:#e3e8e5; margin-top:16px; }
+      .lp-tag { position:absolute; top:-16px; left:18px; background:#fff; border-radius:999px; padding:7px 14px; font-size:13px; font-weight:700; box-shadow:0 4px 12px rgba(15,62,23,.14); white-space:nowrap; }
+      .lp-sheet b { font-size:14px; }
+      .lp-sheet dl { display:grid; grid-template-columns:1fr auto; gap:12px 8px; margin:18px 0 0; font-size:14px; }
+      .lp-sheet dd { margin:0; font-weight:700; }
+      .lp-folder { position:absolute; left:0; right:0; bottom:0; height:130px; background:#f7faf8; border-radius:24px 24px 0 0; box-shadow:0 -8px 24px rgba(15,62,23,.1); display:flex; align-items:center; justify-content:center; font-weight:700; color:#4f8a78; }
+      .lp-folder::before { content:''; position:absolute; left:28px; bottom:100%; width:140px; height:22px; background:#f7faf8; border-radius:14px 14px 0 0; }
+      .lp-section { padding:56px 0 0; }
+      .lp h2 { font-size:30px; letter-spacing:-0.03em; font-weight:800; margin:0 0 24px; text-align:center; color:#111; }
+      .lp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+      .lp-card { background:#f6f7f9; border-radius:20px; padding:24px; }
+      .lp-card h3 { font-size:17px; margin:14px 0 6px; color:#111; }
+      .lp-card p { font-size:14px; color:#5b6472; line-height:1.55; margin:0; }
+      .lp-cta { margin-top:72px; background:#ecf4fd; border-radius:28px; padding:48px 20px; text-align:center; }
+      .lp-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:32px; padding-bottom:32px; font-size:13px; color:#72747f; }
+      @media (max-width:720px) { .lp-grid { grid-template-columns:1fr; } .lp-mid { display:none; } .lp-nav { display:flex; justify-content:space-between; padding-left:14px; font-size:14px; } .lp-auth { gap:12px; } .lp-brand { transform:scale(.78); transform-origin:left center; margin-right:-34px; } .lp .lp-btn-white { padding:9px 14px; font-size:14px; } .lp .lp-hero h1 { margin-top:40px; } .lp-sheet { padding:28px 12px; } .lp-sheet-before { left:3%; } .lp-sheet-after { right:3%; } }
+    `}</style>
+  </div>
+);
