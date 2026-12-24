@@ -1008,7 +1008,7 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
         </div>
         )}
 
-        {/* ---- MOBILE FLOATING DUAL-CIRCLE ACTION DOCK ---- */}
+        {/* ---- MOBILE FLOATING CONNECTED ACTION DOCK ---- */}
         {isMobile && mobilePane === 'doc' && (
           <div
             style={{
@@ -1017,136 +1017,98 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
               bottom: 'calc(20px + env(safe-area-inset-bottom, 0px))',
               transform: 'translateX(-50%)',
               zIndex: 10000,
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: '14px',
+              gap: '6px',
+              backgroundColor: '#0a0a0a',
+              borderRadius: '999px',
+              padding: '5px',
+              boxShadow: '0 14px 32px rgba(0, 0, 0, 0.30)',
             }}
           >
-            {/* Connected Pill: Highlights Circle + Arrow Bridge */}
+            {/* Flags Button */}
             <button
               type="button"
               onClick={() => setMobilePane('comments')}
               aria-label="Open AI highlights"
               style={{
-                display: 'flex',
-                flexDirection: 'column',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                background: 'none',
+                gap: '8px',
+                background: 'transparent',
                 border: 'none',
-                padding: 0,
+                borderRadius: '999px',
+                padding: '0 12px 0 0',
                 cursor: 'pointer',
               }}
             >
               <div
                 style={{
-                  position: 'relative',
+                  width: '46px',
+                  height: '46px',
+                  borderRadius: '999px',
+                  backgroundColor: '#fef3c7',
                   display: 'flex',
                   alignItems: 'center',
-                  backgroundColor: '#0a0a0a',
-                  borderRadius: '999px',
-                  padding: '4px 14px 4px 4px',
-                  boxShadow: '0 12px 28px rgba(0,0,0,0.28)',
+                  justifyContent: 'center',
+                  flexShrink: 0,
                 }}
               >
-                <div
-                  style={{
-                    width: '50px',
-                    height: '50px',
-                    borderRadius: '999px',
-                    backgroundColor: '#fef3c7',
-                    color: '#111111',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <AlertTriangle size={22} color="#b45309" />
-                </div>
-                <span style={{ color: '#ffffff', fontSize: '13px', fontWeight: 800, marginLeft: '10px', letterSpacing: '0.02em' }}>
-                  • →
-                </span>
+                <AlertTriangle size={20} color="#b45309" />
               </div>
+              <span style={{ color: '#ffffff', fontSize: '13px', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                Flags
+              </span>
               <span
                 style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  backgroundColor: '#0a0a0a',
-                  color: '#ffffff',
+                  backgroundColor: '#27272a',
+                  color: '#f4f4f5',
                   borderRadius: '999px',
-                  padding: '3px 9px',
+                  padding: '2px 7px',
                   fontSize: '11px',
                   fontWeight: 700,
                 }}
               >
-                <span>Flags</span>
-                <span style={{ backgroundColor: '#27272a', color: '#e4e4e7', borderRadius: '999px', padding: '1px 6px', fontSize: '10px' }}>
-                  {unresolvedCount}
-                </span>
+                {unresolvedCount}
               </span>
             </button>
 
-            {/* Standalone Circle: Ask AI */}
+            {/* Subtle Divider */}
+            <div style={{ width: '1px', height: '28px', backgroundColor: 'rgba(255,255,255,0.18)' }} />
+
+            {/* Ask AI Button */}
             <button
               type="button"
               onClick={() => setMobilePane('ai')}
               aria-label="Open Ask AI assistant"
               style={{
-                display: 'flex',
-                flexDirection: 'column',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                background: 'none',
+                gap: '8px',
+                background: 'transparent',
                 border: 'none',
-                padding: 0,
+                borderRadius: '999px',
+                padding: '0 0 0 12px',
                 cursor: 'pointer',
               }}
             >
+              <span style={{ color: '#ffffff', fontSize: '13px', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                Ask AI
+              </span>
               <div
                 style={{
-                  width: '58px',
-                  height: '58px',
+                  width: '46px',
+                  height: '46px',
                   borderRadius: '999px',
-                  backgroundColor: '#0a0a0a',
-                  padding: '4px',
-                  boxShadow: '0 12px 28px rgba(0,0,0,0.28)',
-                  boxSizing: 'border-box',
-                }}
-              >
-                <div
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    borderRadius: '999px',
-                    backgroundColor: '#e9e2fb',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Sparkles size={22} color="#1b1724" />
-                </div>
-              </div>
-              <span
-                style={{
-                  display: 'inline-flex',
+                  backgroundColor: '#e9e2fb',
+                  display: 'flex',
                   alignItems: 'center',
-                  gap: '5px',
-                  backgroundColor: '#0a0a0a',
-                  color: '#ffffff',
-                  borderRadius: '999px',
-                  padding: '3px 9px',
-                  fontSize: '11px',
-                  fontWeight: 700,
+                  justifyContent: 'center',
+                  flexShrink: 0,
                 }}
               >
-                <span>Ask AI</span>
-                <span style={{ backgroundColor: '#ffffff', color: '#0a0a0a', borderRadius: '999px', padding: '1px 5px', fontSize: '10px', fontWeight: 800 }}>
-                  AI
-                </span>
-              </span>
+                <Sparkles size={20} color="#1b1724" />
+              </div>
             </button>
           </div>
         )}
