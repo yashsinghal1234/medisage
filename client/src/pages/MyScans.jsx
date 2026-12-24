@@ -289,15 +289,11 @@ export const MyScans = () => {
                   textAlign: 'left',
                   background: 'transparent',
                   border: 'none',
-                  borderRadius: '18px',
                   padding: '22px 0 0',
                   cursor: 'pointer',
                   fontFamily: 'var(--font-sans)',
-                  boxShadow: isSelected
-                    ? '0 0 0 2px #161616, 0 10px 22px rgba(0, 0, 0, 0.10)'
-                    : 'none',
                   transform: isSelected ? 'translateY(-2px)' : 'none',
-                  transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+                  transition: 'transform 0.15s ease',
                 }}
               >
                 {/* Back folder tab + body */}
@@ -385,7 +381,7 @@ export const MyScans = () => {
                     flexDirection: 'column',
                     justifyContent: 'space-between',
                     boxShadow: isSelected
-                      ? '0 6px 14px rgba(0, 0, 0, 0.06)'
+                      ? '0 0 0 2px #161616, 0 8px 18px rgba(0, 0, 0, 0.08)'
                       : '0 4px 12px rgba(0, 0, 0, 0.05)',
                   }}
                 >
@@ -658,15 +654,16 @@ export const MyScans = () => {
         className="desktop-only-view"
         style={{
           minHeight: '100%',
-          backgroundColor: '#090a0d',
-          backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.12) 1.2px, transparent 1.2px)',
-          backgroundSize: '24px 24px',
-          color: '#ffffff',
-          fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-          padding: '32px 20px 80px',
+          backgroundColor: '#fbf8f2',
+          backgroundImage:
+            'linear-gradient(to right, #ede8df 1px, transparent 1px), linear-gradient(to bottom, #ede8df 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+          color: '#161616',
+          fontFamily: 'var(--font-sans)',
+          padding: '32px 24px 80px',
         }}
       >
-        <div style={{ maxWidth: '680px', margin: '0 auto' }}>
+        <div style={{ maxWidth: '860px', margin: '0 auto' }}>
           {/* Navigation & Back Pill */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px' }}>
             <Link
@@ -675,26 +672,25 @@ export const MyScans = () => {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '6px 14px',
+                padding: '7px 16px',
                 borderRadius: '999px',
-                backgroundColor: 'rgba(255, 255, 255, 0.06)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                color: '#a1a1aa',
+                backgroundColor: '#faf7f1',
+                border: '1px solid #e6e0d5',
+                color: '#161616',
                 fontSize: '13px',
+                fontWeight: 600,
                 textDecoration: 'none',
                 transition: 'all 0.2s ease',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.12)';
-                e.currentTarget.style.color = '#ffffff';
+                e.currentTarget.style.backgroundColor = '#efe9dd';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.06)';
-                e.currentTarget.style.color = '#a1a1aa';
+                e.currentTarget.style.backgroundColor = '#faf7f1';
               }}
             >
               <ArrowLeft size={14} />
-              <span>Vault</span>
+              <span>Today</span>
             </Link>
 
             <Link

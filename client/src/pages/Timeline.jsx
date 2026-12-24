@@ -164,42 +164,44 @@ export const Timeline = () => {
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '20px', marginBottom: '35px' }}>
           <div>
-            <span className="eyebrow-label">LONGITUDINAL HEALTH RECORD</span>
+            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase' }}>HEALTH HISTORY</span>
             <h1
               style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: '44px',
-                fontWeight: 300,
-                color: 'var(--color-forest-ink)',
-                margin: 0,
+                fontFamily: 'var(--font-sans)',
+                fontSize: '40px',
+                fontWeight: 800,
+                color: '#161616',
+                margin: '2px 0 0',
+                letterSpacing: '-0.03em',
+                lineHeight: 1.08,
               }}
             >
-              Clinical Timeline &amp; Biomarkers
+              Timeline
             </h1>
-            <p style={{ fontSize: '15px', color: '#555', marginTop: '6px' }}>
-              A unified chronological history of clinical episodes, lab measurements, and medication milestones.
+            <p style={{ fontSize: '14.5px', color: '#6e6a62', marginTop: '6px' }}>
+              A chronological view of your uploaded clinical records and biomarker milestones.
             </p>
           </div>
 
           <button
             onClick={() => setProvenanceOpen(true)}
             style={{
-              backgroundColor: '#0f3e17',
+              backgroundColor: '#151319',
               color: '#ffffff',
               border: 'none',
-              padding: '11px 21px',
-              borderRadius: 'var(--radius-badges)',
-              fontSize: '13px',
-              fontWeight: 600,
+              padding: '11px 22px',
+              borderRadius: '999px',
+              fontSize: '13.5px',
+              fontWeight: 700,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              boxShadow: '0 4px 14px rgba(15, 62, 23, 0.18)',
+              boxShadow: '0 6px 18px rgba(21, 19, 25, 0.16)',
             }}
           >
             <Search size={14} />
-            <span>View Document Provenance</span>
+            <span>Open Documents</span>
           </button>
         </div>
 

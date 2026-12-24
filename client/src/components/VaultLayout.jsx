@@ -72,7 +72,7 @@ export const VaultLayout = ({
   };
 
   return (
-    <div style={{ backgroundColor: '#f3f6f2', minHeight: '100dvh', display: 'flex' }}>
+    <div style={{ backgroundColor: '#f5f1e8', minHeight: '100dvh', display: 'flex' }}>
       <VaultSidebar
         selectedType={selectedType}
         onSelectType={onSelectType}
@@ -145,10 +145,11 @@ export const VaultLayout = ({
           minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
-          backgroundColor: 'var(--color-cream-paper)',
-          borderTopLeftRadius: '20px',
-          borderBottomLeftRadius: '20px',
-          boxShadow: '-4px 0 24px rgba(15, 62, 23, 0.04)',
+          backgroundColor: '#fbf8f2',
+          borderTopLeftRadius: '24px',
+          borderBottomLeftRadius: '24px',
+          borderLeft: '1px solid #e9e2d6',
+          boxShadow: '-6px 0 28px rgba(0, 0, 0, 0.03)',
           overflow: 'hidden',
         }}
       >
@@ -161,23 +162,23 @@ export const VaultLayout = ({
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '10px',
-            padding: '16px 34px',
-            borderBottom: '1px solid #e6eee7',
-            backgroundColor: '#fcfbf9',
+            padding: '15px 32px',
+            borderBottom: '1px solid #ece6db',
+            backgroundColor: '#fbf8f2',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', color: '#6b8270', minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', color: '#6e6a62', minWidth: 0 }}>
             <button
               type="button"
               className="mobile-menu-btn"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label="Open navigation menu"
               style={{
-                background: '#eef4ef',
-                border: '1px solid #d5e3d7',
-                borderRadius: '8px',
+                background: '#f3efe6',
+                border: '1px solid #e4ddd0',
+                borderRadius: '10px',
                 padding: '6px 8px',
-                color: '#0f3e17',
+                color: '#161616',
                 cursor: 'pointer',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -186,11 +187,11 @@ export const VaultLayout = ({
             >
               <Menu size={16} />
             </button>
-            <Link to="/dashboard" style={{ color: '#6b8270', textDecoration: 'none', fontWeight: 500, whiteSpace: 'nowrap' }}>
+            <Link to="/dashboard" style={{ color: '#6e6a62', textDecoration: 'none', fontWeight: 500, whiteSpace: 'nowrap' }}>
               {section}
             </Link>
-            <ChevronRight size={14} style={{ flexShrink: 0 }} />
-            <span style={{ color: '#0f3e17', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{breadcrumb}</span>
+            <ChevronRight size={14} style={{ flexShrink: 0, color: '#a39e93' }} />
+            <span style={{ color: '#161616', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{breadcrumb}</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -198,17 +199,18 @@ export const VaultLayout = ({
             <Link
               to="/upload"
               style={{
-                backgroundColor: '#0f3e17',
-                color: '#ffffff',
-                padding: '7px 14px',
-                borderRadius: '10px',
-                fontSize: '12.5px',
-                fontWeight: 600,
+                backgroundColor: '#f6e472',
+                color: '#161616',
+                padding: '8px 16px',
+                borderRadius: '999px',
+                fontSize: '13px',
+                fontWeight: 700,
                 textDecoration: 'none',
                 whiteSpace: 'nowrap',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
               }}
             >
-              + Deposit Record
+              + Upload
             </Link>
           </div>
         </div>

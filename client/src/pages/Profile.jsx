@@ -757,20 +757,22 @@ export const Profile = () => {
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '28px' }}>
           <div>
-            <span className="eyebrow-label">PATIENT IDENTIFICATION</span>
+            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase' }}>PATIENT IDENTIFICATION</span>
             <h1
               style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: '44px',
-                fontWeight: 300,
-                color: 'var(--color-forest-ink)',
-                margin: 0,
+                fontFamily: 'var(--font-sans)',
+                fontSize: '40px',
+                fontWeight: 800,
+                color: '#161616',
+                margin: '2px 0 0',
+                letterSpacing: '-0.03em',
+                lineHeight: 1.08,
               }}
             >
-              Medical Identity & Emergency Pass
+              Profile
             </h1>
-            <p style={{ fontSize: '15px', color: '#555', marginTop: '6px' }}>
-              Maintain verified blood type, critical allergy warnings, and emergency contact details.
+            <p style={{ fontSize: '14.5px', color: '#6e6a62', marginTop: '6px' }}>
+              Manage your health identity, blood group, allergies, passkeys, and emergency contacts.
             </p>
           </div>
 

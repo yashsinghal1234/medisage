@@ -110,20 +110,22 @@ export const Insurance = () => {
       <main className="container" style={{ paddingTop: '32px', paddingBottom: '56px' }}>
         {/* Header */}
         <div style={{ marginBottom: '35px' }}>
-          <span className="eyebrow-label">RCM POLICY MATCHING</span>
+          <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase' }}>COVERAGE &amp; BENEFITS</span>
           <h1
             style={{
-              fontFamily: 'var(--font-serif)',
-              fontSize: '44px',
-              fontWeight: 300,
-              color: 'var(--color-forest-ink)',
-              margin: 0,
+              fontFamily: 'var(--font-sans)',
+              fontSize: '40px',
+              fontWeight: 800,
+              color: '#161616',
+              margin: '2px 0 0',
+              letterSpacing: '-0.03em',
+              lineHeight: 1.08,
             }}
           >
-            Tailored Health Insurance Matching
+            Insurance
           </h1>
-          <p style={{ fontSize: '15px', color: '#555', marginTop: '6px' }}>
-            AI-matched coverage plans calibrated against your active medications, pre-existing conditions, and clinical risk profile.
+          <p style={{ fontSize: '14.5px', color: '#6e6a62', marginTop: '6px' }}>
+            Coverage plans matched to your active medications, conditions, and health profile.
           </p>
         </div>
 
@@ -132,10 +134,10 @@ export const Insurance = () => {
           <div
             className="card-rounded"
             style={{
-              backgroundColor: 'var(--color-keylime-wash)',
-              borderRadius: 'var(--radius-cards)',
-              padding: '28px 35px',
-              marginBottom: '35px',
+              backgroundColor: '#e6dffd',
+              borderRadius: '24px',
+              padding: '26px 32px',
+              marginBottom: '28px',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>

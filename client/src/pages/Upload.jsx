@@ -518,25 +518,26 @@ export const Upload = () => {
         {/* Header Title Section */}
         <div style={{ marginBottom: '24px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px' }}>
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#eaf4ec', padding: '4px 12px', borderRadius: '999px', marginBottom: '8px' }}>
-              <ShieldCheck size={14} color="#0f3e17" />
-              <span style={{ fontSize: '11px', fontWeight: 700, color: '#0f3e17', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                Zero-Knowledge Medical Ingestion Engine
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#e6dffd', padding: '5px 13px', borderRadius: '999px', marginBottom: '10px' }}>
+              <ShieldCheck size={14} color="#2b2438" />
+              <span style={{ fontSize: '11px', fontWeight: 700, color: '#2b2438', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                Encrypted Vault Upload
               </span>
             </div>
             <h1
               style={{
-                fontFamily: "'Playfair Display', Georgia, serif",
-                fontSize: '36px',
-                fontWeight: 400,
-                color: '#0f3e17',
+                fontFamily: 'var(--font-sans)',
+                fontSize: '38px',
+                fontWeight: 800,
+                color: '#161616',
                 margin: 0,
-                lineHeight: 1.15,
+                letterSpacing: '-0.03em',
+                lineHeight: 1.08,
               }}
             >
-              Deposit Medical Record
+              Upload Files
             </h1>
-            <p style={{ fontSize: '14.5px', color: '#666', marginTop: '6px', maxWidth: '640px' }}>
+            <p style={{ fontSize: '14.5px', color: '#6e6a62', marginTop: '6px', maxWidth: '640px' }}>
               Upload lab reports, prescriptions, or discharge summaries. MediSage automatically extracts LOINC biomarkers, RxNorm medications, and coordinate bounding boxes.
             </p>
           </div>

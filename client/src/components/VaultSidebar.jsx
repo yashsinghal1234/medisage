@@ -62,18 +62,18 @@ export const VaultSidebar = ({
     .join('');
 
   const topNavItems = [
-    { label: 'Vault Home', to: '/dashboard', icon: Home },
+    { label: 'Today', to: '/dashboard', icon: Home },
+    { label: 'Vault', to: '/scans', icon: Box, count: counts.all },
     { label: 'Ask AI', to: '/ai-insights', icon: MessageSquare },
     { label: 'Timeline', to: '/timeline', icon: Clock },
-    { label: 'My Scans', to: '/scans', icon: Box, count: counts.scan },
     { label: 'Insurance', to: '/insurance', icon: ShieldCheck },
   ];
 
   const folderItems = [
-    { id: 'lab-report', label: 'Lab Reports', color: '#0f3e17', count: counts.lab || 0 },
-    { id: 'prescription', label: 'Prescriptions', color: '#16a34a', count: counts.rx || 0 },
-    { id: 'scan', label: 'Radiology Scans', color: '#0d9488', count: counts.scan || 0 },
-    { id: 'discharge-summary', label: 'Discharge Summaries', color: '#d97706', count: counts.discharge || 0 },
+    { id: 'lab-report', label: 'Lab results', color: '#e5c938', count: counts.lab || 0 },
+    { id: 'prescription', label: 'Prescriptions', color: '#68a6e8', count: counts.rx || 0 },
+    { id: 'scan', label: 'Imaging', color: '#e89d6b', count: counts.scan || 0 },
+    { id: 'discharge-summary', label: 'Visit notes', color: '#a58be8', count: counts.discharge || 0 },
   ];
 
   const handleSearchInput = (val) => {
@@ -99,8 +99,8 @@ export const VaultSidebar = ({
       style={{
         width: '264px',
         flexShrink: 0,
-        backgroundColor: '#f3f6f2',
-        borderRight: '1px solid #e1ebe2',
+        backgroundColor: '#f5f1e8',
+        borderRight: 'none',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -137,8 +137,8 @@ export const VaultSidebar = ({
               style={{
                 width: '32px',
                 height: '32px',
-                borderRadius: '9px',
-                backgroundColor: '#0f3e17',
+                borderRadius: '11px',
+                backgroundColor: '#151319',
                 color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
@@ -151,10 +151,10 @@ export const VaultSidebar = ({
               {initials}
             </div>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#0f3e17', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#161616', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {user?.name || 'MediSage Vault'}
               </div>
-              <div style={{ fontSize: '11.5px', color: '#6b8270' }}>
+              <div style={{ fontSize: '11.5px', color: '#6e6a62' }}>
                 {familyMembers.length + 1} {familyMembers.length === 0 ? 'member' : 'members'}
               </div>
             </div>
@@ -174,14 +174,14 @@ export const VaultSidebar = ({
             style={{
               width: '100%',
               boxSizing: 'border-box',
-              backgroundColor: '#ffffff',
-              border: '1px solid #dde8df',
-              borderRadius: '10px',
+              backgroundColor: '#faf7f1',
+              border: '1px solid #e5dfd3',
+              borderRadius: '999px',
               padding: '8px 44px 8px 32px',
               fontSize: '13px',
-              color: '#0f3e17',
+              color: '#161616',
               outline: 'none',
-              boxShadow: '0 1px 2px rgba(15, 62, 23, 0.03)',
+              boxShadow: 'none',
             }}
           />
           <span
@@ -216,22 +216,22 @@ export const VaultSidebar = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  padding: '8px 10px',
-                  borderRadius: '9px',
+                  padding: '9px 12px',
+                  borderRadius: '999px',
                   textDecoration: 'none',
                   fontSize: '13.5px',
-                  fontWeight: isActive ? 600 : 500,
-                  color: isActive ? '#0f3e17' : '#3d5442',
-                  backgroundColor: isActive ? '#ffffff' : 'transparent',
-                  boxShadow: isActive ? '0 1px 4px rgba(15, 62, 23, 0.08)' : 'none',
+                  fontWeight: isActive ? 700 : 500,
+                  color: isActive ? '#ffffff' : '#3a3731',
+                  backgroundColor: isActive ? '#151319' : 'transparent',
+                  boxShadow: isActive ? '0 4px 12px rgba(21, 19, 25, 0.16)' : 'none',
                 }}
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Icon size={16} color={isActive ? '#0f3e17' : '#5b7561'} />
+                  <Icon size={16} color={isActive ? '#ffffff' : '#6e6a62'} />
                   <span>{item.label}</span>
                 </span>
                 {item.count !== undefined && item.count > 0 && (
-                  <span style={{ fontSize: '11.5px', color: '#7a907f', fontWeight: 500 }}>{item.count}</span>
+                  <span style={{ fontSize: '11px', color: isActive ? 'rgba(255,255,255,0.78)' : '#7a756b', fontWeight: 600 }}>{item.count}</span>
                 )}
               </Link>
             );
@@ -241,8 +241,8 @@ export const VaultSidebar = ({
         {/* CLINICAL VAULT TREE (exact indented tree style from reference) */}
         <div style={{ marginBottom: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px 8px' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: '#6b8270', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              Clinical Vault
+            <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#6e6a62', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+              Your Folders
             </span>
             <Link to="/upload" title="Deposit New Record" style={{ color: '#5b7561', display: 'flex', alignItems: 'center' }}>
               <Plus size={15} />
