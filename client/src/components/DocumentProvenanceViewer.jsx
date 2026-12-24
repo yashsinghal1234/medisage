@@ -617,8 +617,8 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
           ) : (
             <div style={{ width: '100%', maxWidth: '780px', boxSizing: 'border-box' }}>
               {fileLoading ? (
-                <div style={{ padding: '48px 16px', textAlign: 'center', fontSize: '13px', color: '#787774' }}>
-                  Loading your uploaded file...
+                <div style={{ padding: '48px 16px', textAlign: 'center', fontSize: '14px', color: '#787774' }}>
+                  Loading document...
                 </div>
               ) : filePreviewUrl ? (
                 filePreviewType.startsWith('image/') ? (

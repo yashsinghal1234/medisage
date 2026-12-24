@@ -65,8 +65,8 @@ export const InlinePdfViewer = ({ url, title = 'Document' }) => {
 
   if (loading) {
     return (
-      <div style={{ padding: '28px 16px', textAlign: 'center', fontSize: '13px', color: '#787774', backgroundColor: '#ffffff' }}>
-        Rendering document pages...
+      <div style={{ padding: '48px 16px', textAlign: 'center', fontSize: '14px', color: '#787774' }}>
+        Loading document...
       </div>
     );
   }
