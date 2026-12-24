@@ -53,8 +53,7 @@ export const Login = () => {
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
-      const fromPath = location.state?.from?.pathname || '/dashboard';
-      navigate(fromPath, { replace: true });
+      navigate('/dashboard', { replace: true });
     }
   }, [isAuthenticated, navigate, location.state]);
 
@@ -136,8 +135,7 @@ export const Login = () => {
       const { options, challengeId } = await authService.getPasskeyLoginOptions(signInEmail || '');
       const assertion = await startAuthentication({ optionsJSON: options });
       await loginWithPasskey(challengeId, assertion);
-      const target = location.state?.from?.pathname || '/dashboard';
-      navigate(target, { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       if (err?.name === 'NotAllowedError' || err?.name === 'AbortError') {
         return;
@@ -178,8 +176,7 @@ export const Login = () => {
         identityToken,
         user: response?.user || null,
       });
-      const target = location.state?.from?.pathname || '/dashboard';
-      navigate(target, { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       if (err?.error === 'popup_closed_by_user') {
         return;
@@ -204,8 +201,7 @@ export const Login = () => {
               setGoogleLoading(true);
               try {
                 await loginWithGoogle({ credential: response.credential });
-                const target = location.state?.from?.pathname || '/dashboard';
-                navigate(target, { replace: true });
+                navigate('/dashboard', { replace: true });
               } catch (err) {
                 setErrorMessage(err.message || 'Google authentication failed.');
               } finally {
@@ -236,8 +232,7 @@ export const Login = () => {
         googleId: profile.googleId || 'google-' + Date.now(),
       });
       setShowGoogleModal(false);
-      const target = location.state?.from?.pathname || '/dashboard';
-      navigate(target, { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       setErrorMessage(err.message || 'Google authentication failed.');
     } finally {
@@ -263,8 +258,7 @@ export const Login = () => {
     setSubmitting(true);
     try {
       await login(signInEmail, signInPassword);
-      const target = location.state?.from?.pathname || '/dashboard';
-      navigate(target, { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       setErrorMessage(err.message || 'Invalid credentials or authentication error. Please try again.');
     } finally {
@@ -293,8 +287,7 @@ export const Login = () => {
         role: signUpData.role,
         bloodGroup: signUpData.bloodGroup,
       });
-      const target = location.state?.from?.pathname || '/dashboard';
-      navigate(target, { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       setErrorMessage(err.message || 'Registration error. Please check your details and try again.');
     } finally {

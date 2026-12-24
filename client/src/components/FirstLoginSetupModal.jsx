@@ -59,7 +59,7 @@ export const FirstLoginSetupModal = ({ isOpen, user, onComplete }) => {
   const handleClose = () => {
     const uid = user._id || user.id;
     if (uid) localStorage.setItem(`medisage_onboarded_${uid}`, 'true');
-    onComplete?.(user);
+    onComplete?.({ onboarded: true });
   };
 
   const handleSubmit = async (e) => {
@@ -78,10 +78,9 @@ export const FirstLoginSetupModal = ({ isOpen, user, onComplete }) => {
         },
         onboarded: true,
       };
-      const updated = await authService.updateProfile(updates);
       const uid = user._id || user.id;
       if (uid) localStorage.setItem(`medisage_onboarded_${uid}`, 'true');
-      onComplete?.(updated || { ...user, ...updates });
+      await onComplete?.(updates);
     } finally {
       setSaving(false);
     }

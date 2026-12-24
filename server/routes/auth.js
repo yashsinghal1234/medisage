@@ -1115,6 +1115,7 @@ const profileChecks = [
   body('chronicConditions').optional({ nullable: true }).isArray().withMessage('chronicConditions must be an array'),
   body('emergencyContact').optional({ nullable: true }).isObject(),
   body('avatar').optional({ nullable: true }).isString(),
+  body('onboarded').optional().isBoolean(),
 ];
 
 router.put('/profile', authMiddleware, validate(profileChecks), async (req, res, next) => {

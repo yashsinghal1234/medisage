@@ -18,12 +18,12 @@ const FirstLoginGate = () => {
     <FirstLoginSetupModal
       isOpen={true}
       user={accountUser}
-      onComplete={(updatedUser) => {
+      onComplete={async (updates) => {
+        if (typeof updateProfile === 'function' && updates) {
+          await updateProfile({ ...updates, onboarded: true }).catch(() => {});
+        }
         if (uid) localStorage.setItem(`medisage_onboarded_${uid}`, 'true');
         setDismissedForId(uid);
-        if (typeof updateProfile === 'function' && updatedUser) {
-          updateProfile({ ...updatedUser, onboarded: true }).catch(() => {});
-        }
       }}
     />
   );
