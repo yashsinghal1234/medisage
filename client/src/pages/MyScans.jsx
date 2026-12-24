@@ -825,193 +825,64 @@ export const MyScans = () => {
             })}
           </div>
 
-          {/* ================= FOLDERS VIEW (MATCHING ATTACHED SCREENSHOT) ================= */}
+          {/* ================= PASTEL 3-COLUMN FOLDERS VIEW (EXACT MOCKUP MATCH) ================= */}
           {viewMode === 'folders' && (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(2, 1fr)',
-                columnGap: '20px',
-                rowGap: '32px',
-                marginTop: '10px',
-              }}
-            >
-              {displayedFolders.map((folder) => {
-                const docsInFolder = getFolderDocs(folder.id);
-                const count = docsInFolder.length || (folder.id === 'prescription' ? 2 : folder.id === 'cardiology' ? 1 : folder.id === 'lab-report' ? 1 : 1);
-                const Sticker = folder.stickerIcon;
-
-                return (
-                  <div
-                    key={folder.id}
-                    onClick={() => setSelectedFolder({ ...folder, docs: docsInFolder })}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      cursor: 'pointer',
-                      userSelect: 'none',
-                    }}
-                  >
-                    {/* Folder Container with Ambient Neon Halo */}
-                    <div
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '22px', marginTop: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '18px' }}>
+                {[
+                  { id: 'lab-report', label: 'Lab results', bg: '#fef5c3', tab: '#e5cf52', front: '#f6e472', Icon: FlaskConical },
+                  { id: 'prescription', label: 'Prescriptions', bg: '#ddeeff', tab: '#82b6ed', front: '#b8d7f9', Icon: Pill },
+                  { id: 'scan', label: 'Imaging', bg: '#fde8d8', tab: '#e2a377', front: '#f7c8a6', Icon: Scan },
+                  { id: 'discharge-summary', label: 'Visit notes', bg: '#ede7fe', tab: '#b19ce9', front: '#d7c8fc', Icon: Calendar },
+                  { id: 'insurance', label: 'Insurance', bg: '#dff5e5', tab: '#84c99b', front: '#b7e3c6', Icon: CreditCard },
+                  { id: 'other', label: 'Other files', bg: '#fde3eb', tab: '#e59ab2', front: '#f7c1d2', Icon: FileText },
+                ].map((f) => {
+                  const Icon = f.Icon;
+                  const count = documents.filter((d) => d.documentType === f.id).length;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setViewMode('list')}
                       style={{
-                        position: 'relative',
-                        width: '100%',
-                        maxWidth: '220px',
-                        height: '145px',
+                        backgroundColor: f.bg,
+                        border: 'none',
+                        borderRadius: '22px',
+                        padding: '18px 18px 16px',
                         display: 'flex',
-                        alignItems: 'flex-end',
-                        justifyContent: 'center',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '12px',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                        boxShadow: '0 4px 14px rgba(0,0,0,0.03)',
                       }}
                     >
-                      {/* Ambient Glow Aura */}
-                      <div
-                        style={{
-                          position: 'absolute',
-                          top: '10px',
-                          left: '50%',
-                          transform: 'translateX(-50%)',
-                          width: '160px',
-                          height: '110px',
-                          borderRadius: '50%',
-                          background: folder.glowColor,
-                          filter: 'blur(34px)',
-                          opacity: 0.75,
-                          pointerEvents: 'none',
-                          zIndex: 0,
-                        }}
-                      />
-
-                      {/* Peeking Cards Behind Folder Pocket */}
-                      <div
-                        style={{
-                          position: 'absolute',
-                          top: '8px',
-                          width: '100%',
-                          display: 'flex',
-                          justifyContent: 'center',
-                          zIndex: 1,
-                        }}
-                      >
-                        {/* Left tilted card */}
-                        <div
-                          style={{
-                            width: '74px',
-                            height: '62px',
-                            borderRadius: '8px',
-                            border: '2px solid rgba(255, 255, 255, 0.95)',
-                            overflow: 'hidden',
-                            transform: 'rotate(-8deg) translateX(-18px)',
-                            boxShadow: '0 4px 14px rgba(0, 0, 0, 0.5)',
-                            backgroundColor: '#1f242d',
-                          }}
-                        >
-                          <img
-                            src={folder.previewImages[0]}
-                            alt=""
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          />
-                        </div>
-
-                        {/* Right tilted card */}
-                        <div
-                          style={{
-                            width: '74px',
-                            height: '62px',
-                            borderRadius: '8px',
-                            border: '2px solid rgba(255, 255, 255, 0.95)',
-                            overflow: 'hidden',
-                            transform: 'rotate(7deg) translateX(16px) translateY(2px)',
-                            boxShadow: '0 4px 14px rgba(0, 0, 0, 0.5)',
-                            backgroundColor: '#1f242d',
-                          }}
-                        >
-                          <img
-                            src={folder.previewImages[1]}
-                            alt=""
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          />
+                      <div>
+                        <div style={{ fontSize: '16px', fontWeight: 700, color: '#161616', marginBottom: '4px' }}>{f.label}</div>
+                        <div style={{ fontSize: '13px', fontWeight: 500, color: '#4b4944' }}>{count} {count === 1 ? 'file' : 'files'}</div>
+                      </div>
+                      <div style={{ position: 'relative', width: '92px', height: '72px', flexShrink: 0, display: 'flex', alignItems: 'flex-end' }}>
+                        <div style={{ position: 'absolute', top: 0, left: '6px', width: '44px', height: '42px', borderRadius: '6px', backgroundColor: '#fff', transform: 'rotate(-8deg)', boxShadow: '0 2px 6px rgba(0,0,0,0.08)' }} />
+                        <div style={{ position: 'absolute', top: '2px', right: '6px', width: '44px', height: '42px', borderRadius: '6px', backgroundColor: '#fff', transform: 'rotate(7deg)', boxShadow: '0 2px 6px rgba(0,0,0,0.08)' }} />
+                        <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '52px', borderRadius: '12px', backgroundColor: f.front, borderTop: `6px solid ${f.tab}`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 10px rgba(0,0,0,0.06)' }}>
+                          <Icon size={20} color="#2c2a26" strokeWidth={1.8} />
                         </div>
                       </div>
+                    </button>
+                  );
+                })}
+              </div>
 
-                      {/* 3D Glassmorphic Folder Tab & Front Pocket */}
-                      <div
-                        style={{
-                          position: 'relative',
-                          width: '100%',
-                          height: '96px',
-                          borderRadius: '16px',
-                          background: 'linear-gradient(145deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 100%)',
-                          backdropFilter: 'blur(16px)',
-                          WebkitBackdropFilter: 'blur(16px)',
-                          border: '1px solid rgba(255, 255, 255, 0.3)',
-                          boxShadow: '0 10px 25px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.4)',
-                          zIndex: 2,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.transform = 'translateY(-4px)';
-                          e.currentTarget.style.boxShadow = `0 14px 30px rgba(0, 0, 0, 0.6), 0 0 20px ${folder.glowColor}`;
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.transform = 'translateY(0)';
-                          e.currentTarget.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.4)';
-                        }}
-                      >
-                        {/* Top folder tab accent */}
-                        <div
-                          style={{
-                            position: 'absolute',
-                            top: '-8px',
-                            left: '12px',
-                            width: '56px',
-                            height: '9px',
-                            borderTopLeftRadius: '8px',
-                            borderTopRightRadius: '8px',
-                            background: 'rgba(255, 255, 255, 0.25)',
-                            borderTop: '1px solid rgba(255, 255, 255, 0.4)',
-                            borderLeft: '1px solid rgba(255, 255, 255, 0.3)',
-                            borderRight: '1px solid rgba(255, 255, 255, 0.3)',
-                          }}
-                        />
-
-                        {/* Cute Line-Sticker Badge on Front of Folder */}
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '38px',
-                            height: '38px',
-                            borderRadius: '12px',
-                            backgroundColor: '#ffffff',
-                            color: '#000000',
-                            boxShadow: '0 3px 8px rgba(0, 0, 0, 0.25)',
-                            transform: 'rotate(-4deg)',
-                            border: '2px solid #ffffff',
-                          }}
-                        >
-                          <Sticker size={20} strokeWidth={2.4} />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Folder Labels: Minimal Name + Count */}
-                    <div style={{ marginTop: '12px', textAlign: 'center' }}>
-                      <div style={{ fontSize: '15px', fontWeight: 600, color: '#f4f4f5', letterSpacing: '-0.2px' }}>
-                        {folder.name}
-                      </div>
-                      <div style={{ fontSize: '12px', color: '#71717a', marginTop: '2px' }}>
-                        {count} {count === 1 ? 'record' : 'records'}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', backgroundColor: '#faf7f1', border: '1px solid #e8e2d8', borderRadius: '20px', padding: '16px 20px' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '12px', backgroundColor: '#e6dffd', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Lock size={19} color="#2b2438" />
+                </div>
+                <div>
+                  <div style={{ fontSize: '15px', fontWeight: 700, color: '#161616' }}>You control what you share</div>
+                  <div style={{ fontSize: '13px', color: '#6e6a62', marginTop: '1px' }}>Choose which files to send.</div>
+                </div>
+              </div>
             </div>
           )}
 

@@ -564,137 +564,211 @@ export const Dashboard = () => {
 
       {/* ================= DESKTOP VAULT VIEW (> 768px) ================= */}
       <div className="desktop-only-view">
-      <main className="vault-main-pad" style={{ maxWidth: '1160px', width: '100%', boxSizing: 'border-box', margin: '0 auto' }}>
-        {/* MODERN TODAY HERO (matches mobile Today design) */}
+      <main className="vault-main-pad" style={{ maxWidth: '1180px', width: '100%', boxSizing: 'border-box', margin: '0 auto' }}>
+        {/* TODAY · DESKTOP HEADER (exact mockup match) */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+          <div>
+            <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase', marginBottom: '2px' }}>
+              MEDICAL VAULT
+            </div>
+            <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: '40px', fontWeight: 800, color: '#161616', margin: 0, letterSpacing: '-0.03em', lineHeight: 1.05 }}>
+              Today
+            </h1>
+          </div>
+          <Link
+            to="/upload"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              backgroundColor: '#f6e472',
+              color: '#161616',
+              borderRadius: '999px',
+              padding: '10px 20px',
+              fontSize: '13.5px',
+              fontWeight: 700,
+              textDecoration: 'none',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+            }}
+          >
+            <Plus size={15} strokeWidth={2.5} />
+            <span>Add a record</span>
+          </Link>
+        </div>
+
+        {/* FULL-WIDTH DARK GREETING BANNER (exact mockup match) */}
         <section
           style={{
             backgroundColor: '#151319',
-            borderRadius: '28px',
-            padding: '28px 30px',
+            borderRadius: '26px',
+            padding: '28px 32px',
             color: '#f5f1eb',
-            marginBottom: '26px',
-            display: 'grid',
-            gridTemplateColumns: '1.15fr 0.85fr',
-            gap: '24px',
+            marginBottom: '22px',
+            display: 'flex',
             alignItems: 'center',
-            boxShadow: '0 16px 40px rgba(21, 19, 25, 0.14)',
+            justifyContent: 'space-between',
+            gap: '20px',
+            boxShadow: '0 14px 36px rgba(21, 19, 25, 0.14)',
           }}
         >
           <div>
-            <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#9e97a8', textTransform: 'uppercase', marginBottom: '6px' }}>
-              MEDICAL VAULT
+            <div style={{ fontSize: '10.5px', fontWeight: 700, letterSpacing: '0.14em', color: '#9e97a8', textTransform: 'uppercase', marginBottom: '8px' }}>
+              YOUR HEALTH OVERVIEW
             </div>
-            <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: '36px', fontWeight: 800, color: '#ffffff', margin: '0 0 6px', letterSpacing: '-0.03em', lineHeight: 1.08 }}>
+            <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: '34px', fontWeight: 800, color: '#ffffff', margin: '0 0 6px', letterSpacing: '-0.03em', lineHeight: 1.08 }}>
               Good morning, {(user?.name || 'Patient').trim().split(/\s+/)[0]}.
-            </h1>
-            <p style={{ fontSize: '14.5px', color: '#b5afc0', margin: '0 0 20px' }}>
-              Your health records and what&apos;s next — {totalDocs} {totalDocs === 1 ? 'record' : 'records'} synced.
+            </h2>
+            <p style={{ fontSize: '14.5px', color: '#b5afc0', margin: 0 }}>
+              Your health records and what&apos;s next.
             </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-              <Link
-                to="/upload"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  backgroundColor: '#f6e472',
-                  color: '#161616',
-                  borderRadius: '999px',
-                  padding: '11px 20px',
-                  fontSize: '14px',
-                  fontWeight: 700,
-                  textDecoration: 'none',
-                }}
-              >
-                <Plus size={16} strokeWidth={2.5} />
-                <span>Add a record</span>
-              </Link>
-              <Link
-                to="/ai-insights"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  backgroundColor: '#2a2433',
-                  color: '#f5f1eb',
-                  borderRadius: '999px',
-                  padding: '11px 20px',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                  border: '1px solid #3c3448',
-                }}
-              >
-                <Sparkles size={15} />
-                <span>Ask AI</span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => setShowPassportModal(true)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  backgroundColor: '#24202b',
-                  color: '#d6f6bd',
-                  border: '1px solid #3a3444',
-                  borderRadius: '999px',
-                  padding: '11px 18px',
-                  fontSize: '13.5px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                <ShieldCheck size={15} />
-                <span>FHIR Health ID</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowEmergencyModal(true)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  backgroundColor: '#361f24',
-                  color: '#fda4af',
-                  border: '1px solid #5b2932',
-                  borderRadius: '999px',
-                  padding: '11px 18px',
-                  fontSize: '13.5px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                <ShieldAlert size={15} />
-                <span>1-Click ICE</span>
-              </button>
-            </div>
           </div>
-
-          <div
-            onClick={() => setShowProvenanceModal(true)}
+          <Link
+            to="/ai-insights"
             style={{
-              backgroundColor: '#e6dffd',
-              borderRadius: '22px',
-              padding: '20px 22px',
-              color: '#1b1724',
-              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              backgroundColor: '#2a2433',
+              color: '#f5f1eb',
+              borderRadius: '999px',
+              padding: '11px 22px',
+              fontSize: '14px',
+              fontWeight: 600,
+              textDecoration: 'none',
+              border: '1px solid #3c3448',
+              whiteSpace: 'nowrap',
             }}
           >
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', backgroundColor: '#f5f2fe', borderRadius: '999px', padding: '4px 10px', fontSize: '11px', fontWeight: 700, color: '#2b2438', marginBottom: '12px' }}>
-              <Sparkles size={12} />
-              <span>AI brief</span>
+            <Sparkles size={15} />
+            <span>Ask AI</span>
+          </Link>
+        </section>
+
+        {/* 2-COLUMN ROW: RECENT RECORDS (LEFT) + LAVENDER AI BRIEF (RIGHT) */}
+        <section style={{ display: 'grid', gridTemplateColumns: '1.45fr 0.95fr', gap: '20px', marginBottom: '26px', alignItems: 'stretch' }}>
+          {/* Recent Records Card */}
+          <div
+            style={{
+              backgroundColor: '#fcfaf6',
+              border: '1px solid #eae4d9',
+              borderRadius: '26px',
+              padding: '22px 24px',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#161616', margin: 0 }}>Recent records</h3>
+              <Link to="/scans" style={{ fontSize: '13px', fontWeight: 600, color: '#544a69', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                <span>View all</span>
+                <ChevronRight size={14} />
+              </Link>
             </div>
-            <div style={{ fontSize: '21px', fontWeight: 800, color: '#1b1724', lineHeight: 1.2, marginBottom: '6px' }}>
-              Preventive care brief
+            {allDocuments.length === 0 ? (
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '28px 16px', textAlign: 'center', color: '#6e6a62', fontSize: '13.5px' }}>
+                <p style={{ margin: '0 0 12px' }}>No clinical records uploaded yet.</p>
+                <Link to="/upload" style={{ backgroundColor: '#151319', color: '#fff', borderRadius: '999px', padding: '9px 18px', fontSize: '13px', fontWeight: 700, textDecoration: 'none' }}>
+                  + Upload first record
+                </Link>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {allDocuments.slice(0, 4).map((doc, i) => {
+                  const bg = i % 3 === 0 ? '#e6dffd' : i % 3 === 1 ? '#d9f0df' : '#fde2c7';
+                  const Icon = doc.documentType === 'lab-report' ? FlaskConical : doc.documentType === 'prescription' ? Calendar : CreditCard;
+                  return (
+                    <button
+                      key={doc._id || i}
+                      type="button"
+                      onClick={() => setShowProvenanceModal(true)}
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '12px',
+                        backgroundColor: '#faf7f1',
+                        border: '1px solid #ede7db',
+                        borderRadius: '16px',
+                        padding: '12px 14px',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                          <Icon size={18} color="#161616" />
+                        </div>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: '14.5px', fontWeight: 700, color: '#161616', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {doc.title}
+                          </div>
+                          <div style={{ fontSize: '12.5px', color: '#6e6a62' }}>
+                            {doc.documentType}
+                          </div>
+                        </div>
+                      </div>
+                      <ChevronRight size={16} color="#8a857c" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Lavender AI Brief Card */}
+          <div
+            style={{
+              backgroundColor: '#e6dffd',
+              borderRadius: '26px',
+              padding: '22px 24px',
+              color: '#1b1724',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '26px' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', backgroundColor: '#f5f2fe', borderRadius: '999px', padding: '5px 12px', fontSize: '11.5px', fontWeight: 700, color: '#2b2438' }}>
+                  <Sparkles size={12} />
+                  <span>AI brief</span>
+                </span>
+                <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: '#d9cef9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Calendar size={18} color="#2b2438" />
+                </div>
+              </div>
+              <div style={{ fontSize: '28px', fontWeight: 800, color: '#1b1724', letterSpacing: '-0.025em', lineHeight: 1.15, marginBottom: '8px' }}>
+                Preventive care brief
+              </div>
+              <div style={{ fontSize: '14px', color: '#544a69', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Calendar size={14} />
+                <span>{totalDocs} {totalDocs === 1 ? 'record' : 'records'} synced</span>
+              </div>
             </div>
-            <div style={{ fontSize: '13px', color: '#544a69', marginBottom: '14px' }}>
-              {totalDocs} clinical {totalDocs === 1 ? 'record' : 'records'} indexed in your encrypted vault.
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '13.5px', fontWeight: 700, color: '#1b1724' }}>
-              <span>Inspect records &amp; AI highlights</span>
+
+            <button
+              type="button"
+              onClick={() => setShowProvenanceModal(true)}
+              style={{
+                marginTop: '24px',
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                backgroundColor: '#f6f3fe',
+                border: '1px solid #dbd1f6',
+                borderRadius: '14px',
+                padding: '13px 16px',
+                fontSize: '13.5px',
+                fontWeight: 700,
+                color: '#1b1724',
+                cursor: 'pointer',
+              }}
+            >
+              <span>Review your visit checklist</span>
               <ArrowRight size={16} />
-            </div>
+            </button>
           </div>
         </section>
 
