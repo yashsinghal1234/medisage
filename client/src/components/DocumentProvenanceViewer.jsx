@@ -19,6 +19,7 @@ import {
 import { api, documentService, aiService } from '../services/api';
 import { InlinePdfViewer } from './InlinePdfViewer';
 import { AiMascot } from './AiMascot';
+import { MarkdownMessage } from './MarkdownMessage';
 
 function isProblemStatus(status = '') {
   const s = String(status).toLowerCase();
@@ -528,13 +529,13 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
                   border: msg.role === 'user' ? 'none' : '1px solid #e8e7e3',
                   borderRadius: '14px',
                   padding: '9px 12px',
-                  fontSize: '12.5px',
-                  lineHeight: 1.45,
+                  fontSize: '13px',
+                  lineHeight: 1.5,
                   maxWidth: '94%',
-                  whiteSpace: 'pre-wrap',
+                  whiteSpace: msg.role === 'user' ? 'pre-wrap' : 'normal',
                 }}
               >
-                {msg.content}
+                {msg.role === 'user' ? msg.content : <MarkdownMessage content={msg.content} compact />}
               </div>
             ))}
             {aiLoading && (

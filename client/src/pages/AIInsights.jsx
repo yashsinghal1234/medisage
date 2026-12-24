@@ -6,6 +6,7 @@ import { BiomarkerTrajectoryDashboard } from '../components/BiomarkerTrajectoryD
 import { DocumentProvenanceViewer } from '../components/DocumentProvenanceViewer';
 import { DrugSafetyGuard } from '../components/DrugSafetyGuard';
 import { AiMascot } from '../components/AiMascot';
+import { MarkdownMessage } from '../components/MarkdownMessage';
 import {
   Search,
   RefreshCw,
@@ -565,7 +566,7 @@ export const AIInsights = () => {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: 700, fontSize: '13.5px', color: '#2b2438' }}>
                         <AiMascot size={28} state="happy" /> Vault AI
                       </div>
-                      <div style={{ whiteSpace: 'pre-wrap' }}>{msg.content}</div>
+                      <MarkdownMessage content={msg.content} />
                     </div>
                   )}
                 </div>
@@ -766,7 +767,7 @@ export const AIInsights = () => {
                             MediSage AI
                           </div>
                         )}
-                        {msg.content}
+                        {msg.role === 'user' ? msg.content : <MarkdownMessage content={msg.content} />}
                       </div>
                     );
                   })}
