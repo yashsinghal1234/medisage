@@ -702,95 +702,6 @@ export const AIInsights = () => {
             >
               <Paperclip size={18} />
             </button>
-
-            {/* Attach Uploaded Document Sheet */}
-            {showAttachSheet && (
-              <div
-                onClick={() => setShowAttachSheet(false)}
-                style={{
-                  position: 'fixed',
-                  inset: 0,
-                  backgroundColor: 'rgba(0,0,0,0.42)',
-                  zIndex: 9999,
-                  display: 'flex',
-                  alignItems: 'flex-end',
-                  justifyContent: 'center',
-                }}
-              >
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  style={{
-                    width: '100%',
-                    maxWidth: '480px',
-                    maxHeight: '65vh',
-                    backgroundColor: '#faf7f1',
-                    borderTopLeftRadius: '24px',
-                    borderTopRightRadius: '24px',
-                    padding: '16px 18px calc(24px + env(safe-area-inset-bottom, 0px))',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    fontFamily: 'var(--font-sans)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                    <span style={{ fontSize: '16px', fontWeight: 800, color: '#161616' }}>
-                      Attach a Document
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowAttachSheet(false)}
-                      style={{ background: '#efeae0', border: 'none', borderRadius: '999px', width: '30px', height: '30px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                  {vaultDocs.length === 0 ? (
-                    <div style={{ padding: '24px 12px', textAlign: 'center', fontSize: '13.5px', color: '#6e6a62' }}>
-                      No uploaded documents yet. Upload a file in Vault to attach it here.
-                    </div>
-                  ) : (
-                    <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      {vaultDocs.map((d) => {
-                        const selected = attachedDoc?._id === d._id;
-                        return (
-                          <button
-                            key={d._id}
-                            type="button"
-                            onClick={() => {
-                              setAttachedDoc(d);
-                              setShowAttachSheet(false);
-                            }}
-                            style={{
-                              width: '100%',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: '10px',
-                              backgroundColor: selected ? '#e9e2fb' : '#ffffff',
-                              border: selected ? '1px solid #c9bbf4' : '1px solid #e6e0d5',
-                              borderRadius: '14px',
-                              padding: '11px 13px',
-                              cursor: 'pointer',
-                              textAlign: 'left',
-                            }}
-                          >
-                            <div style={{ minWidth: 0, flex: 1 }}>
-                              <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#161616', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {d.title}
-                              </div>
-                              <div style={{ fontSize: '11.5px', color: '#6e6a62', marginTop: '2px' }}>
-                                {d.documentType}
-                              </div>
-                            </div>
-                            <FileText size={16} color={selected ? '#5b21b6' : '#6e6a62'} />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
             <input
               type="text"
               value={inputMsg}
@@ -833,6 +744,96 @@ export const AIInsights = () => {
             AI can make mistakes. Not medical advice.
           </p>
           </div>
+
+          {/* Attach Uploaded Document Sheet (rendered outside composer stacking context) */}
+          {showAttachSheet && (
+            <div
+              onClick={() => setShowAttachSheet(false)}
+              style={{
+                position: 'fixed',
+                inset: 0,
+                backgroundColor: 'rgba(0,0,0,0.45)',
+                zIndex: 10000,
+                display: 'flex',
+                alignItems: 'flex-end',
+                justifyContent: 'center',
+              }}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  width: '100%',
+                  maxWidth: '480px',
+                  maxHeight: '72vh',
+                  backgroundColor: '#faf7f1',
+                  borderTopLeftRadius: '24px',
+                  borderTopRightRadius: '24px',
+                  padding: '16px 18px calc(28px + env(safe-area-inset-bottom, 0px))',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  fontFamily: 'var(--font-sans)',
+                  boxShadow: '0 -12px 32px rgba(0,0,0,0.18)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                  <span style={{ fontSize: '16px', fontWeight: 800, color: '#161616' }}>
+                    Attach a Document
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowAttachSheet(false)}
+                    style={{ background: '#efeae0', border: 'none', borderRadius: '999px', width: '30px', height: '30px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+                {vaultDocs.length === 0 ? (
+                  <div style={{ padding: '24px 12px', textAlign: 'center', fontSize: '13.5px', color: '#6e6a62' }}>
+                    No uploaded documents yet. Upload a file in Vault to attach it here.
+                  </div>
+                ) : (
+                  <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {vaultDocs.map((d) => {
+                      const selected = attachedDoc?._id === d._id;
+                      return (
+                        <button
+                          key={d._id}
+                          type="button"
+                          onClick={() => {
+                            setAttachedDoc(d);
+                            setShowAttachSheet(false);
+                          }}
+                          style={{
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '10px',
+                            backgroundColor: selected ? '#e9e2fb' : '#ffffff',
+                            border: selected ? '1px solid #c9bbf4' : '1px solid #e6e0d5',
+                            borderRadius: '14px',
+                            padding: '12px 13px',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                        >
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#161616', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {d.title}
+                            </div>
+                            <div style={{ fontSize: '11.5px', color: '#6e6a62', marginTop: '2px' }}>
+                              {d.documentType}
+                            </div>
+                          </div>
+                          <FileText size={16} color={selected ? '#5b21b6' : '#6e6a62'} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
