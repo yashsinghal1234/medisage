@@ -20,6 +20,9 @@ import {
   Lock,
   Plus,
   ChevronRight,
+  History,
+  Trash2,
+  X,
 } from 'lucide-react';
 import { aiService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -32,9 +35,81 @@ export const AIInsights = () => {
   const [provenanceOpen, setProvenanceOpen] = useState(false);
   const [deeperResearch, setDeeperResearch] = useState(false);
   const [showSavedPrompts, setShowSavedPrompts] = useState(false);
-  const [chatMessages, setChatMessages] = useState([]);
+  const historyKey = `medisage_ai_history_${user?._id || user?.id || 'default'}`;
+
+  const loadSavedSessions = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(historyKey) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const [sessions, setSessions] = useState(() => loadSavedSessions());
+  const [activeSessionId, setActiveSessionId] = useState(() => {
+    const existing = loadSavedSessions();
+    return existing[0]?.id || `chat-${Date.now()}`;
+  });
+  const [showHistory, setShowHistory] = useState(false);
+  const [chatMessages, setChatMessages] = useState(() => {
+    const existing = loadSavedSessions();
+    return Array.isArray(existing[0]?.messages) ? existing[0].messages : [];
+  });
   const [inputMsg, setInputMsg] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
+
+  // Sync active conversation into localStorage history whenever messages change
+  useEffect(() => {
+    if (!chatMessages.length) return;
+    const firstUserMsg = chatMessages.find((m) => m.role === 'user')?.content || 'New conversation';
+    const title = firstUserMsg.length > 42 ? `${firstUserMsg.slice(0, 42)}…` : firstUserMsg;
+    setSessions((prev) => {
+      const existing = prev.find((s) => s.id === activeSessionId);
+      const updatedSession = {
+        id: activeSessionId,
+        title: existing?.title || title,
+        updatedAt: new Date().toISOString(),
+        messages: chatMessages.slice(-60),
+      };
+      const next = [updatedSession, ...prev.filter((s) => s.id !== activeSessionId)].slice(0, 30);
+      try {
+        localStorage.setItem(historyKey, JSON.stringify(next));
+      } catch {
+        // ignore quota errors
+      }
+      return next;
+    });
+  }, [chatMessages, activeSessionId, historyKey]);
+
+  const startNewChat = () => {
+    setActiveSessionId(`chat-${Date.now()}`);
+    setChatMessages([]);
+    setShowHistory(false);
+  };
+
+  const openSession = (session) => {
+    setActiveSessionId(session.id);
+    setChatMessages(Array.isArray(session.messages) ? session.messages : []);
+    setShowHistory(false);
+  };
+
+  const deleteSession = (sessionId, e) => {
+    e.stopPropagation();
+    setSessions((prev) => {
+      const next = prev.filter((s) => s.id !== sessionId);
+      try {
+        localStorage.setItem(historyKey, JSON.stringify(next));
+      } catch {
+        // ignore quota errors
+      }
+      return next;
+    });
+    if (activeSessionId === sessionId) {
+      setActiveSessionId(`chat-${Date.now()}`);
+      setChatMessages([]);
+    }
+  };
 
   useEffect(() => {
     loadAnalysis();
@@ -189,33 +264,146 @@ export const AIInsights = () => {
             MEDICAL VAULT
           </div>
 
-          {/* Title + Lavender + New chat Pill */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: '36px', fontWeight: 800, color: '#161616', margin: 0, lineHeight: 1.05, letterSpacing: '-0.03em' }}>
+          {/* Title + History + Lavender + New chat Pill */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', gap: '8px' }}>
+            <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: '34px', fontWeight: 800, color: '#161616', margin: 0, lineHeight: 1.05, letterSpacing: '-0.03em' }}>
               Ask AI
             </h1>
-            <button
-              type="button"
-              onClick={() => setChatMessages([])}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button
+                type="button"
+                onClick={() => setShowHistory(true)}
+                aria-label="Chat history"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '5px',
+                  backgroundColor: '#faf7f1',
+                  color: '#1b1724',
+                  border: '1px solid #e6e0d5',
+                  borderRadius: '999px',
+                  padding: '9px 12px',
+                  fontSize: '12.5px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  fontFamily: 'var(--font-sans)',
+                }}
+              >
+                <History size={14} />
+                <span>History</span>
+              </button>
+              <button
+                type="button"
+                onClick={startNewChat}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  backgroundColor: '#e9e2fb',
+                  color: '#1b1724',
+                  border: 'none',
+                  borderRadius: '999px',
+                  padding: '9px 13px',
+                  fontSize: '12.5px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  fontFamily: 'var(--font-sans)',
+                }}
+              >
+                <Plus size={14} strokeWidth={2.5} />
+                <span>New</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Persistent Chat History Drawer */}
+          {showHistory && (
+            <div
+              onClick={() => setShowHistory(false)}
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                backgroundColor: '#e9e2fb',
-                color: '#1b1724',
-                border: 'none',
-                borderRadius: '999px',
-                padding: '9px 15px',
-                fontSize: '13px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                fontFamily: 'var(--font-sans)',
+                position: 'fixed',
+                inset: 0,
+                backgroundColor: 'rgba(0,0,0,0.42)',
+                zIndex: 9999,
+                display: 'flex',
+                alignItems: 'flex-end',
+                justifyContent: 'center',
               }}
             >
-              <Plus size={14} strokeWidth={2.5} />
-              <span>New chat</span>
-            </button>
-          </div>
+              <div
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  width: '100%',
+                  maxWidth: '480px',
+                  maxHeight: '72vh',
+                  backgroundColor: '#faf7f1',
+                  borderTopLeftRadius: '24px',
+                  borderTopRightRadius: '24px',
+                  padding: '16px 18px calc(22px + env(safe-area-inset-bottom, 0px))',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  fontFamily: 'var(--font-sans)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                  <span style={{ fontSize: '16px', fontWeight: 800, color: '#161616' }}>
+                    Chat History ({sessions.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowHistory(false)}
+                    style={{ background: '#efeae0', border: 'none', borderRadius: '999px', width: '30px', height: '30px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+
+                {sessions.length === 0 ? (
+                  <div style={{ padding: '24px 12px', textAlign: 'center', fontSize: '13.5px', color: '#6e6a62' }}>
+                    No past chats yet. Your conversations will automatically save here.
+                  </div>
+                ) : (
+                  <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {sessions.map((s) => (
+                      <div
+                        key={s.id}
+                        onClick={() => openSession(s)}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '10px',
+                          backgroundColor: s.id === activeSessionId ? '#e9e2fb' : '#ffffff',
+                          border: s.id === activeSessionId ? '1px solid #c9bbf4' : '1px solid #e6e0d5',
+                          borderRadius: '14px',
+                          padding: '12px 13px',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#161616', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {s.title}
+                          </div>
+                          <div style={{ fontSize: '11.5px', color: '#6e6a62', marginTop: '2px' }}>
+                            {s.messages?.length || 0} messages · {new Date(s.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label="Delete chat"
+                          onClick={(e) => deleteSession(s.id, e)}
+                          style={{ background: 'none', border: 'none', color: '#78716c', padding: '6px', cursor: 'pointer', display: 'flex' }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Context Bar */}
           <button

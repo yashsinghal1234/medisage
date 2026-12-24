@@ -4,7 +4,7 @@ import {
   Folder, List as ListIcon, Search, ArrowLeft, Eye, Download, 
   Sparkles, X, ChevronRight, ShieldCheck, Heart, Pill, 
   Activity, FileText, FlaskConical, Scan, Dna, Stethoscope, 
-  Upload as UploadIcon, ShieldAlert, ArrowUpRight, Lock, Plus, Calendar, CreditCard, Pencil
+  Upload as UploadIcon, ShieldAlert, ArrowUpRight, Lock, Plus, Calendar, CreditCard, Pencil, MoreVertical, Trash2, Share2, FolderInput
 } from 'lucide-react';
 import { documentService } from '../services/api';
 import { DocumentProvenanceViewer } from '../components/DocumentProvenanceViewer';
@@ -105,6 +105,7 @@ export const MyScans = () => {
   const [activeFilter, setActiveFilter] = useState('All');
   const [selectedFolder, setSelectedFolder] = useState(null);
   const [activeDocForViewer, setActiveDocForViewer] = useState(null);
+  const [actionDoc, setActionDoc] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   const filterTabs = ['All', 'Prescriptions', 'Lab Panels', 'Radiology Scans', 'Cardiology', 'Discharge', 'Genomics'];
@@ -448,15 +449,10 @@ export const MyScans = () => {
                     </div>
                     <button
                       type="button"
-                      aria-label="Rename document"
-                      onClick={async (e) => {
+                      aria-label="Document options"
+                      onClick={(e) => {
                         e.stopPropagation();
-                        const nextTitle = window.prompt('Rename document:', doc.title || '');
-                        if (nextTitle && nextTitle.trim() && nextTitle.trim() !== doc.title) {
-                          const trimmed = nextTitle.trim();
-                          setDocuments((prev) => prev.map((d) => (d._id === doc._id ? { ...d, title: trimmed } : d)));
-                          await documentService.update(doc._id, { title: trimmed });
-                        }
+                        setActionDoc(doc);
                       }}
                       style={{
                         background: '#f5f2eb',
@@ -472,13 +468,146 @@ export const MyScans = () => {
                         flexShrink: 0,
                       }}
                     >
-                      <Pencil size={13} />
+                      <MoreVertical size={15} />
                     </button>
-                    <ChevronRight size={15} color="#8a857c" />
                   </div>
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* Mobile Document Actions Sheet */}
+        {actionDoc && (
+          <div
+            onClick={() => setActionDoc(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              backgroundColor: 'rgba(0,0,0,0.4)',
+              zIndex: 9999,
+              display: 'flex',
+              alignItems: 'flex-end',
+              justifyContent: 'center',
+            }}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: '100%',
+                maxWidth: '480px',
+                backgroundColor: '#ffffff',
+                borderTopLeftRadius: '24px',
+                borderTopRightRadius: '24px',
+                padding: '16px 18px calc(22px + env(safe-area-inset-bottom, 0px))',
+                fontFamily: 'var(--font-sans)',
+              }}
+            >
+              <div style={{ width: '38px', height: '4px', backgroundColor: '#e4e4e7', borderRadius: '999px', margin: '0 auto 14px' }} />
+              <div style={{ fontSize: '15px', fontWeight: 700, color: '#111111', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {actionDoc.title}
+              </div>
+              <div style={{ fontSize: '12px', color: '#71717a', marginBottom: '14px' }}>
+                {actionDoc.documentType}
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveDocForViewer(actionDoc);
+                    setActionDoc(null);
+                  }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', border: 'none', borderRadius: '12px', background: 'transparent', fontSize: '14.5px', fontWeight: 600, color: '#111111', cursor: 'pointer', textAlign: 'left' }}
+                >
+                  <Eye size={17} /> Preview Document
+                </button>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const nextTitle = window.prompt('Rename document:', actionDoc.title || '');
+                    if (nextTitle && nextTitle.trim() && nextTitle.trim() !== actionDoc.title) {
+                      const trimmed = nextTitle.trim();
+                      setDocuments((prev) => prev.map((d) => (d._id === actionDoc._id ? { ...d, title: trimmed } : d)));
+                      await documentService.update(actionDoc._id, { title: trimmed });
+                    }
+                    setActionDoc(null);
+                  }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', border: 'none', borderRadius: '12px', background: 'transparent', fontSize: '14.5px', fontWeight: 600, color: '#111111', cursor: 'pointer', textAlign: 'left' }}
+                >
+                  <Pencil size={17} /> Rename
+                </button>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const nextType = window.prompt(
+                      'Move to category (prescription, lab-report, scan, discharge-summary):',
+                      actionDoc.documentType || 'lab-report'
+                    );
+                    const allowed = ['prescription', 'lab-report', 'scan', 'discharge-summary', 'other'];
+                    if (nextType && allowed.includes(nextType.trim())) {
+                      const clean = nextType.trim();
+                      setDocuments((prev) => prev.map((d) => (d._id === actionDoc._id ? { ...d, documentType: clean } : d)));
+                      await documentService.update(actionDoc._id, { documentType: clean });
+                    }
+                    setActionDoc(null);
+                  }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', border: 'none', borderRadius: '12px', background: 'transparent', fontSize: '14.5px', fontWeight: 600, color: '#111111', cursor: 'pointer', textAlign: 'left' }}
+                >
+                  <FolderInput size={17} /> Move Category
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const blob = new Blob([JSON.stringify(actionDoc, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${(actionDoc.title || 'document').replace(/\s+/g, '_')}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    setActionDoc(null);
+                  }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', border: 'none', borderRadius: '12px', background: 'transparent', fontSize: '14.5px', fontWeight: 600, color: '#111111', cursor: 'pointer', textAlign: 'left' }}
+                >
+                  <Download size={17} /> Download Summary
+                </button>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const text = `${actionDoc.title} (${actionDoc.documentType})`;
+                    try {
+                      if (navigator.share) await navigator.share({ title: actionDoc.title, text });
+                      else await navigator.clipboard.writeText(text);
+                    } catch {
+                      // ignore share cancel
+                    }
+                    setActionDoc(null);
+                  }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', border: 'none', borderRadius: '12px', background: 'transparent', fontSize: '14.5px', fontWeight: 600, color: '#111111', cursor: 'pointer', textAlign: 'left' }}
+                >
+                  <Share2 size={17} /> Share Details
+                </button>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (window.confirm(`Delete "${actionDoc.title}" permanently?`)) {
+                      setDocuments((prev) => prev.filter((d) => d._id !== actionDoc._id));
+                      await documentService.delete(actionDoc._id);
+                    }
+                    setActionDoc(null);
+                  }}
+                  style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', border: 'none', borderRadius: '12px', background: '#fef2f2', fontSize: '14.5px', fontWeight: 700, color: '#b91c1c', cursor: 'pointer', textAlign: 'left', marginTop: '4px' }}
+                >
+                  <Trash2 size={17} /> Delete Document
+                </button>
+              </div>
+            </div>
           </div>
         )}
 

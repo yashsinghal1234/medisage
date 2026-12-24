@@ -143,6 +143,7 @@ const patientFacts = (user, documents) => {
     documentCount: documents?.length || 0,
     verifiedDocumentCount: verified.length,
     documentTypes: [...new Set((documents || []).map((d) => d.documentType))],
+    documentTitles: (documents || []).slice(0, 12).map((d) => `${d.title} (${d.documentType})`),
     // Only verified documents contribute values: extraction provenance decides
     biomarkers: verified
       .map((d) => (d.metadata?.extractedEntities || []).map((e) => `${e.name}: ${e.value}`))
@@ -408,6 +409,30 @@ function heuristicChat(lastMessage, facts) {
     return hit || null;
   };
 
+  if (/list|files|docs|records|uploaded|show my|find my|insurance/.test(lower)) {
+    if (facts && facts.documentTitles?.length) {
+      return `Here are the records currently in your vault (${facts.documentCount} total):\n• ${facts.documentTitles.join('\n• ')}\n\nTap Vault to preview, rename, move, share, or delete any document.`;
+    }
+    return 'Your vault has no uploaded records yet. Go to Upload to add a lab report, prescription, scan, or insurance card.';
+  }
+  if (/allerg/.test(lower)) {
+    return facts?.allergies?.length
+      ? `Documented allergies on your profile: ${facts.allergies.join(', ')}. Always mention these before starting any new medication.`
+      : 'No allergies are recorded on your profile yet. You can add them from Profile so your ICE pass and safety checks stay accurate.';
+  }
+  if (/blood/.test(lower)) {
+    return facts?.bloodGroup
+      ? `Your recorded blood group is ${facts.bloodGroup}. It is also highlighted on your 1-Click ICE Pass and FHIR Health ID.`
+      : 'Your blood group is not set yet. Update it in your Profile to display it on your ICE Pass.';
+  }
+  if (/medication|medicine|prescription|dose|pill/.test(lower)) {
+    return facts?.medications?.length
+      ? `Verified medications on record: ${facts.medications.join(', ')}. Always confirm dosages with your prescribing doctor.`
+      : 'No verified medication list is extracted yet. Upload a prescription to track active medications automatically.';
+  }
+  if (/visit|appoint|checklist|bring|prepare/.test(lower)) {
+    return `For your next doctor visit, bring:\n• Photo ID & insurance card\n• Your 1-Click ICE Pass or FHIR Health ID\n• Current medications${facts?.medications?.length ? ` (${facts.medications.slice(0, 3).join(', ')})` : ''}\n• Recent lab reports (${facts?.documentCount || 0} record(s) in your vault)`;
+  }
   if (/cholesterol|lipid|ldl|hdl/.test(lower)) {
     const value = biomarkerByName(/cholesterol|ldl|hdl|lipid/i);
     return value
@@ -431,10 +456,12 @@ function heuristicChat(lastMessage, facts) {
   }
   if (/summary|overview|health|report/.test(lower)) {
     return facts && facts.documentCount > 0
-      ? `Your vault currently holds ${facts.documentCount} document(s)${facts.chronicConditions.length ? ` and ${facts.chronicConditions.length} declared chronic condition(s)` : ''}. Ask me about any specific biomarker, and visit Insights for the full longitudinal synthesis.`
+      ? `Your vault currently holds ${facts.documentCount} document(s)${facts.documentTitles?.length ? `: ${facts.documentTitles.slice(0, 4).join(', ')}` : ''}${facts.chronicConditions.length ? `. Declared conditions: ${facts.chronicConditions.join(', ')}` : ''}. Ask me about any specific record, medication, allergy, or biomarker!`
       : 'Your vault is empty right now — start by uploading a prescription or lab report and I will extract and track every biomarker.';
   }
-  return 'I can help you interpret stored biomarkers (HbA1c, lipid panel, eGFR, blood pressure), verify drug-interaction safety, or locate records in your vault. What would you like to review today?';
+  return facts && facts.documentCount > 0
+    ? `I checked your vault (${facts.documentCount} record(s)${facts.bloodGroup ? `, Blood ${facts.bloodGroup}` : ''}). You can ask me to:\n• List your uploaded records\n• Check your allergies or medications\n• Prepare a doctor visit checklist\n• Explain cholesterol, blood pressure, or HbA1c results`
+    : 'Your vault is ready! Upload a prescription, lab report, or scan and ask me to summarize it, check allergies/medications, or prepare a doctor visit checklist.';
 }
 
 module.exports = router;

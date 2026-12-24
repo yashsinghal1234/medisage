@@ -246,9 +246,38 @@ export const aiService = {
       const res = await api.post('/ai/chat', { messages });
       if (res.data && res.data.reply) return res.data.reply;
     } catch {
-      // Fallback
+      // Smart local fallback using cached vault docs + user profile
     }
-    return 'Unable to reach the AI clinical companion right now. Please check your connection and try again.';
+    const last = String(messages?.[messages.length - 1]?.content || '').toLowerCase();
+    const docs = getLocalDocs();
+    let user = null;
+    try {
+      user = JSON.parse(localStorage.getItem('medisage_user') || 'null');
+    } catch {
+      user = null;
+    }
+    if (/list|files|docs|records|uploaded|show my|find my|insurance/.test(last)) {
+      if (docs.length) {
+        return `Here are the records in your vault (${docs.length} total):\n• ${docs.slice(0, 10).map((d) => `${d.title} (${d.documentType})`).join('\n• ')}`;
+      }
+      return 'No records are in your vault yet. Tap + Upload to add your first medical document.';
+    }
+    if (/allerg/.test(last)) {
+      return user?.allergies?.length
+        ? `Recorded allergies: ${user.allergies.join(', ')}.`
+        : 'No allergies are recorded on your profile yet.';
+    }
+    if (/blood/.test(last)) {
+      return user?.bloodGroup
+        ? `Your recorded blood group is ${user.bloodGroup}.`
+        : 'Blood group not set yet — update it in Profile.';
+    }
+    if (/visit|appoint|checklist|bring|prepare/.test(last)) {
+      return `For your visit, bring:\n• Photo ID & insurance card\n• Your 1-Click ICE Pass or FHIR Health ID\n• Your uploaded records (${docs.length} currently in your vault)`;
+    }
+    return docs.length
+      ? `I have ${docs.length} record(s) cached in your vault${docs[0]?.title ? ` (latest: ${docs[0].title})` : ''}. Ask me to list your records, prepare a visit checklist, or check your allergies/blood group.`
+      : 'Ask me to list your records, prepare a doctor visit checklist, check allergies/blood group, or explain lab results.';
   }
 };
 

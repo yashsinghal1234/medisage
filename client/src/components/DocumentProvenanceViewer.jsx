@@ -1,25 +1,45 @@
-import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2, FileText, AlertCircle, Eye, ShieldCheck, Crosshair, ArrowRight } from 'lucide-react';
-import { documentService } from '../services/api';
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  ArrowLeft,
+  Pencil,
+  MoreHorizontal,
+  Sparkles,
+  Send,
+  MessageSquare,
+  CheckCircle2,
+  AlertTriangle,
+  Info,
+  FileText,
+  ThumbsUp,
+  Check,
+  X,
+} from 'lucide-react';
+import { documentService, aiService } from '../services/api';
 
-function mapDocumentToProvenance(rawDoc) {
-  const entitiesFromDoc = Array.isArray(rawDoc.extractedEntities) && rawDoc.extractedEntities.length > 0
-    ? rawDoc.extractedEntities.map((ent, idx) => ({
+function isProblemStatus(status = '') {
+  const s = String(status).toLowerCase();
+  return /high|low|abnormal|elevated|critical|borderline|alert|flagged|risk|positive/.test(s);
+}
+
+function mapDocumentToReview(rawDoc) {
+  const rawEntities = Array.isArray(rawDoc.extractedEntities) && rawDoc.extractedEntities.length > 0
+    ? rawDoc.extractedEntities
+    : Array.isArray(rawDoc.metadata?.extractedEntities) && rawDoc.metadata.extractedEntities.length > 0
+      ? rawDoc.metadata.extractedEntities
+      : [];
+
+  const entities = rawEntities.length > 0
+    ? rawEntities.map((ent, idx) => ({
         id: ent.id || `ent-${idx + 1}`,
-        label: ent.name || ent.label || 'Extracted Entity',
+        label: ent.name || ent.label || 'Extracted Finding',
         code: ent.code || 'CLINICAL',
         value: ent.value || '—',
         status: (ent.status || 'recorded').toLowerCase(),
         normalRange: ent.ref || ent.normalRange || 'Recorded',
-        box: ent.bbox
-          ? {
-              top: parseFloat(ent.bbox.top) || 28 + idx * 10,
-              left: parseFloat(ent.bbox.left) || 12,
-              width: parseFloat(ent.bbox.width) || 76,
-              height: parseFloat(ent.bbox.height) || 7,
-            }
-          : { top: 28 + idx * 10, left: 12, width: 76, height: 7 },
-        note: ent.note || rawDoc.metadata?.diagnosis || 'Extracted from uploaded clinical record.',
+        note: ent.note || (isProblemStatus(ent.status)
+          ? `This value (${ent.value || '—'}) is outside or near the reference limit (${ent.ref || 'check lab sheet'}). Consider discussing it with your doctor.`
+          : 'Within recorded reference range / noted in document.'),
+        severity: isProblemStatus(ent.status) ? 'problem' : 'important',
       }))
     : (rawDoc.metadata?.biomarkers || []).map((b, idx) => ({
         id: `bm-${idx + 1}`,
@@ -28,20 +48,32 @@ function mapDocumentToProvenance(rawDoc) {
         value: b.value || '—',
         status: (b.status || 'recorded').toLowerCase(),
         normalRange: 'Recorded',
-        box: { top: 28 + idx * 10, left: 12, width: 76, height: 7 },
         note: rawDoc.metadata?.diagnosis || 'Extracted from uploaded clinical record.',
+        severity: isProblemStatus(b.status) ? 'problem' : 'important',
       }));
 
-  const rawDate = rawDoc.documentDate || rawDoc.uploadDate;
+  const rawDate = rawDoc.documentDate || rawDoc.uploadDate || rawDoc.createdAt;
+  const description = rawDoc.description || rawDoc.metadata?.extractedText || '';
+  const diagnosis = rawDoc.metadata?.diagnosis || '';
+  const medications = Array.isArray(rawDoc.metadata?.medications) ? rawDoc.metadata.medications : [];
+
+  const fullText = [rawDoc.title, description, diagnosis, ...medications].filter(Boolean).join(' ');
+  const wordCount = fullText.trim() ? fullText.trim().split(/\s+/).length : 0;
+
   return {
     id: rawDoc._id || rawDoc.id,
     title: rawDoc.title || 'Clinical Record',
     type: rawDoc.documentType || 'lab-report',
-    date: rawDate ? new Date(rawDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit' }) : 'Date not specified',
+    date: rawDate ? new Date(rawDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Date not specified',
     doctor: rawDoc.metadata?.doctor || 'Attending Physician',
-    facility: rawDoc.metadata?.hospital || 'Clinical Facility',
-    confidenceScore: rawDoc.confidence ? Number((rawDoc.confidence * 100).toFixed(1)) : 95.0,
-    extractedEntities: entitiesFromDoc,
+    facility: rawDoc.metadata?.hospital || 'MediSage Clinical Vault',
+    diagnosis,
+    description,
+    medications,
+    tags: Array.isArray(rawDoc.tags) ? rawDoc.tags : [],
+    wordCount,
+    entities,
+    raw: rawDoc,
   };
 }
 
@@ -50,6 +82,15 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
   const [loading, setLoading] = useState(false);
   const [selectedDocId, setSelectedDocId] = useState(initialDocId || '');
   const [activeEntityId, setActiveEntityId] = useState(null);
+  const [resolvedIds, setResolvedIds] = useState(() => new Set());
+  const [mobilePane, setMobilePane] = useState('doc'); // 'doc' | 'comments' | 'ai'
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [draftTitle, setDraftTitle] = useState('');
+  const [customNotes, setCustomNotes] = useState([]);
+  const [newNoteText, setNewNoteText] = useState('');
+  const [aiInput, setAiInput] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiMessages, setAiMessages] = useState([]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -58,14 +99,19 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
     documentService.getAll()
       .then((list) => {
         if (cancelled) return;
-        const mapped = (Array.isArray(list) ? list : []).map(mapDocumentToProvenance);
+        const mapped = (Array.isArray(list) ? list : []).map(mapDocumentToReview);
         setDocs(mapped);
-        if (mapped.length > 0 && (!selectedDocId || !mapped.some((d) => d.id === selectedDocId))) {
-          setSelectedDocId(initialDocId && mapped.some((d) => d.id === initialDocId) ? initialDocId : mapped[0].id);
-        }
+        const pick = initialDocId && mapped.some((d) => d.id === initialDocId)
+          ? initialDocId
+          : mapped[0]?.id || '';
+        setSelectedDocId(pick);
       })
       .catch(() => {
-        if (!cancelled) setDocs([]);
+        if (!cancelled) {
+          const cached = (documentService.getCached() || []).map(mapDocumentToReview);
+          setDocs(cached);
+          setSelectedDocId(initialDocId || cached[0]?.id || '');
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -73,441 +119,779 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
     return () => { cancelled = true; };
   }, [isOpen, initialDocId]);
 
+  const doc = useMemo(
+    () => docs.find((d) => d.id === selectedDocId) || docs[0] || null,
+    [docs, selectedDocId]
+  );
+
+  // Build AI highlight comment cards whenever doc changes
+  const commentItems = useMemo(() => {
+    if (!doc) return [];
+    const items = [];
+
+    doc.entities.forEach((ent) => {
+      items.push({
+        id: ent.id,
+        author: ent.severity === 'problem' ? 'AI Risk Flag' : 'AI Highlight',
+        role: ent.severity === 'problem' ? 'problem' : 'important',
+        badge: ent.status === 'recorded' ? ent.code : ent.status,
+        text: `${ent.label}: ${ent.value}. ${ent.note}`,
+        meta: ent.normalRange && ent.normalRange !== 'Recorded' ? `Ref: ${ent.normalRange}` : ent.code,
+        entityId: ent.id,
+      });
+    });
+
+    if (doc.diagnosis) {
+      items.push({
+        id: 'diag-summary',
+        author: 'Key Diagnosis',
+        role: 'important',
+        badge: 'Important',
+        text: doc.diagnosis,
+        meta: doc.doctor,
+        entityId: 'diagnosis',
+      });
+    }
+
+    if (doc.medications.length > 0) {
+      items.push({
+        id: 'med-note',
+        author: 'Medication Check',
+        role: 'important',
+        badge: `${doc.medications.length} active`,
+        text: `Active regimen noted: ${doc.medications.join(', ')}. Verify dosages and allergy safety before making changes.`,
+        meta: 'Rx Review',
+        entityId: 'medications',
+      });
+    }
+
+    if (items.length === 0) {
+      items.push({
+        id: 'ai-overview',
+        author: 'AI Reviewer',
+        role: 'important',
+        badge: 'Ready',
+        text: 'No abnormal biomarkers were automatically flagged in this file yet. You can ask AI on the left to summarize key points or add your own notes below.',
+        meta: doc.type,
+        entityId: null,
+      });
+    }
+
+    return [...items, ...customNotes];
+  }, [doc, customNotes]);
+
+  const unresolvedCount = commentItems.filter((c) => !resolvedIds.has(c.id)).length;
+
+  useEffect(() => {
+    if (!doc) return;
+    setDraftTitle(doc.title);
+    setAiMessages([
+      {
+        role: 'assistant',
+        content: `I'm your AI medical assistant reviewing "${doc.title}". Ask me to highlight problems, explain terms, or list follow-up questions for your doctor.`,
+      },
+    ]);
+  }, [doc?.id]);
+
   if (!isOpen) return null;
 
-  const doc = docs.find((d) => d.id === selectedDocId) || docs[0] || null;
-  const activeEntity = doc?.extractedEntities?.find((e) => e.id === activeEntityId);
+  const toggleResolve = (id) => {
+    setResolvedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleSaveTitle = async () => {
+    const trimmed = draftTitle.trim();
+    if (!doc || !trimmed || trimmed === doc.title) {
+      setEditingTitle(false);
+      return;
+    }
+    setDocs((prev) => prev.map((d) => (d.id === doc.id ? { ...d, title: trimmed } : d)));
+    setEditingTitle(false);
+    await documentService.update(doc.id, { title: trimmed });
+  };
+
+  const handleAskAi = async (e) => {
+    e?.preventDefault();
+    const q = aiInput.trim();
+    if (!q || aiLoading || !doc) return;
+    const nextThread = [...aiMessages, { role: 'user', content: q }];
+    setAiMessages(nextThread);
+    setAiInput('');
+    setAiLoading(true);
+
+    try {
+      const contextPrompt = `Regarding document "${doc.title}" (${doc.type}, ${doc.date}, Dr: ${doc.doctor}). Diagnosis: ${doc.diagnosis || 'none'}. Findings: ${doc.entities.map((en) => `${en.label}=${en.value} (${en.status})`).join('; ') || 'none'}. Question: ${q}`;
+      const reply = await aiService.askChat([
+        ...nextThread.slice(-4, -1),
+        { role: 'user', content: contextPrompt },
+      ]);
+      setAiMessages([...nextThread, { role: 'assistant', content: reply }]);
+    } catch {
+      setAiMessages([
+        ...nextThread,
+        { role: 'assistant', content: 'I could not reach the AI service right now. Review the highlighted findings on the right for key takeaways.' },
+      ]);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const handleAddNote = (e) => {
+    e.preventDefault();
+    const t = newNoteText.trim();
+    if (!t) return;
+    setCustomNotes((prev) => [
+      {
+        id: `note-${Date.now()}`,
+        author: 'You',
+        role: 'note',
+        badge: 'Note',
+        text: t,
+        meta: 'Just now',
+        entityId: activeEntityId,
+      },
+      ...prev,
+    ]);
+    setNewNoteText('');
+  };
 
   return (
     <div
       style={{
         position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(15, 62, 23, 0.65)',
-        backdropFilter: 'blur(8px)',
+        inset: 0,
         zIndex: 9999,
+        backgroundColor: '#f3f3f1',
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px',
-        boxSizing: 'border-box',
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        flexDirection: 'column',
+        fontFamily: 'var(--font-sans)',
+        color: '#171717',
       }}
     >
+      {/* ================= TOP EDITORIAL BAR ================= */}
       <div
         style={{
-          backgroundColor: '#ffffff',
-          width: '100%',
-          maxWidth: '1360px',
-          height: '92vh',
-          borderRadius: '24px',
-          boxShadow: '0 24px 64px rgba(0,0,0,0.25)',
+          height: '58px',
+          backgroundColor: '#fafaf8',
+          borderBottom: '1px solid #e6e5e0',
+          padding: '0 14px',
           display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          position: 'relative',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '10px',
+          flexShrink: 0,
         }}
       >
-        {/* ================= MODAL TOP HEADER ================= */}
-        <div
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close document viewer"
           style={{
-            padding: '20px 32px',
-            backgroundColor: '#0f3e17',
-            color: '#ffffff',
-            display: 'flex',
+            width: '36px',
+            height: '36px',
+            borderRadius: '10px',
+            border: '1px solid #e6e5e0',
+            backgroundColor: '#ffffff',
+            color: '#171717',
+            display: 'inline-flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
+            justifyContent: 'center',
+            cursor: 'pointer',
             flexShrink: 0,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                backgroundColor: 'rgba(255,255,255,0.15)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Crosshair size={20} color="#a3d1ac" />
-            </div>
+          <ArrowLeft size={17} />
+        </button>
 
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h3 style={{ margin: 0, fontSize: '19px', fontFamily: "'Playfair Display', serif", fontWeight: 400 }}>
-                  Deterministic Pixel Provenance Viewer
-                </h3>
-                <span
-                  style={{
-                    backgroundColor: '#a3d1ac',
-                    color: '#0f3e17',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    padding: '2px 8px',
-                    borderRadius: '4px',
-                    letterSpacing: '0.04em',
-                  }}
-                >
-                  ZERO HALLUCINATION GUARANTEE
+        {/* Center Title + Word Count */}
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+          {editingTitle ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', maxWidth: '420px', width: '100%' }}>
+              <input
+                type="text"
+                value={draftTitle}
+                onChange={(e) => setDraftTitle(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleSaveTitle();
+                  if (e.key === 'Escape') setEditingTitle(false);
+                }}
+                autoFocus
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  border: '1px solid #171717',
+                  borderRadius: '8px',
+                  padding: '5px 10px',
+                  fontSize: '13.5px',
+                  fontWeight: 600,
+                  outline: 'none',
+                }}
+              />
+              <button
+                type="button"
+                onClick={handleSaveTitle}
+                style={{ border: 'none', background: '#171717', color: '#fff', borderRadius: '8px', width: '28px', height: '28px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+              >
+                <Check size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingTitle(false)}
+                style={{ border: '1px solid #e4e4e7', background: '#fff', color: '#171717', borderRadius: '8px', width: '28px', height: '28px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+              >
+                <X size={14} />
+              </button>
+            </div>
+          ) : (
+            <>
+              <span style={{ fontSize: '14px', fontWeight: 700, color: '#171717', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '62vw' }}>
+                {doc?.title || 'Document Review'}
+              </span>
+              {doc && (
+                <span className="desktop-app-view" style={{ fontSize: '12px', color: '#787774', whiteSpace: 'nowrap' }}>
+                  {doc.wordCount} words
                 </span>
-              </div>
-              <div style={{ fontSize: '13px', opacity: 0.85, marginTop: '2px' }}>
-                Click any extracted clinical entity to spotlight the exact physical coordinates on the source document.
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            {/* Document Switcher */}
-            <select
-              value={selectedDocId}
-              onChange={(e) => {
-                setSelectedDocId(e.target.value);
-                setActiveEntityId(null);
-              }}
-              style={{
-                backgroundColor: 'rgba(255,255,255,0.12)',
-                color: '#ffffff',
-                border: '1px solid rgba(255,255,255,0.25)',
-                borderRadius: '8px',
-                padding: '8px 14px',
-                fontSize: '13px',
-                cursor: 'pointer',
-              }}
-            >
-              {docs.map((d) => (
-                <option key={d.id} value={d.id} style={{ color: '#0f3e17', backgroundColor: '#ffffff' }}>
-                  {d.title}
-                </option>
-              ))}
-            </select>
-
-            {/* Close Button */}
-            <button
-              onClick={onClose}
-              style={{
-                backgroundColor: 'rgba(255,255,255,0.15)',
-                border: 'none',
-                borderRadius: '8px',
-                width: '36px',
-                height: '36px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                color: '#ffffff',
-                transition: 'background 0.2s',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.25)')}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.15)')}
-            >
-              <X size={20} />
-            </button>
-          </div>
+              )}
+            </>
+          )}
         </div>
 
-        {/* ================= 2-COLUMN SPLIT-SCREEN WORKSPACE ================= */}
-        {loading ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#556d58', fontSize: '14px' }}>
-            Loading provenance records...
-          </div>
-        ) : !doc ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#556d58', fontSize: '14px', padding: '32px', textAlign: 'center' }}>
-            No clinical documents uploaded yet. Deposit a lab report or prescription to inspect extracted entities and provenance coordinates.
-          </div>
-        ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1.15fr 1fr',
-            flex: 1,
-            overflow: 'hidden',
-          }}
-          className="provenance-grid"
-        >
-          {/* ================= LEFT COLUMN: EXTRACTED CLINICAL FINDINGS ================= */}
-          <div
-            style={{
-              padding: '28px 32px',
-              overflowY: 'auto',
-              borderRight: '1px solid rgba(15, 62, 23, 0.1)',
-              backgroundColor: '#faf8f5',
-            }}
-          >
-            {/* Meta Header Box */}
-            <div
+        {/* Right Edit / Close Actions */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+          {doc && !editingTitle && (
+            <button
+              type="button"
+              onClick={() => setEditingTitle(true)}
               style={{
-                backgroundColor: '#ffffff',
-                borderRadius: '16px',
-                padding: '20px',
-                border: '1px solid rgba(15, 62, 23, 0.08)',
-                marginBottom: '24px',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
-                <div>
-                  <h4 style={{ margin: 0, fontSize: '18px', fontFamily: "'Playfair Display', serif", color: '#0f3e17' }}>
-                    {doc.title}
-                  </h4>
-                  <div style={{ fontSize: '13px', color: '#2d6a4f', marginTop: '3px' }}>
-                    {doc.facility} • {doc.doctor}
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    backgroundColor: '#eaf4ec',
-                    padding: '6px 12px',
-                    borderRadius: '8px',
-                  }}
-                >
-                  <ShieldCheck size={16} color="#1b4332" />
-                  <span style={{ fontSize: '12px', fontWeight: 600, color: '#1b4332' }}>
-                    Confidence: {doc.confidenceScore}%
-                  </span>
-                </div>
-              </div>
-
-              <div style={{ fontSize: '12.5px', color: '#666' }}>
-                Date of Record: <strong>{doc.date}</strong> • Standards Mapped: <strong>HL7 FHIR R4</strong>
-              </div>
-            </div>
-
-            {/* Instruction Tip */}
-            <div
-              style={{
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '10px',
-                backgroundColor: '#f0f7f2',
+                gap: '5px',
+                border: '1px solid #e6e5e0',
+                backgroundColor: '#ffffff',
+                color: '#171717',
                 borderRadius: '10px',
-                padding: '12px 16px',
-                marginBottom: '20px',
-                border: '1px solid #d3e7d7',
+                padding: '6px 11px',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                cursor: 'pointer',
               }}
             >
-              <Eye size={18} color="#1b4332" />
-              <span style={{ fontSize: '13px', color: '#1b4332' }}>
-                Select a biomarker or prescription row below to highlight its exact bounding box coordinates on the scanned PDF to the right.
-              </span>
-            </div>
-
-            {/* Extracted Entities List */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {doc.extractedEntities.map((ent) => {
-                const isActive = activeEntityId === ent.id;
-                return (
-                  <div
-                    key={ent.id}
-                    onClick={() => setActiveEntityId(ent.id)}
-                    style={{
-                      backgroundColor: isActive ? '#f0f9f2' : '#ffffff',
-                      border: `1.5px solid ${isActive ? '#1b4332' : 'rgba(15, 62, 23, 0.08)'}`,
-                      borderRadius: '14px',
-                      padding: '16px 20px',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                      boxShadow: isActive ? '0 6px 18px rgba(27, 67, 50, 0.12)' : 'none',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span
-                          style={{
-                            width: '10px',
-                            height: '10px',
-                            borderRadius: '50%',
-                            backgroundColor: isActive ? '#1b4332' : '#a3d1ac',
-                          }}
-                        />
-                        <span style={{ fontWeight: 600, fontSize: '15px', color: '#0f3e17' }}>
-                          {ent.label}
-                        </span>
-                      </div>
-
-                      <div style={{ textAlign: 'right' }}>
-                        <span
-                          style={{
-                            fontFamily: "'Plus Jakarta Sans', monospace",
-                            fontSize: '17px',
-                            fontWeight: 700,
-                            color: '#0f3e17',
-                          }}
-                        >
-                          {ent.value}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#666', marginTop: '4px' }}>
-                      <span>{ent.code}</span>
-                      <span>Target: {ent.normalRange}</span>
-                    </div>
-
-                    {ent.note && (
-                      <div
-                        style={{
-                          marginTop: '8px',
-                          fontSize: '12px',
-                          color: '#2d6a4f',
-                          backgroundColor: 'rgba(45, 106, 79, 0.06)',
-                          padding: '4px 8px',
-                          borderRadius: '6px',
-                        }}
-                      >
-                        Clinical Interpretation: {ent.note}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* ================= RIGHT COLUMN: INTERACTIVE DOCUMENT CANVAS ================= */}
-          <div
+              <Pencil size={13} />
+              <span>Edit</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="More options"
             style={{
-              padding: '28px',
-              backgroundColor: '#e8ece9',
-              display: 'flex',
-              flexDirection: 'column',
+              width: '34px',
+              height: '34px',
+              borderRadius: '10px',
+              border: '1px solid #e6e5e0',
+              backgroundColor: '#ffffff',
+              color: '#52525b',
+              display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              overflowY: 'auto',
+              cursor: 'pointer',
             }}
           >
-            {/* Realistic Paper Document Representation */}
-            <div
-              style={{
-                width: '100%',
-                maxWidth: '480px',
-                aspectRatio: '1 / 1.414', // A4 Paper Aspect Ratio
-                backgroundColor: '#ffffff',
-                borderRadius: '8px',
-                boxShadow: '0 12px 36px rgba(0,0,0,0.18)',
-                padding: '36px 32px',
-                boxSizing: 'border-box',
-                position: 'relative',
-                overflow: 'hidden',
-                fontFamily: "'Courier New', Courier, monospace",
-                fontSize: '11px',
-                lineHeight: 1.4,
-                color: '#222222',
-              }}
-            >
-              {/* Document Header */}
-              <div style={{ borderBottom: '2px solid #222', paddingBottom: '12px', marginBottom: '16px', textAlign: 'center' }}>
-                <div style={{ fontSize: '13px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  {doc.facility}
-                </div>
-                <div style={{ fontSize: '10px', color: '#555' }}>
-                  CLINICAL PATHOLOGY &amp; DIAGNOSTIC LABORATORY
-                </div>
-                <div style={{ fontSize: '9px', marginTop: '4px' }}>
-                  PATIENT ID: MS-984210 • ACCREDITATION: CLIA #99D0876543
-                </div>
-              </div>
-
-              {/* Patient / Encounter Bar */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '18px', fontSize: '9.5px', borderBottom: '1px solid #ddd', paddingBottom: '8px' }}>
-                <div>Patient: <strong>Doe, Jane M.</strong></div>
-                <div>Date of Order: <strong>{doc.date}</strong></div>
-                <div>Ordering MD: <strong>{doc.doctor}</strong></div>
-                <div>Specimen: <strong>Venous Plasma</strong></div>
-              </div>
-
-              {/* Fake Document Body Lines */}
-              <div style={{ marginBottom: '12px', fontWeight: 'bold', fontSize: '10.5px' }}>
-                TEST NAME &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; RESULT &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; REFERENCE
-              </div>
-
-              {/* Simulated Rows matching the document */}
-              {doc.extractedEntities.map((item, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    padding: '6px 4px',
-                    borderBottom: '1px dotted #ccc',
-                    fontSize: '10px',
-                    backgroundColor: activeEntityId === item.id ? '#eaf7ec' : 'transparent',
-                    transition: 'background 0.2s',
-                  }}
-                >
-                  <span style={{ width: '48%' }}>{item.label.split('(')[0]}</span>
-                  <span style={{ fontWeight: 'bold', width: '26%' }}>{item.value}</span>
-                  <span style={{ color: '#666', width: '26%', textAlign: 'right' }}>{item.normalRange}</span>
-                </div>
-              ))}
-
-              <div style={{ marginTop: '28px', fontSize: '9px', color: '#666', borderTop: '1px solid #ccc', paddingTop: '10px' }}>
-                * Attending: {doc.doctor || 'Not specified'} • Provenance Record ID: {doc.id}
-              </div>
-
-              {/* Interactive SVG Bounding Box Coordinates Overlay */}
-              <svg
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  width: '100%',
-                  height: '100%',
-                  pointerEvents: 'none',
-                }}
-              >
-                {activeEntity && (
-                  <g>
-                    {/* Pulsing highlight rectangle */}
-                    <rect
-                      x={`${activeEntity.box.left}%`}
-                      y={`${activeEntity.box.top}%`}
-                      width={`${activeEntity.box.width}%`}
-                      height={`${activeEntity.box.height}%`}
-                      fill="rgba(34, 197, 94, 0.25)"
-                      stroke="#15803d"
-                      strokeWidth="2.5"
-                      strokeDasharray="4 2"
-                      rx="4"
-                    />
-                    {/* Spotlight coordinate pin */}
-                    <circle
-                      cx={`${activeEntity.box.left + activeEntity.box.width}%`}
-                      cy={`${activeEntity.box.top}%`}
-                      r="5"
-                      fill="#15803d"
-                    />
-                  </g>
-                )}
-              </svg>
-            </div>
-
-            <div style={{ marginTop: '14px', fontSize: '12px', color: '#666' }}>
-              Active Document Hash: <code>SHA256: 9b2d...f4a1</code> • Form Verified
-            </div>
-          </div>
+            <MoreHorizontal size={16} />
+          </button>
         </div>
-        )}
       </div>
 
-      <style>{`
-        @media (max-width: 960px) {
-          .provenance-grid {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
+      {/* ================= MOBILE PANE SWITCHER (<= 768px) ================= */}
+      <div
+        className="mobile-app-view"
+        style={{
+          padding: '8px 14px',
+          backgroundColor: '#fafaf8',
+          borderBottom: '1px solid #e6e5e0',
+          flexShrink: 0,
+        }}
+      >
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '4px', backgroundColor: '#eeeeea', padding: '3px', borderRadius: '12px' }}>
+          {[
+            { id: 'doc', label: 'Document' },
+            { id: 'comments', label: `Highlights (${unresolvedCount})` },
+            { id: 'ai', label: 'Ask AI' },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setMobilePane(t.id)}
+              style={{
+                border: 'none',
+                borderRadius: '9px',
+                padding: '7px 6px',
+                fontSize: '12px',
+                fontWeight: 700,
+                backgroundColor: mobilePane === t.id ? '#ffffff' : 'transparent',
+                color: mobilePane === t.id ? '#171717' : '#6b6a66',
+                cursor: 'pointer',
+                boxShadow: mobilePane === t.id ? '0 1px 4px rgba(0,0,0,0.06)' : 'none',
+              }}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ================= MAIN 3-PANE WORKSPACE ================= */}
+      <div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          display: 'flex',
+          overflow: 'hidden',
+        }}
+      >
+        {/* ---- LEFT PANE: ASK AI ASSISTANT ---- */}
+        <div
+          className={mobilePane === 'ai' ? '' : 'desktop-app-view'}
+          style={{
+            width: mobilePane === 'ai' ? '100%' : '290px',
+            minWidth: mobilePane === 'ai' ? '100%' : '260px',
+            backgroundColor: '#fafaf8',
+            borderRight: '1px solid #e6e5e0',
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '16px',
+            boxSizing: 'border-box',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+            <div style={{ width: '28px', height: '28px', borderRadius: '999px', backgroundColor: '#171717', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Sparkles size={14} />
+            </div>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: '#171717' }}>AI Assistant</span>
+          </div>
+
+          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', paddingRight: '2px' }}>
+            {aiMessages.map((msg, i) => (
+              <div
+                key={i}
+                style={{
+                  alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
+                  backgroundColor: msg.role === 'user' ? '#171717' : '#ffffff',
+                  color: msg.role === 'user' ? '#ffffff' : '#262626',
+                  border: msg.role === 'user' ? 'none' : '1px solid #e8e7e3',
+                  borderRadius: '14px',
+                  padding: '9px 12px',
+                  fontSize: '12.5px',
+                  lineHeight: 1.45,
+                  maxWidth: '94%',
+                  whiteSpace: 'pre-wrap',
+                }}
+              >
+                {msg.content}
+              </div>
+            ))}
+            {aiLoading && (
+              <div style={{ fontSize: '12px', color: '#787774', padding: '4px 6px' }}>
+                Analyzing document...
+              </div>
+            )}
+          </div>
+
+          <form onSubmit={handleAskAi} style={{ marginTop: '12px' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                backgroundColor: '#ffffff',
+                border: '1px solid #deddd8',
+                borderRadius: '14px',
+                padding: '6px 6px 6px 12px',
+              }}
+            >
+              <input
+                type="text"
+                value={aiInput}
+                onChange={(e) => setAiInput(e.target.value)}
+                placeholder="Ask AI for help..."
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  border: 'none',
+                  outline: 'none',
+                  backgroundColor: 'transparent',
+                  fontSize: '13px',
+                  color: '#171717',
+                }}
+              />
+              <button
+                type="submit"
+                disabled={aiLoading || !aiInput.trim()}
+                aria-label="Send question"
+                style={{
+                  width: '30px',
+                  height: '30px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  backgroundColor: aiInput.trim() ? '#171717' : '#e5e5e0',
+                  color: aiInput.trim() ? '#ffffff' : '#8a8984',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: aiInput.trim() ? 'pointer' : 'default',
+                  flexShrink: 0,
+                }}
+              >
+                <Send size={14} />
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* ---- CENTER PANE: HIGHLIGHTED DOCUMENT PAPER ---- */}
+        <div
+          className={mobilePane === 'doc' ? '' : 'desktop-app-view'}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            overflowY: 'auto',
+            padding: '22px 18px 34px',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'flex-start',
+            backgroundColor: '#f3f3f1',
+            boxSizing: 'border-box',
+          }}
+        >
+          {loading ? (
+            <div style={{ padding: '48px 20px', color: '#787774', fontSize: '14px' }}>
+              Loading document...
+            </div>
+          ) : !doc ? (
+            <div style={{ padding: '48px 24px', textAlign: 'center', color: '#787774', fontSize: '14px' }}>
+              <FileText size={32} style={{ margin: '0 auto 10px', opacity: 0.45 }} />
+              No document selected. Upload a record to inspect AI highlights.
+            </div>
+          ) : (
+            <article
+              style={{
+                width: '100%',
+                maxWidth: '720px',
+                backgroundColor: '#ffffff',
+                borderRadius: '18px',
+                border: '1px solid #e6e5e0',
+                boxShadow: '0 8px 30px rgba(0, 0, 0, 0.04)',
+                padding: 'clamp(22px, 5vw, 44px)',
+                boxSizing: 'border-box',
+                lineHeight: 1.65,
+              }}
+            >
+              {/* Title */}
+              <h1 style={{ fontSize: 'clamp(22px, 4.5vw, 30px)', fontWeight: 800, color: '#171717', margin: '0 0 8px', letterSpacing: '-0.025em', lineHeight: 1.2 }}>
+                {doc.title}
+              </h1>
+              <div style={{ fontSize: '12.5px', color: '#787774', marginBottom: '20px' }}>
+                {doc.type.replace('-', ' ').toUpperCase()} · {doc.date} · {doc.doctor}
+              </div>
+
+              {/* Warm Cream Highlighted Summary Lead */}
+              <p
+                style={{
+                  backgroundColor: '#fdf6e7',
+                  borderRadius: '10px',
+                  padding: '12px 14px',
+                  fontSize: '14.5px',
+                  color: '#2b2924',
+                  margin: '0 0 22px',
+                }}
+              >
+                {doc.description || `Uploaded clinical record from ${doc.facility}. AI has indexed this document so key values, diagnoses, and potential issues appear highlighted below and in the Findings panel.`}
+              </p>
+
+              {/* Key Diagnosis Blockquote */}
+              {doc.diagnosis && (
+                <>
+                  <h2 style={{ fontSize: '16px', fontWeight: 700, color: '#171717', margin: '0 0 10px' }}>
+                    Key Impression &amp; Diagnosis
+                  </h2>
+                  <blockquote
+                    onClick={() => setActiveEntityId('diagnosis')}
+                    style={{
+                      borderLeft: '3px solid #171717',
+                      margin: '0 0 22px',
+                      padding: '8px 16px',
+                      fontStyle: 'italic',
+                      fontSize: '14.5px',
+                      color: '#262626',
+                      backgroundColor: activeEntityId === 'diagnosis' ? '#dbeafe' : 'transparent',
+                      borderRadius: '0 8px 8px 0',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    &ldquo;{doc.diagnosis}&rdquo; — {doc.doctor}
+                  </blockquote>
+                </>
+              )}
+
+              {/* Highlighted Clinical Findings & Problems */}
+              <h2 style={{ fontSize: '16px', fontWeight: 700, color: '#171717', margin: '0 0 12px' }}>
+                AI Highlighted Findings
+              </h2>
+              {doc.entities.length === 0 ? (
+                <p
+                  style={{
+                    backgroundColor: '#e8f1ff',
+                    borderRadius: '8px',
+                    padding: '10px 14px',
+                    fontSize: '14px',
+                    color: '#1e3a5f',
+                    margin: '0 0 18px',
+                  }}
+                >
+                  This document is stored safely in your vault. Ask AI in the assistant panel to summarize it, explain any terms, or flag questions to ask your doctor.
+                </p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '22px' }}>
+                  {doc.entities.map((ent) => {
+                    const isProblem = ent.severity === 'problem';
+                    const isSelected = activeEntityId === ent.id;
+                    const bg = isSelected
+                      ? '#dbeafe'
+                      : isProblem
+                        ? '#fef2f2'
+                        : '#f5f7f4';
+                    const accent = isSelected
+                      ? '#1d4ed8'
+                      : isProblem
+                        ? '#b91c1c'
+                        : '#0f3e17';
+                    return (
+                      <div
+                        key={ent.id}
+                        onClick={() => {
+                          setActiveEntityId(ent.id);
+                          setMobilePane('comments');
+                        }}
+                        style={{
+                          backgroundColor: bg,
+                          borderLeft: `3px solid ${accent}`,
+                          borderRadius: '0 10px 10px 0',
+                          padding: '10px 14px',
+                          cursor: 'pointer',
+                          transition: 'background-color 0.15s',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                          <span style={{ fontSize: '14px', fontWeight: 700, color: '#171717' }}>
+                            {ent.label}
+                          </span>
+                          <span style={{ fontSize: '13.5px', fontWeight: 800, color: accent }}>
+                            {ent.value}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#57534e', marginTop: '2px' }}>
+                          {isProblem ? 'Needs attention' : 'Key value'} · {ent.normalRange}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Medications */}
+              {doc.medications.length > 0 && (
+                <>
+                  <h2 style={{ fontSize: '16px', fontWeight: 700, color: '#171717', margin: '0 0 8px' }}>
+                    Medications Mentioned
+                  </h2>
+                  <ul
+                    onClick={() => setActiveEntityId('medications')}
+                    style={{
+                      margin: '0 0 18px',
+                      padding: '10px 14px 10px 30px',
+                      backgroundColor: activeEntityId === 'medications' ? '#dbeafe' : '#f8f8f6',
+                      borderRadius: '10px',
+                      fontSize: '14px',
+                      color: '#262626',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {doc.medications.map((m, i) => (
+                      <li key={i} style={{ marginBottom: '4px' }}>{m}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
+              {/* Switch between other vault docs quickly */}
+              {docs.length > 1 && (
+                <div style={{ marginTop: '28px', paddingTop: '16px', borderTop: '1px solid #ecebe6' }}>
+                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#787774', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>
+                    Other Records in Vault
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {docs.map((d) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => setSelectedDocId(d.id)}
+                        style={{
+                          border: d.id === doc.id ? '1px solid #171717' : '1px solid #e4e3de',
+                          backgroundColor: d.id === doc.id ? '#171717' : '#ffffff',
+                          color: d.id === doc.id ? '#ffffff' : '#3f3f46',
+                          borderRadius: '999px',
+                          padding: '5px 12px',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {d.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </article>
+          )}
+        </div>
+
+        {/* ---- RIGHT PANE: AI HIGHLIGHTS & COMMENTS ---- */}
+        <div
+          className={mobilePane === 'comments' ? '' : 'desktop-app-view'}
+          style={{
+            width: mobilePane === 'comments' ? '100%' : '310px',
+            minWidth: mobilePane === 'comments' ? '100%' : '270px',
+            backgroundColor: '#fafaf8',
+            borderLeft: '1px solid #e6e5e0',
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '16px',
+            boxSizing: 'border-box',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13.5px', fontWeight: 700, color: '#171717' }}>
+              <MessageSquare size={14} />
+              <span>AI Highlights</span>
+            </div>
+            <span style={{ fontSize: '11.5px', fontWeight: 700, color: unresolvedCount > 0 ? '#b45309' : '#15803d', backgroundColor: unresolvedCount > 0 ? '#fef3c7' : '#dcfce7', padding: '2px 8px', borderRadius: '999px' }}>
+              {unresolvedCount} open
+            </span>
+          </div>
+
+          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', paddingRight: '2px' }}>
+            {commentItems.map((item) => {
+              const isResolved = resolvedIds.has(item.id);
+              const isFocused = activeEntityId && activeEntityId === item.entityId;
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => {
+                    if (item.entityId) setActiveEntityId(item.entityId);
+                  }}
+                  style={{
+                    backgroundColor: '#ffffff',
+                    border: isFocused ? '1.5px solid #2563eb' : '1px solid #e6e5e0',
+                    borderRadius: '14px',
+                    padding: '12px',
+                    cursor: item.entityId ? 'pointer' : 'default',
+                    opacity: isResolved ? 0.65 : 1,
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 700, color: '#171717' }}>
+                      {item.role === 'problem' ? (
+                        <AlertTriangle size={13} color="#dc2626" />
+                      ) : item.role === 'note' ? (
+                        <ThumbsUp size={13} color="#2563eb" />
+                      ) : (
+                        <Info size={13} color="#0f3e17" />
+                      )}
+                      <span>{item.author}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleResolve(item.id);
+                      }}
+                      style={{
+                        border: 'none',
+                        backgroundColor: isResolved ? '#dcfce7' : '#f4f4f2',
+                        color: isResolved ? '#15803d' : '#52525b',
+                        borderRadius: '999px',
+                        padding: '2px 8px',
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '3px',
+                      }}
+                    >
+                      {isResolved && <CheckCircle2 size={10} />}
+                      {isResolved ? 'Resolved' : 'Resolve'}
+                    </button>
+                  </div>
+
+                  <div style={{ fontSize: '12.5px', color: '#3f3f46', lineHeight: 1.45 }}>
+                    {item.text}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#8a8984', marginTop: '6px', display: 'flex', justifyContent: 'space-between' }}>
+                    <span>{item.meta}</span>
+                    <span style={{ textTransform: 'uppercase', fontWeight: 600 }}>{item.badge}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Add Personal Note */}
+          <form onSubmit={handleAddNote} style={{ marginTop: '12px' }}>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <input
+                type="text"
+                value={newNoteText}
+                onChange={(e) => setNewNoteText(e.target.value)}
+                placeholder="Add a note or question..."
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  border: '1px solid #deddd8',
+                  borderRadius: '10px',
+                  padding: '8px 10px',
+                  fontSize: '12.5px',
+                  backgroundColor: '#ffffff',
+                  outline: 'none',
+                }}
+              />
+              <button
+                type="submit"
+                disabled={!newNoteText.trim()}
+                style={{
+                  border: 'none',
+                  backgroundColor: newNoteText.trim() ? '#171717' : '#e5e5e0',
+                  color: newNoteText.trim() ? '#ffffff' : '#8a8984',
+                  borderRadius: '10px',
+                  padding: '0 12px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: newNoteText.trim() ? 'pointer' : 'default',
+                }}
+              >
+                Add
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
   );
 };

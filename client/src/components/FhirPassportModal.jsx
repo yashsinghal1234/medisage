@@ -1,12 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { 
   FileCode, Download, Printer, CheckCircle2, ShieldCheck, 
-  X, Copy, Check, Hospital, User, Calendar, ExternalLink, QrCode, FileText, AlertTriangle
+  X, Copy, Check, Hospital, User, Calendar, ExternalLink, QrCode, FileText, AlertTriangle, RotateCw
 } from 'lucide-react';
 import { api } from '../services/api';
 
+const PassportBarcode = ({ value = 'MEDISAGE', height = 46 }) => {
+  const seed = String(value);
+  const bars = [];
+  let x = 2;
+  for (let i = 0; i < 46; i++) {
+    const code = seed.charCodeAt(i % seed.length) + i * 11;
+    const w = (code % 3) + 1;
+    bars.push(<rect key={i} x={x} y={0} width={w} height={height} fill="#0a0a0a" />);
+    x += w + ((code % 2) + 1.2);
+  }
+  return (
+    <svg width="100%" height={height} viewBox={`0 0 ${Math.ceil(x + 2)} ${height}`} preserveAspectRatio="none" style={{ display: 'block' }}>
+      {bars}
+    </svg>
+  );
+};
+
 export const FhirPassportModal = ({ user, isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState('passport'); // 'passport' | 'fhir-json'
+  const [cardFlipped, setCardFlipped] = useState(false);
   const [copied, setCopied] = useState(false);
   const [serverBundle, setServerBundle] = useState(null);
 
@@ -237,64 +255,329 @@ export const FhirPassportModal = ({ user, isOpen, onClose }) => {
           <div style={{ flex: 1, padding: '16px 16px 24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {activeTab === 'passport' ? (
               <>
-                {/* Patient Identity Hero Card */}
-                <div
-                  style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '22px',
-                    padding: '18px',
-                    boxShadow: '0 4px 18px rgba(0, 0, 0, 0.05)',
-                    border: '1px solid #e6ece7',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                    <span
+                {/* Retro Royal-Blue Lanyard FHIR ID Card (tap to flip front/back) */}
+                <div>
+                  <div
+                    onClick={() => setCardFlipped((f) => !f)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') setCardFlipped((f) => !f);
+                    }}
+                    style={{
+                      background: 'linear-gradient(155deg, #2b54d8 0%, #2042b8 60%, #1a379f 100%)',
+                      borderRadius: '20px',
+                      padding: '12px 16px 18px',
+                      color: '#ffffff',
+                      boxShadow: '0 18px 38px rgba(26, 55, 159, 0.34)',
+                      cursor: 'pointer',
+                      position: 'relative',
+                      overflow: 'hidden',
+                      minHeight: '238px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      boxSizing: 'border-box',
+                      userSelect: 'none',
+                    }}
+                  >
+                    {/* Punched Lanyard Slot */}
+                    <div
                       style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                        backgroundColor: '#eaf4ec',
-                        color: '#0f3e17',
+                        width: '48px',
+                        height: '12px',
                         borderRadius: '999px',
-                        padding: '4px 10px',
-                        fontSize: '10.5px',
-                        fontWeight: 700,
-                        letterSpacing: '0.04em',
+                        backgroundColor: '#f6f7f5',
+                        margin: '0 auto 10px',
+                        boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.22)',
                       }}
-                    >
-                      <ShieldCheck size={12} />
-                      VAULT CERTIFIED
-                    </span>
-                    <span style={{ fontSize: '11px', fontWeight: 600, color: '#6b7280', fontFamily: 'monospace' }}>
-                      {String(patientId).slice(0, 10).toUpperCase()}
-                    </span>
+                    />
+
+                    {!cardFlipped ? (
+                      <>
+                        {/* FRONT FACE */}
+                        <div
+                          style={{
+                            fontFamily: "'Impact', 'Arial Black', 'Inter', sans-serif",
+                            fontWeight: 900,
+                            fontSize: 'clamp(22px, 6.8vw, 29px)',
+                            letterSpacing: '0.02em',
+                            lineHeight: 0.95,
+                            textTransform: 'uppercase',
+                            textAlign: 'center',
+                            marginBottom: '12px',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          FHIR HEALTH ID
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 0.85fr', gap: '12px', alignItems: 'start', position: 'relative' }}>
+                          {/* Left Monospace Patient Details */}
+                          <div style={{ fontFamily: "'Courier New', Courier, monospace", fontSize: '10.5px', lineHeight: 1.35, color: 'rgba(255,255,255,0.95)', minWidth: 0 }}>
+                            <div style={{ opacity: 0.85 }}>hello my name is...</div>
+                            <div
+                              style={{
+                                fontFamily: "'Georgia', 'Playfair Display', serif",
+                                fontStyle: 'italic',
+                                fontWeight: 700,
+                                fontSize: '21px',
+                                lineHeight: 1.15,
+                                color: '#ffffff',
+                                margin: '2px 0 8px',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {givenName}
+                            </div>
+
+                            <div>
+                              <span style={{ opacity: 0.8 }}>dob: </span>
+                              <strong>{dob || 'not set'}</strong>
+                            </div>
+                            <div style={{ marginTop: '4px' }}>
+                              <span style={{ opacity: 0.8 }}>blood: </span>
+                              <strong style={{ color: '#fde047' }}>{bloodGroup}</strong>
+                            </div>
+                            <div style={{ marginTop: '5px', opacity: 0.92, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                              meds: {medications.length > 0 ? `${medications.length} active` : 'none'} · obs: {observations.length} · alerts: {allergies.length}
+                            </div>
+                            <div style={{ marginTop: '10px', opacity: 0.85 }}>
+                              valid thru: <strong>HL7 R4</strong>
+                            </div>
+                          </div>
+
+                          {/* Right Grayscale Avatar + Starburst */}
+                          <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                            <div
+                              style={{
+                                width: '100%',
+                                aspectRatio: '1 / 1',
+                                borderRadius: '4px',
+                                background: 'linear-gradient(135deg, #e5e7eb 0%, #9ca3af 100%)',
+                                overflow: 'hidden',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                color: '#1f2937',
+                                position: 'relative',
+                              }}
+                            >
+                              {user?.avatar ? (
+                                <img src={user.avatar} alt={patientName} style={{ width: '100%', height: '100%', objectFit: 'cover', filter: 'grayscale(100%) contrast(1.08)' }} />
+                              ) : (
+                                <div style={{ fontFamily: "'Impact', 'Arial Black', sans-serif", fontSize: '36px', fontWeight: 900, color: '#111827', opacity: 0.85 }}>
+                                  {(givenName[0] || 'P').toUpperCase()}{(familyName[0] || '').toUpperCase()}
+                                </div>
+                              )}
+                            </div>
+                            {/* Blue Starburst Sticker overlapping corner */}
+                            <svg
+                              width="44"
+                              height="44"
+                              viewBox="0 0 60 60"
+                              style={{ position: 'absolute', left: '-18px', bottom: '18px', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))' }}
+                            >
+                              <polygon
+                                fill="#2f66ff"
+                                points="30,2 35,19 52,10 42,26 58,30 42,35 51,51 35,41 30,58 25,41 9,51 18,35 2,30 18,26 8,10 25,19"
+                              />
+                            </svg>
+                            <div style={{ fontFamily: "'Courier New', monospace", fontSize: '9.5px', textAlign: 'right', marginTop: '5px', lineHeight: 1.25, color: 'rgba(255,255,255,0.9)' }}>
+                              <div>PATIENT VIEW</div>
+                              <div>id:{String(patientId).slice(-6).toUpperCase()}</div>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        {/* BACK FACE — STICKERS & BARCODE */}
+                        <div style={{ position: 'relative', minHeight: '126px', marginBottom: '6px' }}>
+                          {/* Circular Sticker 1: HL7 R4 */}
+                          <div
+                            style={{
+                              position: 'absolute',
+                              top: '0px',
+                              left: '4px',
+                              width: '62px',
+                              height: '62px',
+                              borderRadius: '999px',
+                              backgroundColor: '#1d4ed8',
+                              border: '2px solid #ffffff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontFamily: "'Impact', 'Arial Black', sans-serif",
+                              fontSize: '15px',
+                              transform: 'rotate(-8deg)',
+                              boxShadow: '0 4px 10px rgba(0,0,0,0.22)',
+                            }}
+                          >
+                            HL7 R4
+                          </div>
+                          {/* Circular Sticker 2: VERIFIED */}
+                          <div
+                            style={{
+                              position: 'absolute',
+                              top: '-6px',
+                              left: '40%',
+                              transform: 'translateX(-50%) rotate(5deg)',
+                              width: '56px',
+                              height: '56px',
+                              borderRadius: '999px',
+                              backgroundColor: '#0a0a0a',
+                              border: '2px solid #ffffff',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexDirection: 'column',
+                              fontSize: '9px',
+                              fontWeight: 900,
+                              letterSpacing: '0.04em',
+                              boxShadow: '0 4px 10px rgba(0,0,0,0.25)',
+                            }}
+                          >
+                            <ShieldCheck size={16} color="#fde047" />
+                            <span>VAULT</span>
+                          </div>
+                          {/* Circular Sticker 3: PINK SYNCED */}
+                          <div
+                            style={{
+                              position: 'absolute',
+                              top: '8px',
+                              right: '18px',
+                              width: '66px',
+                              height: '66px',
+                              borderRadius: '999px',
+                              backgroundColor: '#f9a8d4',
+                              color: '#111111',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexDirection: 'column',
+                              fontFamily: "'Georgia', serif",
+                              fontWeight: 800,
+                              fontSize: '11px',
+                              transform: 'rotate(7deg)',
+                              boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
+                            }}
+                          >
+                            <span style={{ fontSize: '9px', letterSpacing: '0.04em' }}>SYNCED</span>
+                            <span style={{ fontSize: '15px', fontWeight: 900 }}>{entries.length}</span>
+                          </div>
+                          {/* Circular Sticker 4: RED BLOOD */}
+                          <div
+                            style={{
+                              position: 'absolute',
+                              top: '46px',
+                              left: '58px',
+                              width: '56px',
+                              height: '56px',
+                              borderRadius: '999px',
+                              backgroundColor: '#ef4444',
+                              color: '#111111',
+                              border: '2px solid rgba(255,255,255,0.6)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexDirection: 'column',
+                              fontSize: '9px',
+                              fontWeight: 900,
+                              transform: 'rotate(-10deg)',
+                              boxShadow: '0 4px 10px rgba(0,0,0,0.24)',
+                            }}
+                          >
+                            <span>BLOOD</span>
+                            <span style={{ fontSize: '13px', fontWeight: 900 }}>{String(bloodGroup).slice(0, 3)}</span>
+                          </div>
+                          {/* Circular Sticker 5: YELLOW HEALTH */}
+                          <div
+                            style={{
+                              position: 'absolute',
+                              bottom: '-4px',
+                              left: '10px',
+                              width: '64px',
+                              height: '64px',
+                              borderRadius: '999px',
+                              backgroundColor: '#fde047',
+                              color: '#111111',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexDirection: 'column',
+                              fontSize: '9px',
+                              fontWeight: 800,
+                              textAlign: 'center',
+                              lineHeight: 1.05,
+                              transform: 'rotate(4deg)',
+                              boxShadow: '0 4px 10px rgba(0,0,0,0.22)',
+                            }}
+                          >
+                            <span>MEDISAGE</span>
+                            <span style={{ fontSize: '11px', fontWeight: 900 }}>VERIFIED</span>
+                          </div>
+                          {/* Circular Sticker 6: LIME ENCRYPTED */}
+                          <div
+                            style={{
+                              position: 'absolute',
+                              bottom: '-6px',
+                              right: '48px',
+                              width: '58px',
+                              height: '58px',
+                              borderRadius: '999px',
+                              backgroundColor: '#a3e635',
+                              color: '#0a0a0a',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexDirection: 'column',
+                              fontSize: '8.5px',
+                              fontWeight: 900,
+                              textAlign: 'center',
+                              transform: 'rotate(-6deg)',
+                              boxShadow: '0 4px 10px rgba(0,0,0,0.24)',
+                            }}
+                          >
+                            <span>AES-256</span>
+                            <span style={{ fontSize: '11px' }}>SAFE</span>
+                          </div>
+                        </div>
+
+                        <div style={{ textAlign: 'center', fontFamily: "'Courier New', monospace", fontSize: '9.5px', letterSpacing: '0.12em', opacity: 0.9, marginBottom: '4px' }}>
+                          NON-TRANSFERABLE
+                        </div>
+                        <div style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: '6px', padding: '4px 8px' }}>
+                          <PassportBarcode value={patientId} height={38} />
+                        </div>
+                      </>
+                    )}
                   </div>
 
-                  <div style={{ fontSize: '22px', fontWeight: 800, color: '#111111', letterSpacing: '-0.02em', lineHeight: 1.15 }}>
-                    {patientName}
-                  </div>
-                  <div style={{ fontSize: '12.5px', color: '#6b7280', marginTop: '3px' }}>
-                    {dob ? `DOB: ${dob}` : 'DOB not recorded'} · HL7 FHIR US-Core
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '14px' }}>
-                    <div style={{ backgroundColor: '#fef2f2', borderRadius: '14px', padding: '10px 12px', border: '1px solid #fecaca' }}>
-                      <div style={{ fontSize: '10px', fontWeight: 700, color: '#991b1b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                        Blood Group
-                      </div>
-                      <div style={{ fontSize: '17px', fontWeight: 800, color: '#b91c1c', marginTop: '2px' }}>
-                        {bloodGroup}
-                      </div>
-                    </div>
-                    <div style={{ backgroundColor: '#f3f7f4', borderRadius: '14px', padding: '10px 12px', border: '1px solid #dce8de' }}>
-                      <div style={{ fontSize: '10px', fontWeight: 700, color: '#0f3e17', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                        Records Synced
-                      </div>
-                      <div style={{ fontSize: '17px', fontWeight: 800, color: '#0f3e17', marginTop: '2px' }}>
-                        {entries.length}
-                      </div>
-                    </div>
-                  </div>
+                  {/* Flip Hint */}
+                  <button
+                    type="button"
+                    onClick={() => setCardFlipped((f) => !f)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                      width: '100%',
+                      marginTop: '8px',
+                      background: 'none',
+                      border: 'none',
+                      color: '#52525b',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <RotateCw size={12} />
+                    <span>{cardFlipped ? 'Tap card to view front ID' : 'Tap card to flip for stickers & barcode'}</span>
+                  </button>
                 </div>
 
                 {/* Observations Card List */}
