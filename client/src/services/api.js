@@ -151,15 +151,16 @@ export const documentService = {
       const res = await api.post('/documents/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      if (res.data && res.data._id) {
+      const uploadedDoc = res.data?.document || res.data;
+      if (uploadedDoc && uploadedDoc._id) {
         try {
-          const existing = getLocalDocs().filter((d) => d._id !== res.data._id);
-          localStorage.setItem('medisage_documents', JSON.stringify([res.data, ...existing]));
+          const existing = getLocalDocs().filter((d) => d._id !== uploadedDoc._id);
+          localStorage.setItem('medisage_documents', JSON.stringify([uploadedDoc, ...existing]));
         } catch {
           // ignore quota errors
         }
       }
-      return res.data;
+      return uploadedDoc;
     } catch {
       // Create local entry
       const newDoc = {

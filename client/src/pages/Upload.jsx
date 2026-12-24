@@ -75,6 +75,7 @@ export const Upload = () => {
   const navigate = useNavigate();
   const { user, accountUser, activeMemberId, isViewingDependent } = useAuth();
   const fileInputRef = useRef(null);
+  const submitLockRef = useRef(false);
   const [activeTab, setActiveTab] = useState('upload'); // 'upload' | 'presets'
   const [submitting, setSubmitting] = useState(false);
   const [file, setFile] = useState(null);
@@ -127,6 +128,7 @@ export const Upload = () => {
 
   const processFile = async (selectedFile) => {
     if (!selectedFile) return;
+    setUploadError('');
     const derivedTitle = selectedFile.name
       .replace(/\.[^/.]+$/, '')
       .replace(/[-_]+/g, ' ')
@@ -211,7 +213,13 @@ export const Upload = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitLockRef.current) return;
     setUploadError('');
+    if (!file && !activePreset) {
+      setUploadError('Please select a file before uploading.');
+      return;
+    }
+    submitLockRef.current = true;
     setSubmitting(true);
     try {
       const data = new FormData();
@@ -251,6 +259,7 @@ export const Upload = () => {
       console.error('Upload failed:', err);
       setUploadError(err?.response?.data?.error || err?.message || 'Upload failed. Please try again.');
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };

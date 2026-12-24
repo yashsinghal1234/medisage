@@ -649,35 +649,66 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
                         alt={doc.title}
                         style={{ display: 'block', width: '100%', height: 'auto', maxHeight: '72vh', objectFit: 'contain', backgroundColor: '#ffffff' }}
                       />
+                    ) : isMobile ? (
+                      <div style={{ padding: '28px 20px', textAlign: 'center', backgroundColor: '#ffffff' }}>
+                        <div style={{ width: '56px', height: '56px', borderRadius: '16px', backgroundColor: '#fef2f2', color: '#dc2626', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
+                          <FileText size={28} />
+                        </div>
+                        <div style={{ fontSize: '15px', fontWeight: 700, color: '#171717', marginBottom: '4px', wordBreak: 'break-word' }}>
+                          {doc.raw?.fileName || `${doc.title}.pdf`}
+                        </div>
+                        <div style={{ fontSize: '12.5px', color: '#787774', marginBottom: '18px' }}>
+                          PDF Document · Tap Open to view full-screen
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                          <a
+                            href={filePreviewUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', height: '44px', borderRadius: '999px', backgroundColor: '#171717', color: '#ffffff', fontSize: '13.5px', fontWeight: 700, textDecoration: 'none' }}
+                          >
+                            <ExternalLink size={14} /> Open PDF
+                          </a>
+                          <a
+                            href={filePreviewUrl}
+                            download={doc.raw?.fileName || `${doc.title.replace(/\s+/g, '_')}.pdf`}
+                            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', height: '44px', borderRadius: '999px', border: '1px solid #d6d3cd', backgroundColor: '#ffffff', color: '#171717', fontSize: '13.5px', fontWeight: 700, textDecoration: 'none' }}
+                          >
+                            <Download size={14} /> Save
+                          </a>
+                        </div>
+                      </div>
                     ) : (
                       <iframe
                         src={filePreviewUrl}
                         title={doc.title}
-                        style={{ display: 'block', width: '100%', height: '58vh', border: 'none', backgroundColor: '#ffffff' }}
+                        style={{ display: 'block', width: '100%', height: '60vh', border: 'none', backgroundColor: '#ffffff' }}
                       />
                     )}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '10px 12px', borderTop: '1px solid #e6e5e0', backgroundColor: '#fafaf8' }}>
-                      <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#52525b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {doc.raw?.fileName || doc.title}
-                      </span>
-                      <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
-                        <a
-                          href={filePreviewUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px', borderRadius: '999px', border: '1px solid #deddd8', backgroundColor: '#ffffff', color: '#171717', fontSize: '11.5px', fontWeight: 700, textDecoration: 'none' }}
-                        >
-                          <ExternalLink size={12} /> Open
-                        </a>
-                        <a
-                          href={filePreviewUrl}
-                          download={doc.raw?.fileName || `${doc.title.replace(/\s+/g, '_')}`}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px', borderRadius: '999px', border: 'none', backgroundColor: '#171717', color: '#ffffff', fontSize: '11.5px', fontWeight: 700, textDecoration: 'none' }}
-                        >
-                          <Download size={12} /> Save
-                        </a>
+                    {(!isMobile || filePreviewType.startsWith('image/')) && (
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '10px 12px', borderTop: '1px solid #e6e5e0', backgroundColor: '#fafaf8' }}>
+                        <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#52525b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {doc.raw?.fileName || doc.title}
+                        </span>
+                        <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+                          <a
+                            href={filePreviewUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px', borderRadius: '999px', border: '1px solid #deddd8', backgroundColor: '#ffffff', color: '#171717', fontSize: '11.5px', fontWeight: 700, textDecoration: 'none' }}
+                          >
+                            <ExternalLink size={12} /> Open
+                          </a>
+                          <a
+                            href={filePreviewUrl}
+                            download={doc.raw?.fileName || `${doc.title.replace(/\s+/g, '_')}`}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px', borderRadius: '999px', border: 'none', backgroundColor: '#171717', color: '#ffffff', fontSize: '11.5px', fontWeight: 700, textDecoration: 'none' }}
+                          >
+                            <Download size={12} /> Save
+                          </a>
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 ) : fileError ? (
                   <div style={{ backgroundColor: '#f8f8f6', border: '1px dashed #d6d3cd', borderRadius: '14px', padding: '14px 16px', fontSize: '12.5px', color: '#6b6a66' }}>
