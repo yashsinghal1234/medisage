@@ -384,8 +384,8 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
                 gap: '14px',
               }}
             >
-              <span style={{ backgroundColor: '#e8efff', color: '#0b45d6', fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', padding: '5px 12px', borderRadius: '999px' }}>
-                EMERGENCY SCAN CODE
+              <span style={{ backgroundColor: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', padding: '5px 12px', borderRadius: '999px' }}>
+                EMERGENCY MEDICAL ID
               </span>
               <div style={{ fontSize: '22px', fontWeight: 800, color: '#111111', letterSpacing: '-0.02em' }}>
                 {patientName}
@@ -411,24 +411,82 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
                 color: '#111111',
               }}
             >
-              {/* Abstract vibrant capsule banner */}
+              {/* Medical gradient banner with subtle ECG pulse line & cross emblem */}
               <div
                 style={{
                   height: '132px',
                   borderRadius: '18px',
                   overflow: 'hidden',
-                  background: 'linear-gradient(135deg, #1d4ed8 0%, #3b82f6 50%, #60a5fa 100%)',
+                  background: 'linear-gradient(135deg, #0b3954 0%, #0b45d6 52%, #0e7490 100%)',
                   position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
-                <div style={{ position: 'absolute', left: '-6%', top: '-12%', width: '48px', height: '140px', borderRadius: '999px', transform: 'rotate(24deg)', background: 'linear-gradient(180deg, #ff3e7f, #ff8f6b, #2563eb)' }} />
-                <div style={{ position: 'absolute', left: '16%', top: '-20%', width: '56px', height: '160px', borderRadius: '999px', transform: 'rotate(24deg)', background: 'linear-gradient(180deg, #f472b6, #93c5fd, #1d4ed8)' }} />
-                <div style={{ position: 'absolute', left: '42%', top: '-10%', width: '68px', height: '150px', borderRadius: '999px', transform: 'rotate(20deg)', background: 'linear-gradient(180deg, #2563eb, #60a5fa, #ff6b9d)' }} />
-                <div style={{ position: 'absolute', left: '68%', top: '12%', width: '52px', height: '130px', borderRadius: '999px', transform: 'rotate(22deg)', background: 'linear-gradient(180deg, #34d399, #fbbf24, #ff4d7d)' }} />
-                <div style={{ position: 'absolute', left: '84%', top: '-16%', width: '48px', height: '150px', borderRadius: '999px', transform: 'rotate(24deg)', background: 'linear-gradient(180deg, #f43f5e, #60a5fa, #2563eb)' }} />
-                <span style={{ position: 'absolute', top: '10px', left: '12px', backgroundColor: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(6px)', color: '#fff', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', padding: '4px 9px', borderRadius: '999px' }}>
-                  EMERGENCY MEDICAL
+                {/* Soft medical glow orbs */}
+                <div style={{ position: 'absolute', left: '-10%', top: '-30%', width: '150px', height: '150px', borderRadius: '999px', background: 'radial-gradient(circle, rgba(239,68,68,0.45) 0%, transparent 70%)' }} />
+                <div style={{ position: 'absolute', right: '-8%', bottom: '-35%', width: '160px', height: '160px', borderRadius: '999px', background: 'radial-gradient(circle, rgba(45,212,191,0.45) 0%, transparent 70%)' }} />
+
+                {/* Clean ECG heartbeat line */}
+                <svg
+                  viewBox="0 0 320 80"
+                  style={{ width: '100%', height: '64px', opacity: 0.9, position: 'relative', zIndex: 1 }}
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M0 44 H78 L92 44 L104 20 L118 66 L132 14 L146 58 L158 44 H210 L220 34 L230 50 L238 44 H320"
+                    stroke="#ffffff"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: '10px',
+                    left: '12px',
+                    backgroundColor: 'rgba(15,23,42,0.48)',
+                    backdropFilter: 'blur(6px)',
+                    color: '#fff',
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    letterSpacing: '0.1em',
+                    padding: '4px 9px',
+                    borderRadius: '999px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <span style={{ width: '6px', height: '6px', borderRadius: '999px', backgroundColor: '#ef4444' }} />
+                  <span>MEDISAGE · ICE PASS</span>
                 </span>
+
+                {/* Medical Cross Badge */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '10px',
+                    right: '12px',
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '999px',
+                    backgroundColor: '#ef4444',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+                  }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <rect x="5.5" y="1" width="3" height="12" rx="1" fill="#ffffff" />
+                    <rect x="1" y="5.5" width="12" height="3" rx="1" fill="#ffffff" />
+                  </svg>
+                </div>
               </div>
 
               {/* Patient Name */}
@@ -443,10 +501,12 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
               </div>
 
               {/* 2x2 Details Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px 12px', padding: '0 14px 14px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px 12px', padding: '0 14px 10px' }}>
                 <div>
-                  <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '2px' }}>Blood Group</div>
-                  <div style={{ fontSize: '14.5px', fontWeight: 700, color: '#111111' }}>{bloodGroup}</div>
+                  <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '3px' }}>Blood Group</div>
+                  <span style={{ display: 'inline-block', backgroundColor: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '8px', padding: '2px 8px', fontSize: '13.5px', fontWeight: 800 }}>
+                    {bloodGroup}
+                  </span>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '2px' }}>Date of Birth</div>
