@@ -1,6 +1,6 @@
 import React from 'react';
 import stethoscope from '../assets/stethoscope.jpg';
-import padlock from '../assets/padlock.jpg';
+import padlock from '../assets/padlock.png';
 
 export const StethoscopeArt = () => (
   <img className="lp-steth" src={stethoscope} width="400" height="420" alt="" loading="lazy" />
