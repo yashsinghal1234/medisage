@@ -649,7 +649,7 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
                         alt={doc.title}
                         style={{ display: 'block', width: '100%', height: 'auto', maxHeight: '72vh', objectFit: 'contain', backgroundColor: '#ffffff' }}
                       />
-                    ) : isMobile ? (
+                    ) : (
                       <div style={{ padding: '28px 20px', textAlign: 'center', backgroundColor: '#ffffff' }}>
                         <div style={{ width: '56px', height: '56px', borderRadius: '16px', backgroundColor: '#fef2f2', color: '#dc2626', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
                           <FileText size={28} />
@@ -658,9 +658,9 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
                           {doc.raw?.fileName || `${doc.title}.pdf`}
                         </div>
                         <div style={{ fontSize: '12.5px', color: '#787774', marginBottom: '18px' }}>
-                          PDF Document · Tap Open to view full-screen
+                          PDF Document · Open natively in your browser viewer
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', maxWidth: '340px', margin: '0 auto' }}>
                           <a
                             href={filePreviewUrl}
                             target="_blank"
@@ -678,14 +678,8 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
                           </a>
                         </div>
                       </div>
-                    ) : (
-                      <iframe
-                        src={filePreviewUrl}
-                        title={doc.title}
-                        style={{ display: 'block', width: '100%', height: '60vh', border: 'none', backgroundColor: '#ffffff' }}
-                      />
                     )}
-                    {(!isMobile || filePreviewType.startsWith('image/')) && (
+                    {filePreviewType.startsWith('image/') && (
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '10px 12px', borderTop: '1px solid #e6e5e0', backgroundColor: '#fafaf8' }}>
                         <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#52525b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {doc.raw?.fileName || doc.title}
