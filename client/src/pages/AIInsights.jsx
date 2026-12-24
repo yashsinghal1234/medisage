@@ -25,7 +25,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { aiService } from '../services/api';
+import { aiService, documentService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 export const AIInsights = () => {
@@ -53,6 +53,9 @@ export const AIInsights = () => {
     return existing[0]?.id || `chat-${Date.now()}`;
   });
   const [showHistory, setShowHistory] = useState(false);
+  const [showAttachSheet, setShowAttachSheet] = useState(false);
+  const [vaultDocs, setVaultDocs] = useState(() => documentService.getCached());
+  const [attachedDoc, setAttachedDoc] = useState(null);
   const [chatMessages, setChatMessages] = useState(() => {
     const existing = loadSavedSessions();
     return Array.isArray(existing[0]?.messages) ? existing[0].messages : [];
@@ -157,7 +160,7 @@ export const AIInsights = () => {
           { role: 'assistant', content: deep?.analysis || 'Completed deep vault synthesis.' },
         ]);
       } else {
-        const reply = await aiService.askChat(updated);
+        const reply = await aiService.askChat(updated, attachedDoc?._id || null);
         setChatMessages([...updated, { role: 'assistant', content: reply }]);
       }
     } catch (err) {
@@ -251,10 +254,10 @@ export const AIInsights = () => {
         <div
           style={{
             backgroundColor: '#fbf8f2',
-            minHeight: 'calc(100vh - 84px)',
+            minHeight: 'auto',
             display: 'flex',
             flexDirection: 'column',
-            padding: '22px 18px 16px',
+            padding: '18px 18px calc(108px + env(safe-area-inset-bottom, 0px))',
             color: '#161616',
             fontFamily: 'var(--font-sans)',
             boxSizing: 'border-box',
@@ -435,7 +438,7 @@ export const AIInsights = () => {
           </button>
 
           {/* Chat Thread */}
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '14px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '12px' }}>
             {chatMessages.length === 0 ? (
               <>
                 {/* Prompt preview bubble (yellow speech bubble like reference) */}
@@ -582,7 +585,7 @@ export const AIInsights = () => {
           </div>
 
           {/* Suggestion Chips */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '14px', marginBottom: '12px' }}>
             {['Help me make a checklist', 'Find my insurance card'].map((p, i) => (
               <button
                 key={i}
@@ -610,7 +613,40 @@ export const AIInsights = () => {
             ))}
           </div>
 
-          {/* Sticky Input Bar */}
+          {/* Attached Document Chip */}
+          {attachedDoc && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: '#e9e2fb',
+                  color: '#2b2438',
+                  borderRadius: '999px',
+                  padding: '5px 10px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  maxWidth: '100%',
+                }}
+              >
+                <FileText size={12} />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '220px' }}>
+                  {attachedDoc.title}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAttachedDoc(null)}
+                  aria-label="Remove attached document"
+                  style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#2b2438', display: 'flex' }}
+                >
+                  <X size={13} />
+                </button>
+              </span>
+            </div>
+          )}
+
+          {/* Input Bar */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -628,12 +664,109 @@ export const AIInsights = () => {
           >
             <button
               type="button"
-              onClick={() => setProvenanceOpen(true)}
-              aria-label="Inspect sources"
-              style={{ background: 'none', border: 'none', padding: '4px', color: '#6e6a62', cursor: 'pointer', display: 'flex' }}
+              onClick={async () => {
+                setShowAttachSheet(true);
+                try {
+                  const list = await documentService.getAll();
+                  if (Array.isArray(list)) setVaultDocs(list);
+                } catch {
+                  // keep cached docs
+                }
+              }}
+              aria-label="Attach uploaded document"
+              style={{ background: 'none', border: 'none', padding: '4px', color: attachedDoc ? '#5b21b6' : '#6e6a62', cursor: 'pointer', display: 'flex' }}
             >
               <Paperclip size={18} />
             </button>
+
+            {/* Attach Uploaded Document Sheet */}
+            {showAttachSheet && (
+              <div
+                onClick={() => setShowAttachSheet(false)}
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  backgroundColor: 'rgba(0,0,0,0.42)',
+                  zIndex: 9999,
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  justifyContent: 'center',
+                }}
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  style={{
+                    width: '100%',
+                    maxWidth: '480px',
+                    maxHeight: '65vh',
+                    backgroundColor: '#faf7f1',
+                    borderTopLeftRadius: '24px',
+                    borderTopRightRadius: '24px',
+                    padding: '16px 18px calc(24px + env(safe-area-inset-bottom, 0px))',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    fontFamily: 'var(--font-sans)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                    <span style={{ fontSize: '16px', fontWeight: 800, color: '#161616' }}>
+                      Attach a Document
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowAttachSheet(false)}
+                      style={{ background: '#efeae0', border: 'none', borderRadius: '999px', width: '30px', height: '30px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                  {vaultDocs.length === 0 ? (
+                    <div style={{ padding: '24px 12px', textAlign: 'center', fontSize: '13.5px', color: '#6e6a62' }}>
+                      No uploaded documents yet. Upload a file in Vault to attach it here.
+                    </div>
+                  ) : (
+                    <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      {vaultDocs.map((d) => {
+                        const selected = attachedDoc?._id === d._id;
+                        return (
+                          <button
+                            key={d._id}
+                            type="button"
+                            onClick={() => {
+                              setAttachedDoc(d);
+                              setShowAttachSheet(false);
+                            }}
+                            style={{
+                              width: '100%',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '10px',
+                              backgroundColor: selected ? '#e9e2fb' : '#ffffff',
+                              border: selected ? '1px solid #c9bbf4' : '1px solid #e6e0d5',
+                              borderRadius: '14px',
+                              padding: '11px 13px',
+                              cursor: 'pointer',
+                              textAlign: 'left',
+                            }}
+                          >
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#161616', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {d.title}
+                              </div>
+                              <div style={{ fontSize: '11.5px', color: '#6e6a62', marginTop: '2px' }}>
+                                {d.documentType}
+                              </div>
+                            </div>
+                            <FileText size={16} color={selected ? '#5b21b6' : '#6e6a62'} />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
             <input
               type="text"
               value={inputMsg}
