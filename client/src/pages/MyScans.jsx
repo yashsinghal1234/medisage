@@ -99,8 +99,8 @@ const FOLDER_CONFIGS = [
 ];
 
 export const MyScans = () => {
-  const [documents, setDocuments] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [documents, setDocuments] = useState(() => documentService.getCached());
+  const [loading, setLoading] = useState(() => documentService.getCached().length === 0);
   const [viewMode, setViewMode] = useState('folders'); // 'folders' | 'list'
   const [activeFilter, setActiveFilter] = useState('All');
   const [selectedFolder, setSelectedFolder] = useState(null);
@@ -114,7 +114,7 @@ export const MyScans = () => {
   }, []);
 
   const loadDocs = async () => {
-    setLoading(true);
+    if (documents.length === 0) setLoading(true);
     try {
       const data = await documentService.getAll();
       setDocuments(data || []);

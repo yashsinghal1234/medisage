@@ -90,8 +90,8 @@ const FolderIllustration = ({ primary = '#0f3e17', secondary = '#2d6a38', badgeT
 export const Dashboard = () => {
   const { user, activeMemberId, isViewingDependent } = useAuth();
   const [searchParams] = useSearchParams();
-  const [allDocuments, setAllDocuments] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [allDocuments, setAllDocuments] = useState(() => documentService.getCached());
+  const [loading, setLoading] = useState(() => documentService.getCached().length === 0);
   const [selectedType, setSelectedType] = useState(() => searchParams.get('type') || 'all');
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
   const [viewMode, setViewMode] = useState('table'); // 'table' | 'grid'
@@ -147,7 +147,7 @@ export const Dashboard = () => {
   }, []);
 
   const loadDocs = async () => {
-    setLoading(true);
+    if (allDocuments.length === 0) setLoading(true);
     try {
       const data = await documentService.getAll({
         member: isViewingDependent && activeMemberId ? activeMemberId : undefined,

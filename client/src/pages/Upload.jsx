@@ -216,6 +216,20 @@ export const Upload = () => {
       }
 
       await documentService.upload(data);
+      setFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      setActivePreset(null);
+      setFormData({
+        title: '',
+        documentType: 'lab-report',
+        doctor: '',
+        hospital: '',
+        diagnosis: '',
+        documentDate: new Date().toISOString().split('T')[0],
+        tags: '',
+        medications: '',
+        description: '',
+      });
       navigate('/scans');
     } catch (err) {
       console.error('Upload failed:', err);
@@ -310,8 +324,8 @@ export const Upload = () => {
               </div>
             </label>
 
-            {/* File Row(s) */}
-            {file ? (
+            {/* File Row(s) — only shown when a file is selected */}
+            {file && (
               <div
                 style={{
                   border: '1px solid #e4e4e7',
@@ -350,7 +364,10 @@ export const Upload = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setFile(null)}
+                    onClick={() => {
+                      setFile(null);
+                      if (fileInputRef.current) fileInputRef.current.value = '';
+                    }}
                     aria-label="Remove file"
                     style={{ background: 'none', border: 'none', color: '#27272a', cursor: 'pointer', padding: '6px', display: 'flex' }}
                   >
@@ -363,43 +380,6 @@ export const Upload = () => {
                     <div style={{ width: '65%', height: '100%', backgroundColor: '#111111', borderRadius: '999px' }} />
                   </div>
                 )}
-              </div>
-            ) : (
-              <div
-                style={{
-                  border: '1px solid #ececee',
-                  borderRadius: '16px',
-                  padding: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                }}
-              >
-                <div
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '12px',
-                    backgroundColor: '#f4f4f5',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    color: '#71717a',
-                    flexShrink: 0,
-                  }}
-                >
-                  PDF
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#111111', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {formData.title || 'Select a medical record'}
-                  </div>
-                  <div style={{ fontSize: '12.5px', color: '#71717a', marginTop: '2px' }}>
-                    Ready to upload
-                  </div>
-                </div>
               </div>
             )}
 

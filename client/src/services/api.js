@@ -86,10 +86,24 @@ const getLocalDocs = () => {
 };
 
 export const documentService = {
+  getCached() {
+    return getLocalDocs();
+  },
+
   async getAll(params = {}) {
     try {
       const res = await api.get('/documents', { params });
-      if (Array.isArray(res.data)) return res.data;
+      if (Array.isArray(res.data)) {
+        // Cache unfiltered vault list so pages render real data instantly on revisit
+        if (!params.search && (!params.type || params.type === 'all') && !params.member) {
+          try {
+            localStorage.setItem('medisage_documents', JSON.stringify(res.data));
+          } catch {
+            // ignore quota errors
+          }
+        }
+        return res.data;
+      }
     } catch {
       // Fallback only when offline/unreachable
     }
@@ -137,6 +151,14 @@ export const documentService = {
       const res = await api.post('/documents/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
+      if (res.data && res.data._id) {
+        try {
+          const existing = getLocalDocs().filter((d) => d._id !== res.data._id);
+          localStorage.setItem('medisage_documents', JSON.stringify([res.data, ...existing]));
+        } catch {
+          // ignore quota errors
+        }
+      }
       return res.data;
     } catch {
       // Create local entry
@@ -226,9 +248,7 @@ export const authService = {
     try {
       const res = await api.post('/auth/login', { email, password });
       if (res.data && res.data.token) {
-        // Session cookie was set by the server (httpOnly). Clear any stale
-        // Bearer token so it never overrides the fresh cookie.
-        localStorage.removeItem('medisage_token');
+        localStorage.setItem('medisage_token', res.data.token);
         localStorage.setItem('medisage_user', JSON.stringify(res.data.user));
         return res.data;
       }
@@ -242,7 +262,7 @@ export const authService = {
     try {
       const res = await api.post('/auth/register', data);
       if (res.data && res.data.token) {
-        localStorage.removeItem('medisage_token');
+        localStorage.setItem('medisage_token', res.data.token);
         localStorage.setItem('medisage_user', JSON.stringify(res.data.user));
         return res.data;
       }
@@ -256,7 +276,7 @@ export const authService = {
     try {
       const res = await api.post('/auth/google', googleData);
       if (res.data && res.data.token) {
-        localStorage.removeItem('medisage_token');
+        localStorage.setItem('medisage_token', res.data.token);
         localStorage.setItem('medisage_user', JSON.stringify(res.data.user));
         return res.data;
       }
@@ -293,7 +313,7 @@ export const authService = {
     try {
       const res = await api.post('/auth/apple', appleData);
       if (res.data && res.data.token) {
-        localStorage.removeItem('medisage_token');
+        localStorage.setItem('medisage_token', res.data.token);
         localStorage.setItem('medisage_user', JSON.stringify(res.data.user));
         return res.data;
       }
@@ -332,7 +352,7 @@ export const authService = {
     try {
       const res = await api.post('/auth/passkey/login/verify', { challengeId, response });
       if (res.data && res.data.token) {
-        localStorage.removeItem('medisage_token');
+        localStorage.setItem('medisage_token', res.data.token);
         localStorage.setItem('medisage_user', JSON.stringify(res.data.user));
         return res.data;
       }

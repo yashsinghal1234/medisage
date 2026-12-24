@@ -25,59 +25,92 @@ const EmergencyBarcode = ({ value = 'MEDISAGE', height = 56 }) => {
 };
 
 // Crisp SVG QR Code generator for emergency triage scanning
-const EmergencyQRCode = ({ value, size = 140 }) => {
+const EmergencyQRCode = ({ value, size = 140, transparent = false, fgColor = '#000000', accentColor = '#b91c1c', rounded = false }) => {
   // 21x21 standard QR grid simulation with finder patterns and clinical payload data
-  const finderPattern = (startX, startY) => (
+  const classicFinderPattern = (startX, startY) => (
     <g>
-      <rect x={startX} y={startY} width="7" height="7" fill="#000" />
+      <rect x={startX} y={startY} width="7" height="7" fill={fgColor} />
       <rect x={startX + 1} y={startY + 1} width="5" height="5" fill="#fff" />
-      <rect x={startX + 2} y={startY + 2} width="3" height="3" fill="#000" />
+      <rect x={startX + 2} y={startY + 2} width="3" height="3" fill={fgColor} />
     </g>
   );
 
+  const drawFinder = rounded ? (x, y) => (
+    <g>
+      <rect x={x + 0.45} y={y + 0.45} width="6.1" height="6.1" rx="1.25" fill="none" stroke={fgColor} strokeWidth="0.95" />
+      <rect x={x + 2} y={y + 2} width="3" height="3" rx="0.65" fill={fgColor} />
+    </g>
+  ) : classicFinderPattern;
+
+  const r = rounded ? '0.28' : '0';
+
   return (
     <svg width={size} height={size} viewBox="0 0 25 25" style={{ display: 'block' }}>
-      <rect width="25" height="25" fill="#ffffff" rx="2" />
-      {finderPattern(2, 2)}
-      {finderPattern(16, 2)}
-      {finderPattern(2, 16)}
+      {!transparent && <rect width="25" height="25" fill="#ffffff" rx="2" />}
+      {drawFinder(2, 2)}
+      {drawFinder(16, 2)}
+      {drawFinder(2, 16)}
 
       {/* Timing and alignment patterns */}
-      <line x1="9" y1="5" x2="15" y2="5" stroke="#000" strokeWidth="1" strokeDasharray="1 1" />
-      <line x1="5" y1="9" x2="5" y2="15" stroke="#000" strokeWidth="1" strokeDasharray="1 1" />
+      <line x1="9" y1="5" x2="15" y2="5" stroke={fgColor} strokeWidth="1" strokeDasharray="1 1" />
+      <line x1="5" y1="9" x2="5" y2="15" stroke={fgColor} strokeWidth="1" strokeDasharray="1 1" />
 
       {/* Deterministic QR Data Bits */}
-      <rect x="10" y="2" width="1" height="1" fill="#000" />
-      <rect x="12" y="3" width="1" height="1" fill="#000" />
-      <rect x="14" y="2" width="1" height="1" fill="#000" />
-      <rect x="10" y="7" width="2" height="1" fill="#000" />
-      <rect x="13" y="7" width="1" height="2" fill="#000" />
+      <rect x="10" y="2" width="1" height="1" rx={r} fill={fgColor} />
+      <rect x="12" y="3" width="1" height="1" rx={r} fill={fgColor} />
+      <rect x="14" y="2" width="1" height="1" rx={r} fill={fgColor} />
+      <rect x="10" y="7" width="2" height="1" rx={r} fill={fgColor} />
+      <rect x="13" y="7" width="1" height="2" rx={r} fill={fgColor} />
 
-      <rect x="9" y="10" width="1" height="2" fill="#000" />
-      <rect x="11" y="11" width="2" height="1" fill="#000" />
-      <rect x="14" y="10" width="1" height="1" fill="#000" />
-      <rect x="16" y="11" width="2" height="1" fill="#000" />
-      <rect x="19" y="10" width="1" height="2" fill="#000" />
+      <rect x="9" y="10" width="1" height="2" rx={r} fill={fgColor} />
+      <rect x="11" y="11" width="2" height="1" rx={r} fill={fgColor} />
+      <rect x="14" y="10" width="1" height="1" rx={r} fill={fgColor} />
+      <rect x="16" y="11" width="2" height="1" rx={r} fill={fgColor} />
+      <rect x="19" y="10" width="1" height="2" rx={r} fill={fgColor} />
 
-      <rect x="10" y="13" width="2" height="1" fill="#000" />
-      <rect x="13" y="14" width="1" height="1" fill="#000" />
-      <rect x="15" y="13" width="2" height="1" fill="#000" />
+      <rect x="10" y="13" width="2" height="1" rx={r} fill={fgColor} />
+      <rect x="13" y="14" width="1" height="1" rx={r} fill={fgColor} />
+      <rect x="15" y="13" width="2" height="1" rx={r} fill={fgColor} />
 
-      <rect x="10" y="16" width="1" height="1" fill="#000" />
-      <rect x="12" y="17" width="2" height="1" fill="#000" />
-      <rect x="15" y="16" width="1" height="2" fill="#000" />
-      <rect x="17" y="17" width="2" height="1" fill="#000" />
-      <rect x="20" y="16" width="1" height="2" fill="#000" />
+      <rect x="10" y="16" width="1" height="1" rx={r} fill={fgColor} />
+      <rect x="12" y="17" width="2" height="1" rx={r} fill={fgColor} />
+      <rect x="15" y="16" width="1" height="2" rx={r} fill={fgColor} />
+      <rect x="17" y="17" width="2" height="1" rx={r} fill={fgColor} />
+      <rect x="20" y="16" width="1" height="2" rx={r} fill={fgColor} />
 
-      <rect x="10" y="19" width="2" height="1" fill="#000" />
-      <rect x="13" y="20" width="1" height="1" fill="#000" />
-      <rect x="15" y="19" width="2" height="1" fill="#000" />
-      <rect x="18" y="20" width="1" height="2" fill="#000" />
+      <rect x="10" y="19" width="2" height="1" rx={r} fill={fgColor} />
+      <rect x="13" y="20" width="1" height="1" rx={r} fill={fgColor} />
+      <rect x="15" y="19" width="2" height="1" rx={r} fill={fgColor} />
+      <rect x="18" y="20" width="1" height="2" rx={r} fill={fgColor} />
+
+      {/* Extra edge density dots for poster look */}
+      {rounded && (
+        <>
+          <rect x="11" y="5" width="1" height="1" rx={r} fill={fgColor} />
+          <rect x="13" y="4" width="1" height="1" rx={r} fill={fgColor} />
+          <rect x="18" y="13" width="2" height="1" rx={r} fill={fgColor} />
+          <rect x="21" y="11" width="1" height="2" rx={r} fill={fgColor} />
+          <rect x="20" y="20" width="2" height="1" rx={r} fill={fgColor} />
+          <rect x="17" y="21" width="1" height="1" rx={r} fill={fgColor} />
+          <rect x="11" y="21" width="2" height="1" rx={r} fill={fgColor} />
+          <rect x="21" y="18" width="1" height="1" rx={r} fill={fgColor} />
+        </>
+      )}
 
       {/* Center Medical Emblem */}
-      <circle cx="12.5" cy="12.5" r="2.2" fill="#b91c1c" />
-      <line x1="12.5" y1="11.2" x2="12.5" y2="13.8" stroke="#fff" strokeWidth="0.8" strokeLinecap="round" />
-      <line x1="11.2" y1="12.5" x2="13.8" y2="12.5" stroke="#fff" strokeWidth="0.8" strokeLinecap="round" />
+      {rounded ? (
+        <g>
+          <rect x="10.4" y="10.4" width="4.2" height="4.2" rx="1" fill="#ff4500" />
+          <line x1="12.5" y1="11.2" x2="12.5" y2="13.8" stroke={fgColor} strokeWidth="0.95" strokeLinecap="round" />
+          <line x1="11.2" y1="12.5" x2="13.8" y2="12.5" stroke={fgColor} strokeWidth="0.95" strokeLinecap="round" />
+        </g>
+      ) : (
+        <>
+          <circle cx="12.5" cy="12.5" r="2.2" fill={accentColor} />
+          <line x1="12.5" y1="11.2" x2="12.5" y2="13.8" stroke="#fff" strokeWidth="0.8" strokeLinecap="round" />
+          <line x1="11.2" y1="12.5" x2="13.8" y2="12.5" stroke="#fff" strokeWidth="0.8" strokeLinecap="round" />
+        </>
+      )}
     </svg>
   );
 };
@@ -116,20 +149,176 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
     phone: '—',
   };
 
+  const generatePassCanvas = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 720;
+    canvas.height = 1040;
+    const ctx = canvas.getContext('2d');
+
+    // Royal blue background
+    const grad = ctx.createLinearGradient(0, 0, 0, 1040);
+    grad.addColorStop(0, '#0b45d6');
+    grad.addColorStop(1, '#5b8ef4');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 720, 1040);
+
+    // White rounded ticket card
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(56, 80, 608, 860, 40);
+    ctx.fill();
+
+    // Medical blue-teal gradient banner
+    const bg = ctx.createLinearGradient(80, 104, 640, 290);
+    bg.addColorStop(0, '#0b3954');
+    bg.addColorStop(0.55, '#0b45d6');
+    bg.addColorStop(1, '#0e7490');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.roundRect(80, 104, 560, 190, 28);
+    ctx.fill();
+
+    // ECG heartbeat pulse line
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(80, 212);
+    ctx.lineTo(220, 212);
+    ctx.lineTo(245, 162);
+    ctx.lineTo(272, 260);
+    ctx.lineTo(298, 148);
+    ctx.lineTo(324, 240);
+    ctx.lineTo(348, 212);
+    ctx.lineTo(440, 212);
+    ctx.lineTo(458, 190);
+    ctx.lineTo(476, 226);
+    ctx.lineTo(492, 212);
+    ctx.lineTo(640, 212);
+    ctx.stroke();
+
+    // Top badge + medical cross
+    ctx.fillStyle = 'rgba(15,23,42,0.48)';
+    ctx.beginPath();
+    ctx.roundRect(102, 124, 250, 38, 19);
+    ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(124, 143, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 17px sans-serif';
+    ctx.fillText('MEDISAGE · ICE PASS', 142, 149);
+
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(602, 143, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(598, 131, 8, 24);
+    ctx.fillRect(590, 139, 24, 8);
+
+    // Patient name
+    ctx.fillStyle = '#111111';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 42px sans-serif';
+    ctx.fillText(patientName, 360, 362);
+
+    // Dashed divider
+    ctx.strokeStyle = '#9fb8f5';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([12, 10]);
+    ctx.beginPath();
+    ctx.moveTo(96, 404);
+    ctx.lineTo(624, 404);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 2x2 grid
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#8a8f9c';
+    ctx.font = '22px sans-serif';
+    ctx.fillText('Blood Group', 100, 464);
+    ctx.fillText('Allergies', 100, 578);
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(bloodGroup, 100, 504);
+    ctx.fillStyle = allergies[0] === 'None recorded' ? '#111111' : '#b91c1c';
+    ctx.fillText(allergies.slice(0, 2).join(', '), 100, 618);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#8a8f9c';
+    ctx.font = '22px sans-serif';
+    ctx.fillText('Date of Birth', 620, 464);
+    ctx.fillText('ICE Contact', 620, 578);
+    ctx.fillStyle = '#111111';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(dob, 620, 504);
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(emergencyContact.name, 620, 616);
+    ctx.font = '22px sans-serif';
+    ctx.fillStyle = '#1570d6';
+    ctx.fillText(String(emergencyContact.phone || ''), 620, 650);
+
+    // Lower dashed divider
+    ctx.strokeStyle = '#9fb8f5';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([12, 10]);
+    ctx.beginPath();
+    ctx.moveTo(96, 696);
+    ctx.lineTo(624, 696);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Triage ID + barcode
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#8a8f9c';
+    ctx.font = '22px monospace';
+    ctx.fillText(triageId.slice(0, 24), 360, 742);
+
+    let bx = 110;
+    const seed = triageId;
+    ctx.fillStyle = '#0b0b0d';
+    for (let i = 0; i < 48 && bx < 606; i++) {
+      const code = seed.charCodeAt(i % seed.length) + i * 7;
+      const w = (code % 4) * 2 + 3;
+      ctx.fillRect(bx, 768, w, 120);
+      bx += w + ((code % 2) + 1) * 4;
+    }
+
+    return canvas;
+  };
+
   const handleSharePass = async () => {
     const id = user?._id || user?.id || 'vault';
     const url = `${window.location.origin}/ice/${id}`;
-    const text = `MediSage Emergency Pass — ${patientName} | Blood: ${bloodGroup} | Allergies: ${allergies.join(', ')} | ICE: ${emergencyContact.name} (${emergencyContact.phone})`;
+    const filename = `MediSage-ICE-Pass-${patientName.replace(/\s+/g, '_')}.png`;
+
     if (navigator.share) {
       try {
-        await navigator.share({ title: `${patientName} — ICE Pass`, text, url });
+        const canvas = generatePassCanvas();
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (blob) {
+          const file = new File([blob], filename, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: `${patientName} — MediSage ICE Pass`,
+              url,
+            });
+            return;
+          }
+        }
+        await navigator.share({ title: `${patientName} — MediSage ICE Pass`, url });
         return;
       } catch (err) {
         if (err?.name === 'AbortError') return;
       }
     }
+
     try {
-      await navigator.clipboard.writeText(`${text}\n${url}`);
+      await navigator.clipboard.writeText(url);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
     } catch {
@@ -139,107 +328,7 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
 
   const handleDownloadPass = () => {
     try {
-      const canvas = document.createElement('canvas');
-      canvas.width = 720;
-      canvas.height = 1040;
-      const ctx = canvas.getContext('2d');
-
-      // Royal blue background
-      const grad = ctx.createLinearGradient(0, 0, 0, 1040);
-      grad.addColorStop(0, '#0b45d6');
-      grad.addColorStop(1, '#5b8ef4');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 720, 1040);
-
-      // White rounded ticket card
-      ctx.fillStyle = '#ffffff';
-      const rx = 56, ry = 80, rw = 608, rh = 860, rad = 40;
-      ctx.beginPath();
-      ctx.roundRect(rx, ry, rw, rh, rad);
-      ctx.fill();
-
-      // Banner
-      const bg = ctx.createLinearGradient(80, 104, 640, 290);
-      bg.addColorStop(0, '#1d4ed8');
-      bg.addColorStop(0.5, '#ec4899');
-      bg.addColorStop(1, '#3b82f6');
-      ctx.fillStyle = bg;
-      ctx.beginPath();
-      ctx.roundRect(80, 104, 560, 190, 28);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 22px sans-serif';
-      ctx.fillText('EMERGENCY MEDICAL PASS', 110, 152);
-
-      // Patient name
-      ctx.fillStyle = '#111111';
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 42px sans-serif';
-      ctx.fillText(patientName, 360, 362);
-
-      // Dashed divider
-      ctx.strokeStyle = '#9fb8f5';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([12, 10]);
-      ctx.beginPath();
-      ctx.moveTo(96, 404);
-      ctx.lineTo(624, 404);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // 2x2 grid
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#8a8f9c';
-      ctx.font = '22px sans-serif';
-      ctx.fillText('Blood Group', 100, 464);
-      ctx.fillText('Allergies', 100, 578);
-      ctx.fillStyle = '#111111';
-      ctx.font = 'bold 30px sans-serif';
-      ctx.fillText(bloodGroup, 100, 504);
-      ctx.fillStyle = allergies[0] === 'None recorded' ? '#111111' : '#b91c1c';
-      ctx.fillText(allergies.slice(0, 2).join(', '), 100, 618);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#8a8f9c';
-      ctx.font = '22px sans-serif';
-      ctx.fillText('Date of Birth', 620, 464);
-      ctx.fillText('ICE Contact', 620, 578);
-      ctx.fillStyle = '#111111';
-      ctx.font = 'bold 30px sans-serif';
-      ctx.fillText(dob, 620, 504);
-      ctx.font = 'bold 26px sans-serif';
-      ctx.fillText(emergencyContact.name, 620, 616);
-      ctx.font = '22px sans-serif';
-      ctx.fillStyle = '#1570d6';
-      ctx.fillText(String(emergencyContact.phone || ''), 620, 650);
-
-      // Lower dashed divider
-      ctx.strokeStyle = '#9fb8f5';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([12, 10]);
-      ctx.beginPath();
-      ctx.moveTo(96, 696);
-      ctx.lineTo(624, 696);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Triage ID + barcode
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#8a8f9c';
-      ctx.font = '22px monospace';
-      ctx.fillText(triageId.slice(0, 24), 360, 742);
-
-      let bx = 110;
-      const seed = triageId;
-      ctx.fillStyle = '#0b0b0d';
-      for (let i = 0; i < 48 && bx < 606; i++) {
-        const code = seed.charCodeAt(i % seed.length) + i * 7;
-        const w = (code % 4) * 2 + 3;
-        ctx.fillRect(bx, 768, w, 120);
-        bx += w + ((code % 2) + 1) * 4;
-      }
-
+      const canvas = generatePassCanvas();
       const link = document.createElement('a');
       link.download = `MediSage-ICE-Pass-${patientName.replace(/\s+/g, '_')}.png`;
       link.href = canvas.toDataURL('image/png');
@@ -277,6 +366,7 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
       if (slideX < max - threshold) {
         setShowQrOnTicket(false);
         setSlideX(0);
+        navigator.vibrate?.(18);
       } else {
         setSlideX(max);
       }
@@ -284,6 +374,7 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
       if (slideX > threshold) {
         setShowQrOnTicket(true);
         setSlideX(max);
+        navigator.vibrate?.(18);
       } else {
         setSlideX(0);
       }
@@ -369,35 +460,99 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
           </div>
 
           {/* Perforated Ticket Card — flips whole card between Ticket and Full QR */}
+          <div
+            style={{
+              perspective: '1000px',
+              transform: isDragging
+                ? `perspective(1000px) rotateY(${((slideX / (sliderTrackRef.current?.offsetWidth || 260)) * (showQrOnTicket ? -14 : 14))}deg) scale(${0.98 + (isDragging ? 0.01 : 0)})`
+                : 'perspective(1000px) rotateY(0deg) scale(1)',
+              transition: isDragging ? 'none' : 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+          >
           {showQrOnTicket ? (
             <div
               style={{
-                backgroundColor: '#ffffff',
-                borderRadius: '26px',
-                padding: '28px 20px 26px',
-                boxShadow: '0 20px 48px rgba(7, 32, 110, 0.35)',
-                color: '#111111',
-                textAlign: 'center',
+                background: 'linear-gradient(165deg, #ff5400 0%, #ff4500 55%, #ff3600 100%)',
+                borderRadius: '28px',
+                padding: '22px 20px 22px',
+                boxShadow: '0 24px 52px rgba(255, 69, 0, 0.42)',
+                color: '#0a0a0a',
                 display: 'flex',
                 flexDirection: 'column',
-                alignItems: 'center',
-                gap: '14px',
+                justifyContent: 'space-between',
+                minHeight: '460px',
+                position: 'relative',
+                overflow: 'hidden',
               }}
             >
-              <span style={{ backgroundColor: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', padding: '5px 12px', borderRadius: '999px' }}>
-                EMERGENCY MEDICAL ID
-              </span>
-              <div style={{ fontSize: '22px', fontWeight: 800, color: '#111111', letterSpacing: '-0.02em' }}>
-                {patientName}
+              {/* Bold Poster Header */}
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '6px',
+                    fontWeight: 900,
+                    fontSize: '28px',
+                    lineHeight: 0.98,
+                    letterSpacing: '-0.04em',
+                    textTransform: 'uppercase',
+                    color: '#0a0a0a',
+                  }}
+                >
+                  <span>ICE</span>
+                  <span style={{ fontSize: '15px', fontWeight: 900, border: '2.5px solid #0a0a0a', borderRadius: '6px', padding: '1px 5px', lineHeight: 1.05, transform: 'translateY(-1px)' }}>
+                    +
+                  </span>
+                  <span>MEDICAL</span>
+                  <span>ID</span>
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginTop: '10px',
+                    fontSize: '11.5px',
+                    fontWeight: 800,
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
+                    color: 'rgba(10, 10, 10, 0.85)',
+                  }}
+                >
+                  <span>BLOOD · {bloodGroup}</span>
+                  <span>24/7 EMERGENCY</span>
+                </div>
               </div>
-              <div style={{ padding: '14px', borderRadius: '20px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                <EmergencyQRCode value={triageId} size={220} />
+
+              {/* Oversized High-Contrast Black QR Directly on Orange-Red Card */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '22px 0',
+                }}
+              >
+                <EmergencyQRCode
+                  value={triageId}
+                  size={250}
+                  transparent
+                  fgColor="#0a0a0a"
+                  rounded
+                />
               </div>
-              <div style={{ fontSize: '12px', color: '#64748b', fontFamily: 'monospace' }}>
-                {shortTriageId}
-              </div>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: '#111111' }}>
-                Blood: <span style={{ color: '#b91c1c' }}>{bloodGroup}</span>
+
+              {/* Bottom Left Patient Identity */}
+              <div>
+                <div style={{ fontSize: '16px', fontWeight: 800, color: '#0a0a0a', letterSpacing: '-0.015em', lineHeight: 1.2 }}>
+                  {patientName}
+                </div>
+                <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'rgba(10, 10, 10, 0.72)', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {user?.email || (emergencyContact?.phone && emergencyContact.phone !== '—' ? emergencyContact.phone : shortTriageId)}
+                </div>
               </div>
             </div>
           ) : (
@@ -546,6 +701,7 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
               </div>
             </div>
           )}
+          </div>
 
           {/* Bottom Floating Controls: Download + Slide to Toggle QR */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '14px' }}>
@@ -590,6 +746,20 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
                 overflow: 'hidden',
               }}
             >
+              {/* Dynamic lime-yellow progress trail while sliding */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: `${slideX + 44}px`,
+                  background: 'linear-gradient(90deg, rgba(221,249,87,0.28) 0%, rgba(221,249,87,0.55) 100%)',
+                  borderRadius: '999px',
+                  transition: isDragging ? 'none' : 'width 0.22s ease',
+                  pointerEvents: 'none',
+                }}
+              />
               <span style={{ fontSize: '14px', fontWeight: 600, color: '#ffffff', pointerEvents: 'none', paddingLeft: showQrOnTicket ? 0 : '32px', paddingRight: showQrOnTicket ? '32px' : 0 }}>
                 {showQrOnTicket ? 'Slide for Ticket' : 'Show QR Code'}
               </span>

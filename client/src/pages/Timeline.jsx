@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext';
 
 export const Timeline = () => {
   const { activeMemberId, isViewingDependent } = useAuth();
-  const [documents, setDocuments] = useState([]);
+  const [documents, setDocuments] = useState(() => documentService.getCached());
   const [loading, setLoading] = useState(true);
   const [provenanceOpen, setProvenanceOpen] = useState(false);
 
