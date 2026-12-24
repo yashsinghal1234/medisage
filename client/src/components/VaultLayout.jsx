@@ -72,7 +72,7 @@ export const VaultLayout = ({
   };
 
   return (
-    <div style={{ backgroundColor: '#f3f6f2', minHeight: '100svh', display: 'flex' }}>
+    <div style={{ backgroundColor: '#f3f6f2', minHeight: '100dvh', display: 'flex' }}>
       <VaultSidebar
         selectedType={selectedType}
         onSelectType={onSelectType}
