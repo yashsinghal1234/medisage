@@ -257,7 +257,7 @@ export const AIInsights = () => {
             minHeight: 'calc(100dvh - 80px)',
             display: 'flex',
             flexDirection: 'column',
-            padding: '18px 18px calc(265px + env(safe-area-inset-bottom, 0px))',
+            padding: '18px 18px calc(180px + env(safe-area-inset-bottom, 0px))',
             color: '#161616',
             fontFamily: 'var(--font-sans)',
             boxSizing: 'border-box',
@@ -594,21 +594,8 @@ export const AIInsights = () => {
             )}
           </div>
 
-          {/* Fixed Bottom Composer Stack: Suggestion Chips + Attached Chip + Input + Disclaimer */}
-          <div
-            style={{
-              position: 'fixed',
-              left: 0,
-              right: 0,
-              bottom: 'calc(80px + env(safe-area-inset-bottom, 0px))',
-              zIndex: 90,
-              padding: '10px 16px 6px',
-              background: 'linear-gradient(180deg, rgba(251,248,242,0) 0%, rgba(251,248,242,0.96) 24%, #fbf8f2 100%)',
-              boxSizing: 'border-box',
-            }}
-          >
-            {/* Suggestion Chips */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', marginBottom: '10px' }}>
+          {/* Suggestion Chips (in normal flow, not fixed) */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '14px', marginBottom: '12px' }}>
             {['Help me make a checklist', 'Find my insurance card'].map((p, i) => (
               <button
                 key={i}
@@ -635,6 +622,20 @@ export const AIInsights = () => {
               </button>
             ))}
           </div>
+
+          {/* Fixed Bottom Input Bar + Disclaimer */}
+          <div
+            style={{
+              position: 'fixed',
+              left: 0,
+              right: 0,
+              bottom: 'calc(80px + env(safe-area-inset-bottom, 0px))',
+              zIndex: 90,
+              padding: '8px 16px 6px',
+              background: 'linear-gradient(180deg, rgba(251,248,242,0) 0%, rgba(251,248,242,0.96) 28%, #fbf8f2 100%)',
+              boxSizing: 'border-box',
+            }}
+          >
 
           {/* Attached Document Chip */}
           {attachedDoc && (
