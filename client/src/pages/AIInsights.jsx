@@ -257,7 +257,7 @@ export const AIInsights = () => {
             minHeight: 'calc(100dvh - 80px)',
             display: 'flex',
             flexDirection: 'column',
-            padding: '18px 18px calc(108px + env(safe-area-inset-bottom, 0px))',
+            padding: '18px 18px calc(156px + env(safe-area-inset-bottom, 0px))',
             color: '#161616',
             fontFamily: 'var(--font-sans)',
             boxSizing: 'border-box',
@@ -656,13 +656,18 @@ export const AIInsights = () => {
             </div>
           )}
 
-          {/* Input Bar */}
+          {/* Fixed Input Bar docked cleanly above the mobile bottom nav bar */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               sendPrompt(inputMsg);
             }}
             style={{
+              position: 'fixed',
+              left: '16px',
+              right: '16px',
+              bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))',
+              zIndex: 90,
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
@@ -670,6 +675,7 @@ export const AIInsights = () => {
               border: '1px solid #e2dcd0',
               borderRadius: '26px',
               padding: '7px 7px 7px 14px',
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08)',
             }}
           >
             <button
