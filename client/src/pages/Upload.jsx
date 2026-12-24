@@ -9,6 +9,7 @@ import {
 import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge, PrimaryButton } from '../components/PillBadge';
 import { documentService } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 // Curated clinical intake presets for testing
 const INTAKE_PRESETS = [
@@ -83,6 +84,7 @@ export const Upload = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [hoveredEntityId, setHoveredEntityId] = useState(null);
   const [showAdvancedEdit, setShowAdvancedEdit] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   const [formData, setFormData] = useState({
     title: INTAKE_PRESETS[0].title,
@@ -193,6 +195,7 @@ export const Upload = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setUploadError('');
     setSubmitting(true);
     try {
       const data = new FormData();
@@ -213,10 +216,10 @@ export const Upload = () => {
       }
 
       await documentService.upload(data);
-      navigate('/dashboard');
+      navigate('/scans');
     } catch (err) {
       console.error('Upload failed:', err);
-      navigate('/dashboard');
+      setUploadError(err?.response?.data?.error || err?.message || 'Upload failed. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -281,7 +284,7 @@ export const Upload = () => {
               <input
                 type="file"
                 onChange={handleFileChange}
-                accept=".pdf,.png,.jpg,.jpeg,.dcm"
+                accept="application/pdf,image/*,.pdf,.png,.jpg,.jpeg,.dcm"
                 style={{ display: 'none' }}
               />
               <div
@@ -429,7 +432,13 @@ export const Upload = () => {
             </div>
           </div>
 
-          {/* Bottom Back / Next Pill Buttons */}
+          {uploadError && (
+            <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', borderRadius: '14px', padding: '10px 14px', fontSize: '13px', fontWeight: 500, marginBottom: '12px' }}>
+              {uploadError}
+            </div>
+          )}
+
+          {/* Bottom Back / Upload Pill Buttons */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <button
               type="button"
@@ -462,7 +471,7 @@ export const Upload = () => {
                 opacity: submitting ? 0.7 : 1,
               }}
             >
-              {submitting ? 'Uploading...' : 'Next'}
+              {submitting ? 'Uploading...' : 'Upload'}
             </button>
           </div>
         </form>

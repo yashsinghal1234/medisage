@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   X, AlertOctagon, PhoneCall, Heart, ShieldAlert, 
   Download, Printer, QrCode, CheckCircle2, Copy, Check, 
@@ -86,6 +86,10 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
   const [activeView, setActiveView] = useState('pass'); // 'pass' | 'wallet'
   const [copiedLink, setCopiedLink] = useState(false);
   const [showQrOnTicket, setShowQrOnTicket] = useState(false);
+  const [slideX, setSlideX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const sliderTrackRef = useRef(null);
+  const dragStartXRef = useRef(0);
 
   if (!isOpen) return null;
 
@@ -110,6 +114,180 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
     specialty: 'Update via uploaded records',
     facility: 'MediSage Clinical Vault',
     phone: '—',
+  };
+
+  const handleSharePass = async () => {
+    const id = user?._id || user?.id || 'vault';
+    const url = `${window.location.origin}/ice/${id}`;
+    const text = `MediSage Emergency Pass — ${patientName} | Blood: ${bloodGroup} | Allergies: ${allergies.join(', ')} | ICE: ${emergencyContact.name} (${emergencyContact.phone})`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${patientName} — ICE Pass`, text, url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleDownloadPass = () => {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 720;
+      canvas.height = 1040;
+      const ctx = canvas.getContext('2d');
+
+      // Royal blue background
+      const grad = ctx.createLinearGradient(0, 0, 0, 1040);
+      grad.addColorStop(0, '#0b45d6');
+      grad.addColorStop(1, '#5b8ef4');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 720, 1040);
+
+      // White rounded ticket card
+      ctx.fillStyle = '#ffffff';
+      const rx = 56, ry = 80, rw = 608, rh = 860, rad = 40;
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, rw, rh, rad);
+      ctx.fill();
+
+      // Banner
+      const bg = ctx.createLinearGradient(80, 104, 640, 290);
+      bg.addColorStop(0, '#1d4ed8');
+      bg.addColorStop(0.5, '#ec4899');
+      bg.addColorStop(1, '#3b82f6');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(80, 104, 560, 190, 28);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText('EMERGENCY MEDICAL PASS', 110, 152);
+
+      // Patient name
+      ctx.fillStyle = '#111111';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.fillText(patientName, 360, 362);
+
+      // Dashed divider
+      ctx.strokeStyle = '#9fb8f5';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath();
+      ctx.moveTo(96, 404);
+      ctx.lineTo(624, 404);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 2x2 grid
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#8a8f9c';
+      ctx.font = '22px sans-serif';
+      ctx.fillText('Blood Group', 100, 464);
+      ctx.fillText('Allergies', 100, 578);
+      ctx.fillStyle = '#111111';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText(bloodGroup, 100, 504);
+      ctx.fillStyle = allergies[0] === 'None recorded' ? '#111111' : '#b91c1c';
+      ctx.fillText(allergies.slice(0, 2).join(', '), 100, 618);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#8a8f9c';
+      ctx.font = '22px sans-serif';
+      ctx.fillText('Date of Birth', 620, 464);
+      ctx.fillText('ICE Contact', 620, 578);
+      ctx.fillStyle = '#111111';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText(dob, 620, 504);
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText(emergencyContact.name, 620, 616);
+      ctx.font = '22px sans-serif';
+      ctx.fillStyle = '#1570d6';
+      ctx.fillText(String(emergencyContact.phone || ''), 620, 650);
+
+      // Lower dashed divider
+      ctx.strokeStyle = '#9fb8f5';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath();
+      ctx.moveTo(96, 696);
+      ctx.lineTo(624, 696);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Triage ID + barcode
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#8a8f9c';
+      ctx.font = '22px monospace';
+      ctx.fillText(triageId.slice(0, 24), 360, 742);
+
+      let bx = 110;
+      const seed = triageId;
+      ctx.fillStyle = '#0b0b0d';
+      for (let i = 0; i < 48 && bx < 606; i++) {
+        const code = seed.charCodeAt(i % seed.length) + i * 7;
+        const w = (code % 4) * 2 + 3;
+        ctx.fillRect(bx, 768, w, 120);
+        bx += w + ((code % 2) + 1) * 4;
+      }
+
+      const link = document.createElement('a');
+      link.download = `MediSage-ICE-Pass-${patientName.replace(/\s+/g, '_')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch {
+      window.print();
+    }
+  };
+
+  const getMaxSlide = () => {
+    const w = sliderTrackRef.current?.offsetWidth || 260;
+    return Math.max(0, w - 48);
+  };
+
+  const handleSliderDown = (e) => {
+    setIsDragging(true);
+    dragStartXRef.current = e.clientX;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const handleSliderMove = (e) => {
+    if (!isDragging) return;
+    const max = getMaxSlide();
+    const base = showQrOnTicket ? max : 0;
+    const next = Math.max(0, Math.min(max, base + (e.clientX - dragStartXRef.current)));
+    setSlideX(next);
+  };
+
+  const handleSliderUp = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    const max = getMaxSlide();
+    const threshold = max * 0.45;
+    if (showQrOnTicket) {
+      if (slideX < max - threshold) {
+        setShowQrOnTicket(false);
+        setSlideX(0);
+      } else {
+        setSlideX(max);
+      }
+    } else {
+      if (slideX > threshold) {
+        setShowQrOnTicket(true);
+        setSlideX(max);
+      } else {
+        setSlideX(0);
+      }
+    }
   };
 
   const handleCopyTriageLink = () => {
@@ -171,7 +349,7 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
             </span>
             <button
               type="button"
-              onClick={handleCopyTriageLink}
+              onClick={handleSharePass}
               aria-label="Share emergency pass"
               style={{
                 width: '40px',
@@ -190,104 +368,131 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
             </button>
           </div>
 
-          {/* Perforated Ticket Card */}
-          <div
-            style={{
-              position: 'relative',
-              backgroundColor: '#ffffff',
-              borderRadius: '26px',
-              padding: '10px 10px 20px',
-              boxShadow: '0 20px 48px rgba(7, 32, 110, 0.35)',
-              color: '#111111',
-            }}
-          >
-            {/* Abstract vibrant capsule banner */}
+          {/* Perforated Ticket Card — flips whole card between Ticket and Full QR */}
+          {showQrOnTicket ? (
             <div
               style={{
-                height: '132px',
-                borderRadius: '18px',
-                overflow: 'hidden',
-                background: 'linear-gradient(135deg, #1d4ed8 0%, #3b82f6 50%, #60a5fa 100%)',
-                position: 'relative',
+                backgroundColor: '#ffffff',
+                borderRadius: '26px',
+                padding: '28px 20px 26px',
+                boxShadow: '0 20px 48px rgba(7, 32, 110, 0.35)',
+                color: '#111111',
+                textAlign: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '14px',
               }}
             >
-              <div style={{ position: 'absolute', left: '-6%', top: '-12%', width: '48px', height: '140px', borderRadius: '999px', transform: 'rotate(24deg)', background: 'linear-gradient(180deg, #ff3e7f, #ff8f6b, #2563eb)' }} />
-              <div style={{ position: 'absolute', left: '16%', top: '-20%', width: '56px', height: '160px', borderRadius: '999px', transform: 'rotate(24deg)', background: 'linear-gradient(180deg, #f472b6, #93c5fd, #1d4ed8)' }} />
-              <div style={{ position: 'absolute', left: '42%', top: '-10%', width: '68px', height: '150px', borderRadius: '999px', transform: 'rotate(20deg)', background: 'linear-gradient(180deg, #2563eb, #60a5fa, #ff6b9d)' }} />
-              <div style={{ position: 'absolute', left: '68%', top: '12%', width: '52px', height: '130px', borderRadius: '999px', transform: 'rotate(22deg)', background: 'linear-gradient(180deg, #34d399, #fbbf24, #ff4d7d)' }} />
-              <div style={{ position: 'absolute', left: '84%', top: '-16%', width: '48px', height: '150px', borderRadius: '999px', transform: 'rotate(24deg)', background: 'linear-gradient(180deg, #f43f5e, #60a5fa, #2563eb)' }} />
-              <span style={{ position: 'absolute', top: '10px', left: '12px', backgroundColor: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(6px)', color: '#fff', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', padding: '4px 9px', borderRadius: '999px' }}>
-                EMERGENCY MEDICAL
+              <span style={{ backgroundColor: '#e8efff', color: '#0b45d6', fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', padding: '5px 12px', borderRadius: '999px' }}>
+                EMERGENCY SCAN CODE
               </span>
-            </div>
-
-            {/* Patient Name */}
-            <div style={{ textAlign: 'center', fontSize: '21px', fontWeight: 800, color: '#111111', margin: '14px 12px 12px', letterSpacing: '-0.02em' }}>
-              {patientName}
-            </div>
-
-            {/* Dashed Divider + Side Notches */}
-            <div style={{ position: 'relative', borderTop: '1.5px dashed #9fb8f5', margin: '0 6px 14px' }}>
-              <div style={{ position: 'absolute', left: '-22px', top: '-11px', width: '20px', height: '20px', borderRadius: '999px', backgroundColor: '#2c64e4' }} />
-              <div style={{ position: 'absolute', right: '-22px', top: '-11px', width: '20px', height: '20px', borderRadius: '999px', backgroundColor: '#2c64e4' }} />
-            </div>
-
-            {/* 2x2 Details Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px 12px', padding: '0 14px 14px' }}>
-              <div>
-                <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '2px' }}>Blood Group</div>
-                <div style={{ fontSize: '14.5px', fontWeight: 700, color: '#111111' }}>{bloodGroup}</div>
+              <div style={{ fontSize: '22px', fontWeight: 800, color: '#111111', letterSpacing: '-0.02em' }}>
+                {patientName}
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '2px' }}>Date of Birth</div>
-                <div style={{ fontSize: '14.5px', fontWeight: 700, color: '#111111' }}>{dob}</div>
+              <div style={{ padding: '14px', borderRadius: '20px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                <EmergencyQRCode value={triageId} size={220} />
               </div>
-              <div>
-                <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '2px' }}>Allergies</div>
-                <div style={{ fontSize: '13.5px', fontWeight: 700, color: allergies[0] === 'None recorded' ? '#111111' : '#b91c1c' }}>
-                  {allergies.slice(0, 2).join(', ')}
-                </div>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '2px' }}>ICE Contact</div>
-                <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#111111' }}>
-                  {emergencyContact.name}
-                </div>
-                {emergencyContact.phone && emergencyContact.phone !== '—' && (
-                  <a href={`tel:${emergencyContact.phone}`} style={{ fontSize: '11.5px', color: '#1570d6', textDecoration: 'none', fontWeight: 600 }}>
-                    {emergencyContact.phone}
-                  </a>
-                )}
-              </div>
-            </div>
-
-            {/* Dashed Divider + Lower Side Notches */}
-            <div style={{ position: 'relative', borderTop: '1.5px dashed #9fb8f5', margin: '0 6px 14px' }}>
-              <div style={{ position: 'absolute', left: '-22px', top: '-11px', width: '20px', height: '20px', borderRadius: '999px', backgroundColor: '#487cee' }} />
-              <div style={{ position: 'absolute', right: '-22px', top: '-11px', width: '20px', height: '20px', borderRadius: '999px', backgroundColor: '#487cee' }} />
-            </div>
-
-            {/* Triage Code + Barcode / QR Toggle */}
-            <div style={{ padding: '0 16px', textAlign: 'center' }}>
-              <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '10px', fontFamily: 'monospace' }}>
+              <div style={{ fontSize: '12px', color: '#64748b', fontFamily: 'monospace' }}>
                 {shortTriageId}
               </div>
-              {showQrOnTicket ? (
-                <div style={{ display: 'flex', justifyContent: 'center', padding: '4px 0' }}>
-                  <EmergencyQRCode value={triageId} size={126} />
-                </div>
-              ) : (
-                <EmergencyBarcode value={triageId} height={60} />
-              )}
+              <div style={{ fontSize: '13px', fontWeight: 600, color: '#111111' }}>
+                Blood: <span style={{ color: '#b91c1c' }}>{bloodGroup}</span>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div
+              style={{
+                position: 'relative',
+                backgroundColor: '#ffffff',
+                borderRadius: '26px',
+                padding: '10px 10px 20px',
+                boxShadow: '0 20px 48px rgba(7, 32, 110, 0.35)',
+                color: '#111111',
+              }}
+            >
+              {/* Abstract vibrant capsule banner */}
+              <div
+                style={{
+                  height: '132px',
+                  borderRadius: '18px',
+                  overflow: 'hidden',
+                  background: 'linear-gradient(135deg, #1d4ed8 0%, #3b82f6 50%, #60a5fa 100%)',
+                  position: 'relative',
+                }}
+              >
+                <div style={{ position: 'absolute', left: '-6%', top: '-12%', width: '48px', height: '140px', borderRadius: '999px', transform: 'rotate(24deg)', background: 'linear-gradient(180deg, #ff3e7f, #ff8f6b, #2563eb)' }} />
+                <div style={{ position: 'absolute', left: '16%', top: '-20%', width: '56px', height: '160px', borderRadius: '999px', transform: 'rotate(24deg)', background: 'linear-gradient(180deg, #f472b6, #93c5fd, #1d4ed8)' }} />
+                <div style={{ position: 'absolute', left: '42%', top: '-10%', width: '68px', height: '150px', borderRadius: '999px', transform: 'rotate(20deg)', background: 'linear-gradient(180deg, #2563eb, #60a5fa, #ff6b9d)' }} />
+                <div style={{ position: 'absolute', left: '68%', top: '12%', width: '52px', height: '130px', borderRadius: '999px', transform: 'rotate(22deg)', background: 'linear-gradient(180deg, #34d399, #fbbf24, #ff4d7d)' }} />
+                <div style={{ position: 'absolute', left: '84%', top: '-16%', width: '48px', height: '150px', borderRadius: '999px', transform: 'rotate(24deg)', background: 'linear-gradient(180deg, #f43f5e, #60a5fa, #2563eb)' }} />
+                <span style={{ position: 'absolute', top: '10px', left: '12px', backgroundColor: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(6px)', color: '#fff', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', padding: '4px 9px', borderRadius: '999px' }}>
+                  EMERGENCY MEDICAL
+                </span>
+              </div>
 
-          {/* Bottom Floating Controls */}
+              {/* Patient Name */}
+              <div style={{ textAlign: 'center', fontSize: '21px', fontWeight: 800, color: '#111111', margin: '14px 12px 12px', letterSpacing: '-0.02em' }}>
+                {patientName}
+              </div>
+
+              {/* Dashed Divider + Side Notches */}
+              <div style={{ position: 'relative', borderTop: '1.5px dashed #9fb8f5', margin: '0 6px 14px' }}>
+                <div style={{ position: 'absolute', left: '-22px', top: '-11px', width: '20px', height: '20px', borderRadius: '999px', backgroundColor: '#2c64e4' }} />
+                <div style={{ position: 'absolute', right: '-22px', top: '-11px', width: '20px', height: '20px', borderRadius: '999px', backgroundColor: '#2c64e4' }} />
+              </div>
+
+              {/* 2x2 Details Grid */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px 12px', padding: '0 14px 14px' }}>
+                <div>
+                  <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '2px' }}>Blood Group</div>
+                  <div style={{ fontSize: '14.5px', fontWeight: 700, color: '#111111' }}>{bloodGroup}</div>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '2px' }}>Date of Birth</div>
+                  <div style={{ fontSize: '14.5px', fontWeight: 700, color: '#111111' }}>{dob}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '2px' }}>Allergies</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: allergies[0] === 'None recorded' ? '#111111' : '#b91c1c' }}>
+                    {allergies.slice(0, 2).join(', ')}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '2px' }}>ICE Contact</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#111111' }}>
+                    {emergencyContact.name}
+                  </div>
+                  {emergencyContact.phone && emergencyContact.phone !== '—' && (
+                    <a href={`tel:${emergencyContact.phone}`} style={{ fontSize: '11.5px', color: '#1570d6', textDecoration: 'none', fontWeight: 600 }}>
+                      {emergencyContact.phone}
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              {/* Dashed Divider + Lower Side Notches */}
+              <div style={{ position: 'relative', borderTop: '1.5px dashed #9fb8f5', margin: '0 6px 14px' }}>
+                <div style={{ position: 'absolute', left: '-22px', top: '-11px', width: '20px', height: '20px', borderRadius: '999px', backgroundColor: '#487cee' }} />
+                <div style={{ position: 'absolute', right: '-22px', top: '-11px', width: '20px', height: '20px', borderRadius: '999px', backgroundColor: '#487cee' }} />
+              </div>
+
+              {/* Triage Code + Barcode */}
+              <div style={{ padding: '0 16px', textAlign: 'center' }}>
+                <div style={{ fontSize: '11.5px', color: '#8a8f9c', marginBottom: '10px', fontFamily: 'monospace' }}>
+                  {shortTriageId}
+                </div>
+                <EmergencyBarcode value={triageId} height={60} />
+              </div>
+            </div>
+          )}
+
+          {/* Bottom Floating Controls: Download + Slide to Toggle QR */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '14px' }}>
             <button
               type="button"
-              onClick={handlePrint}
-              aria-label="Download or print ICE card"
+              onClick={handleDownloadPass}
+              aria-label="Download ICE card"
               style={{
                 width: '48px',
                 height: '48px',
@@ -305,46 +510,73 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
               <Download size={19} />
             </button>
 
-            <button
-              type="button"
-              onClick={() => setShowQrOnTicket((v) => !v)}
+            <div
+              ref={sliderTrackRef}
+              onPointerMove={handleSliderMove}
+              onPointerUp={handleSliderUp}
+              onPointerCancel={handleSliderUp}
               style={{
+                position: 'relative',
                 flex: 1,
                 height: '48px',
                 borderRadius: '999px',
-                border: 'none',
-                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                backgroundColor: 'rgba(255, 255, 255, 0.22)',
                 backdropFilter: 'blur(8px)',
-                color: '#ffffff',
-                padding: '4px 16px 4px 4px',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between',
-                cursor: 'pointer',
-                fontFamily: 'var(--font-sans)',
+                justifyContent: 'center',
+                userSelect: 'none',
+                touchAction: 'none',
+                overflow: 'hidden',
               }}
             >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
-                <span
-                  style={{
-                    width: '40px',
-                    height: '40px',
-                    borderRadius: '999px',
-                    backgroundColor: '#ddf957',
-                    color: '#111111',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <QrCode size={18} />
-                </span>
-                <span style={{ fontSize: '14px', fontWeight: 600 }}>
-                  {showQrOnTicket ? 'Show Barcode' : 'Show QR Code'}
-                </span>
+              <span style={{ fontSize: '14px', fontWeight: 600, color: '#ffffff', pointerEvents: 'none', paddingLeft: showQrOnTicket ? 0 : '32px', paddingRight: showQrOnTicket ? '32px' : 0 }}>
+                {showQrOnTicket ? 'Slide for Ticket' : 'Show QR Code'}
               </span>
-              <ChevronsRight size={18} style={{ opacity: 0.75 }} />
-            </button>
+              <ChevronsRight
+                size={18}
+                color="#ffffff"
+                style={{
+                  position: 'absolute',
+                  right: '14px',
+                  opacity: showQrOnTicket ? 0 : 0.75,
+                  pointerEvents: 'none',
+                }}
+              />
+              <button
+                type="button"
+                aria-label={showQrOnTicket ? 'Slide left to show ticket' : 'Slide right to show QR code'}
+                onPointerDown={handleSliderDown}
+                onClick={() => {
+                  const max = getMaxSlide();
+                  if (!isDragging) {
+                    const next = !showQrOnTicket;
+                    setShowQrOnTicket(next);
+                    setSlideX(next ? max : 0);
+                  }
+                }}
+                style={{
+                  position: 'absolute',
+                  left: '4px',
+                  top: '4px',
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '999px',
+                  border: 'none',
+                  backgroundColor: '#ddf957',
+                  color: '#111111',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'grab',
+                  transform: `translateX(${slideX}px)`,
+                  transition: isDragging ? 'none' : 'transform 0.22s ease',
+                  boxShadow: '0 2px 10px rgba(0,0,0,0.18)',
+                }}
+              >
+                <QrCode size={18} />
+              </button>
+            </div>
           </div>
         </div>
       </div>

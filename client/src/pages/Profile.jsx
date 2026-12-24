@@ -10,7 +10,7 @@ import { PillBadge, PrimaryButton } from '../components/PillBadge';
 import { EmergencyModal } from '../components/EmergencyModal';
 import { useAuth } from '../context/AuthContext';
 import { authService } from '../services/api';
-import { applyTheme, applyLanguage, getStoredLanguage, t } from '../utils/i18n';
+import { applyLanguage, getStoredLanguage, t } from '../utils/i18n';
 
 export const Profile = () => {
   const { user, updateProfile, logout } = useAuth();
@@ -21,9 +21,8 @@ export const Profile = () => {
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [passkeys, setPasskeys] = useState([]);
   const [passkeysLoading, setPasskeysLoading] = useState(false);
-  const [mobileSection, setMobileSection] = useState(null); // null | 'profile' | 'security' | 'language' | 'theme' | 'contact'
+  const [mobileSection, setMobileSection] = useState(null); // null | 'profile' | 'security' | 'language' | 'contact'
   const [language, setLanguage] = useState(() => getStoredLanguage());
-  const [themeChoice, setThemeChoice] = useState(() => localStorage.getItem('medisage_theme') || 'Light');
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',
@@ -189,8 +188,6 @@ export const Profile = () => {
               ? 'Passkey & Security'
               : mobileSection === 'language'
               ? 'Language'
-              : mobileSection === 'theme'
-              ? 'Theme'
               : mobileSection === 'contact'
               ? 'Contact Team'
               : 'Profile'}
@@ -413,25 +410,6 @@ export const Profile = () => {
                 >
                   <span>{lang}</span>
                   {language === lang && <Check size={18} color="#161616" strokeWidth={2.5} />}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : mobileSection === 'theme' ? (
-          <div style={{ padding: '16px' }}>
-            <div style={{ backgroundColor: '#ffffff', borderRadius: '18px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
-              {['Light', 'Warm Cream', 'Dark'].map((t, idx, arr) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => {
-                    setThemeChoice(t);
-                    applyTheme(t);
-                  }}
-                  style={rowStyle(idx === arr.length - 1)}
-                >
-                  <span>{t}</span>
-                  {themeChoice === t && <Check size={18} color="#161616" strokeWidth={2.5} />}
                 </button>
               ))}
             </div>
@@ -745,16 +723,6 @@ export const Profile = () => {
                 <span>{t(language, 'insurancePlans')}</span>
               </span>
               <ArrowRight size={16} color="#52525b" />
-            </button>
-
-            <button type="button" onClick={() => setMobileSection('theme')} style={rowStyle(false)}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
-                <Sun size={20} color="#27272a" strokeWidth={1.7} />
-                <span>{t(language, 'theme')}</span>
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#71717a' }}>
-                {themeChoice} <ArrowRight size={16} color="#52525b" />
-              </span>
             </button>
 
             <button type="button" onClick={() => setMobileSection('contact')} style={rowStyle(true)}>

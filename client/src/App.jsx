@@ -13,7 +13,7 @@ import { Timeline } from './pages/Timeline';
 import { Profile } from './pages/Profile';
 import { MyScans } from './pages/MyScans';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { applyTheme, applyLanguage, getStoredLanguage } from './utils/i18n';
+import { applyLanguage, getStoredLanguage } from './utils/i18n';
 
 const lazyNamed = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })));
 const AdminConsole = lazyNamed(() => import('./pages/AdminConsole'), 'AdminConsole');
@@ -58,7 +58,8 @@ const ScrollToTop = () => {
 
 export function App() {
   useEffect(() => {
-    applyTheme(localStorage.getItem('medisage_theme') || 'Light');
+    document.documentElement.removeAttribute('data-theme');
+    try { localStorage.removeItem('medisage_theme'); } catch {}
     applyLanguage(getStoredLanguage());
   }, []);
   return (
