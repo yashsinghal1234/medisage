@@ -1,6 +1,33 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { FirstLoginSetupModal } from './components/FirstLoginSetupModal';
+
+const FirstLoginGate = () => {
+  const { accountUser, isViewingDependent, updateProfile } = useAuth();
+  const [dismissedForId, setDismissedForId] = React.useState(null);
+
+  if (!accountUser || isViewingDependent) return null;
+  const uid = accountUser._id || accountUser.id || accountUser.email;
+  const doneLocally = uid && localStorage.getItem(`medisage_onboarded_${uid}`) === 'true';
+  const needsSetup = accountUser.onboarded !== true && !doneLocally && dismissedForId !== uid;
+
+  if (!needsSetup) return null;
+
+  return (
+    <FirstLoginSetupModal
+      isOpen={true}
+      user={accountUser}
+      onComplete={(updatedUser) => {
+        if (uid) localStorage.setItem(`medisage_onboarded_${uid}`, 'true');
+        setDismissedForId(uid);
+        if (typeof updateProfile === 'function' && updatedUser) {
+          updateProfile({ ...updatedUser, onboarded: true }).catch(() => {});
+        }
+      }}
+    />
+  );
+};
 
 import { Home } from './pages/Home';
 import { Login, Register } from './pages/Login';
@@ -145,6 +172,7 @@ export function App() {
           </Routes>
         </Suspense>
         </RouteErrorBoundary>
+        <FirstLoginGate />
       </Router>
     </AuthProvider>
   );

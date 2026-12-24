@@ -1119,7 +1119,7 @@ const profileChecks = [
 
 router.put('/profile', authMiddleware, validate(profileChecks), async (req, res, next) => {
   try {
-    const allowed = ['name', 'dateOfBirth', 'bloodGroup', 'allergies', 'chronicConditions', 'emergencyContact', 'avatar'];
+    const allowed = ['name', 'dateOfBirth', 'bloodGroup', 'allergies', 'chronicConditions', 'emergencyContact', 'avatar', 'onboarded'];
     const patch = {};
     allowed.forEach((k) => { if (req.body[k] !== undefined) patch[k] = req.body[k]; });
 

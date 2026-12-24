@@ -11,7 +11,6 @@ import { EmergencyModal } from '../components/EmergencyModal';
 import { DocumentProvenanceViewer } from '../components/DocumentProvenanceViewer';
 import { FhirPassportModal } from '../components/FhirPassportModal';
 import { ClinicalSurveillanceReminders } from '../components/ClinicalSurveillanceReminders';
-import { FirstLoginSetupModal } from '../components/FirstLoginSetupModal';
 import { documentService, auditService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -88,7 +87,7 @@ const FolderIllustration = ({ primary = '#0f3e17', secondary = '#2d6a38', badgeT
 );
 
 export const Dashboard = () => {
-  const { user, updateUser, activeMemberId, isViewingDependent } = useAuth();
+  const { user, activeMemberId, isViewingDependent } = useAuth();
   const [searchParams] = useSearchParams();
   const [allDocuments, setAllDocuments] = useState(() => documentService.getCached());
   const [loading, setLoading] = useState(() => documentService.getCached().length === 0);
@@ -99,17 +98,7 @@ export const Dashboard = () => {
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
   const [showProvenanceModal, setShowProvenanceModal] = useState(false);
   const [showPassportModal, setShowPassportModal] = useState(false);
-  const [showFirstLoginSetup, setShowFirstLoginSetup] = useState(false);
   const [activeDocDetail, setActiveDocDetail] = useState(null);
-
-  useEffect(() => {
-    if (!user) return;
-    const uid = user._id || user.id;
-    const doneLocally = uid && localStorage.getItem(`medisage_onboarded_${uid}`) === 'true';
-    if (user.onboarded !== true && !doneLocally) {
-      setShowFirstLoginSetup(true);
-    }
-  }, [user]);
 
   const filterTabs = [
     { id: 'all', label: 'All Records' },
@@ -1453,17 +1442,6 @@ export const Dashboard = () => {
         user={user}
         isOpen={showPassportModal}
         onClose={() => setShowPassportModal(false)}
-      />
-
-      <FirstLoginSetupModal
-        isOpen={showFirstLoginSetup}
-        user={user}
-        onComplete={(updatedUser) => {
-          setShowFirstLoginSetup(false);
-          if (typeof updateUser === 'function' && updatedUser) {
-            updateUser(updatedUser);
-          }
-        }}
       />
 
       <style>{`
