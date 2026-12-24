@@ -1,40 +1,78 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileUp, ScanText, LineChart, ShieldAlert, QrCode, Users } from 'lucide-react';
+import { FileUp, FileText, Sparkles, ScanText, ShieldAlert, ChevronRight, Check } from 'lucide-react';
 import { Logo } from '../components/Logo';
+import '@fontsource/open-runde/400.css';
+import '@fontsource/open-runde/500.css';
+import '@fontsource/open-runde/600.css';
+import '@fontsource/open-runde/700.css';
+import '@fontsource/caveat/400.css';
 
-const steps = [
-  { icon: FileUp, title: 'Upload', body: 'Add a prescription, lab report, scan or discharge summary.' },
-  { icon: ScanText, title: 'Check the source', body: 'MediSage reads it and links extracted values back to the original page.' },
-  { icon: LineChart, title: 'Follow the trend', body: 'See biomarkers and treatments over time on one timeline.' },
-];
-
-const extras = [
-  { icon: ShieldAlert, title: 'Drug safety checks', body: 'Flags listed drug interactions and recorded allergies.' },
-  { icon: QrCode, title: 'Emergency pass', body: 'A QR card with your key medical details.' },
-  { icon: Users, title: 'Family vaults', body: 'Switch between your records and your dependents’.' },
-];
-
-const Cards = ({ items }) => (
-  <div className="lp-grid">
-    {items.map(({ icon: Icon, title, body }) => (
-      <article key={title} className="lp-card">
-        <Icon size={22} aria-hidden="true" />
-        <h3>{title}</h3>
-        <p>{body}</p>
-      </article>
-    ))}
-  </div>
+const Card = ({ icon: Icon, label, title, to, children }) => (
+  <article className="lp-card">
+    <span className="lp-chip"><Icon size={18} aria-hidden="true" />{label}</span>
+    <h3>{title}</h3>
+    <div className="lp-demo">{children}</div>
+    <Link to={to} className="lp-more">Open {label}<ChevronRight size={16} /></Link>
+  </article>
 );
 
-export const Home = () => (
+const demos = {
+  upload: {
+    label: 'Upload', icon: FileUp,
+    steps: ['Choose a PDF or photo of your report', 'MediSage reads the text and picks out key values', 'The record is added to your timeline'],
+  },
+  ask: {
+    label: 'AI Insights', icon: Sparkles,
+    steps: ['Ask a question in plain words', 'Get a summary drawn from your records', 'Take your questions to your doctor'],
+  },
+};
+
+const HowItWorks = () => {
+  const [tab, setTab] = useState('upload');
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setStep((n) => (n + 1) % 3), 2200);
+    return () => clearInterval(id);
+  }, [tab]);
+  return (
+    <section id="how" className="lp-section">
+      <h2>How MediSage works</h2>
+      <div className="lp-tabs">
+        {Object.entries(demos).map(([key, { label, icon: Icon }]) => (
+          <button key={key} type="button" aria-pressed={tab === key} onClick={() => { setTab(key); setStep(0); }}>
+            <Icon size={17} />{label}
+          </button>
+        ))}
+      </div>
+      <div className="lp-screen">
+        {demos[tab].steps.map((text, i) => (
+          <div key={text} className={`lp-step ${i <= step ? 'on' : ''}`}>
+            <span>{i < step ? <Check size={15} /> : i + 1}</span>{text}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+export const Home = () => {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
   <div className="lp">
     <div className="lp-hero">
-      <header className="lp-nav">
+      <header className={`lp-nav ${scrolled ? 'solid' : ''}`}>
         <Link to="/" aria-label="MediSage home" className="lp-brand"><Logo /></Link>
         <nav className="lp-mid">
           <a href="#how">How it works</a>
           <a href="#features">Features</a>
+          <a href="#records">Your records</a>
         </nav>
         <div className="lp-auth">
           <Link to="/login">Login</Link>
@@ -53,7 +91,7 @@ export const Home = () => (
       <div className="lp-scene" aria-label="Illustration: a paper lab report becomes an organised record">
         <div className="lp-sheet lp-sheet-before">
           <span className="lp-tag">Paper report</span>
-          {[82, 64, 91, 55, 76, 68].map((w, i) => <i key={i} style={{ width: `${w}%` }} />)}
+          <p className="lp-hand">Blood test, sample<br />HbA1c 5.6 %<br />LDL 98 mg/dL<br />Vit D 31 ng/mL<br />review in 3 months</p>
         </div>
         <div className="lp-sheet lp-sheet-after">
           <span className="lp-tag">In your vault</span>
@@ -69,26 +107,41 @@ export const Home = () => (
     </div>
 
     <main className="lp-wrap">
-      <section id="how" className="lp-section">
-        <h2>How it works</h2>
-        <Cards items={steps} />
+      <section id="features" className="lp-section lp-pair">
+        <Card icon={FileText} label="Vault" to="/register" title="Keep every report and prescription together">
+          <div className="lp-row"><span><b>Upload a lab report</b>Choose a file</span><span><b>Upload a prescription</b>Choose a file</span></div>
+          <div className="lp-files"><span><FileText size={30} />Lab report</span><span><FileText size={30} />Prescription</span></div>
+        </Card>
+        <Card icon={Sparkles} label="AI Insights" to="/register" title="Ask about your records in plain language">
+          <div className="lp-pop">
+            <p>How has my HbA1c changed this year?</p>
+            <div className="lp-answer">Sample answer: it moved from 6.1% to 5.6% across your last two reports.</div>
+          </div>
+        </Card>
       </section>
 
-      <section id="features" className="lp-section">
-        <h2>Also in your vault</h2>
-        <Cards items={extras} />
-      </section>
+      <HowItWorks />
 
-      <section className="lp-cta">
-        <h2>Start with one report.</h2>
-        <Link to="/register" className="lp-btn">Get started</Link>
+      <section id="records" className="lp-section">
+        <h2>Understanding your records<br />just got simpler</h2>
+        <div className="lp-pair">
+          <Card icon={ScanText} label="Source view" to="/register" title="See where each value came from on the page">
+            <div className="lp-pop">
+              <p>Haemoglobin&nbsp; 13.8 g/dL</p>
+              <p><mark>HbA1c&nbsp; 5.6 %</mark></p>
+              <p>LDL cholesterol&nbsp; 98 mg/dL</p>
+              <div className="lp-answer">HbA1c found on page 1 (sample)</div>
+            </div>
+          </Card>
+          <Card icon={ShieldAlert} label="Safety check" to="/register" title="Spot interactions between your medicines">
+            <div className="lp-pop">
+              <p><b>Warfarin</b> + <b>Aspirin</b></p>
+              <div className="lp-answer lp-warn">Can raise bleeding risk. Ask your doctor or pharmacist.</div>
+            </div>
+          </Card>
+        </div>
       </section>
     </main>
-
-    <footer className="lp-wrap lp-foot">
-      <span>© {new Date().getFullYear()} MediSage</span>
-      <span>Not a substitute for advice from a doctor.</span>
-    </footer>
 
     <style>{`
       .lp { background:#fff; color:#111; min-height:100vh; font-family:var(--font-sans); }
@@ -96,7 +149,7 @@ export const Home = () => (
       .lp a { text-decoration:none; color:inherit; white-space:nowrap; }
       .lp h1,.lp h2,.lp h3,.lp p { font-family:var(--font-sans); }
       .lp .lp-btn { display:inline-block; background:#080808; color:#fff; border-radius:999px; padding:15px 30px; font-size:16px; font-weight:600; }
-      .lp-hero { margin:12px; border-radius:36px; overflow:hidden; text-align:center; color:#fff; background:linear-gradient(180deg,#4f8a78 0%,#86b8a4 55%,#d3e8dd 100%); }
+      .lp-hero { margin:12px; border-radius:36px; overflow:hidden; text-align:center; color:#fff; background:linear-gradient(180deg,#3f78c4 0%,#7fb0e6 55%,#e7f2fe 100%); }
       .lp-nav { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:12px 12px 12px 24px; font-weight:600; font-size:15px; }
       .lp-brand { justify-self:start; filter:brightness(0) invert(1); }
       .lp-mid { display:flex; gap:28px; }
@@ -105,26 +158,79 @@ export const Home = () => (
       .lp .lp-hero h1 { color:#fff; font-size:clamp(40px,7.5vw,96px); line-height:.98; letter-spacing:-0.045em; font-weight:700; margin:64px 16px 0; }
       .lp .lp-hero p, .lp .lp-hero p strong { color:#fff; }
       .lp-hero p { font-size:clamp(16px,1.6vw,21px); line-height:1.5; margin:32px 16px 32px; }
-      .lp-scene { position:relative; height:320px; max-width:680px; margin:40px auto 0; text-align:left; color:#1a3320; }
-      .lp-sheet { position:absolute; top:24px; width:44%; height:280px; background:#fff; border-radius:18px; padding:30px 20px; box-shadow:0 12px 32px rgba(15,62,23,.14); }
+      .lp-scene { position:relative; height:320px; max-width:680px; margin:40px auto 0; text-align:left; color:#111827; }
+      .lp-sheet { position:absolute; top:24px; width:44%; height:280px; background:#fff; border-radius:18px; padding:30px 20px; box-shadow:0 12px 32px rgba(21,56,110,.14); }
       .lp-sheet-before { left:6%; transform:rotate(-5deg); }
       .lp-sheet-after { right:6%; transform:rotate(4deg); }
-      .lp-sheet i { display:block; height:8px; border-radius:8px; background:#e3e8e5; margin-top:16px; }
-      .lp-tag { position:absolute; top:-16px; left:18px; background:#fff; border-radius:999px; padding:7px 14px; font-size:13px; font-weight:700; box-shadow:0 4px 12px rgba(15,62,23,.14); white-space:nowrap; }
+      .lp-sheet i { display:block; height:8px; border-radius:8px; background:#e4e8ee; margin-top:16px; }
+      .lp-tag { position:absolute; top:-16px; left:18px; background:#fff; border-radius:999px; padding:7px 14px; font-size:13px; font-weight:700; box-shadow:0 4px 12px rgba(21,56,110,.14); white-space:nowrap; }
       .lp-sheet b { font-size:14px; }
       .lp-sheet dl { display:grid; grid-template-columns:1fr auto; gap:12px 8px; margin:18px 0 0; font-size:14px; }
       .lp-sheet dd { margin:0; font-weight:700; }
-      .lp-folder { position:absolute; left:0; right:0; bottom:0; height:130px; background:#f7faf8; border-radius:24px 24px 0 0; box-shadow:0 -8px 24px rgba(15,62,23,.1); display:flex; align-items:center; justify-content:center; font-weight:700; color:#4f8a78; }
-      .lp-folder::before { content:''; position:absolute; left:28px; bottom:100%; width:140px; height:22px; background:#f7faf8; border-radius:14px 14px 0 0; }
-      .lp-section { padding:56px 0 0; }
-      .lp h2 { font-size:30px; letter-spacing:-0.03em; font-weight:800; margin:0 0 24px; text-align:center; color:#111; }
-      .lp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-      .lp-card { background:#f6f7f9; border-radius:20px; padding:24px; }
-      .lp-card h3 { font-size:17px; margin:14px 0 6px; color:#111; }
-      .lp-card p { font-size:14px; color:#5b6472; line-height:1.55; margin:0; }
-      .lp-cta { margin-top:72px; background:#ecf4fd; border-radius:28px; padding:48px 20px; text-align:center; }
-      .lp-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:32px; padding-bottom:32px; font-size:13px; color:#72747f; }
-      @media (max-width:720px) { .lp-grid { grid-template-columns:1fr; } .lp-mid { display:none; } .lp-nav { display:flex; justify-content:space-between; padding-left:14px; font-size:14px; } .lp-auth { gap:12px; } .lp-brand { transform:scale(.78); transform-origin:left center; margin-right:-34px; } .lp .lp-btn-white { padding:9px 14px; font-size:14px; } .lp .lp-hero h1 { margin-top:40px; } .lp-sheet { padding:28px 12px; } .lp-sheet-before { left:3%; } .lp-sheet-after { right:3%; } }
+      .lp-folder { position:absolute; left:0; right:0; bottom:0; height:130px; background:#f8fbff; border-radius:24px 24px 0 0; box-shadow:0 -8px 24px rgba(21,56,110,.1); display:flex; align-items:center; justify-content:center; font-weight:700; color:#1570d6; }
+      .lp-folder::before { content:''; position:absolute; left:28px; bottom:100%; width:140px; height:22px; background:#f8fbff; border-radius:14px 14px 0 0; }
+      .lp-wrap { max-width:1180px; padding-bottom:64px; }
+      .lp-nav { position:fixed; z-index:20; top:12px; left:12px; right:12px; border-radius:999px; color:#fff; transition:background .25s; }
+      .lp-nav.solid { background:#fff; color:#111827; box-shadow:0 4px 20px rgba(21,56,110,.1); }
+      .lp-nav.solid .lp-brand { filter:none; }
+      .lp .lp-nav.solid .lp-btn-white { background:#080808; color:#fff; }
+      .lp-hero { padding-top:76px; }
+      .lp-section { padding-top:88px; scroll-margin-top:60px; }
+      .lp h2 { font-size:clamp(30px,4.4vw,56px); line-height:1.1; letter-spacing:-0.035em; font-weight:700; text-align:center; margin:0 0 32px; color:#111; }
+      .lp-pair { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+      .lp-card { background:#f3f6f4; border-radius:40px; padding:40px; display:flex; flex-direction:column; align-items:flex-start; min-width:0; }
+      .lp-chip, .lp .lp-more { display:inline-flex; align-items:center; gap:8px; background:#fff; border-radius:999px; padding:11px 18px; font-weight:700; font-size:15px; }
+      .lp-chip svg { color:#1570d6; }
+      .lp h3 { font-size:clamp(22px,2.5vw,33px); line-height:1.2; letter-spacing:-0.025em; font-weight:600; margin:28px 0 0; color:#111; }
+      .lp-demo { align-self:stretch; flex:1; min-height:280px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:24px; padding:28px 0; }
+      .lp-row, .lp-files { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+      .lp-row span, .lp-files span { background:#fff; border-radius:16px; padding:14px 16px; font-size:14px; color:#5b6472; display:flex; flex-direction:column; gap:4px; }
+      .lp-row b { color:#111; }
+      .lp-files span { align-items:center; transform:rotate(-5deg); color:#1570d6; box-shadow:0 8px 20px rgba(21,56,110,.08); }
+      .lp-files span + span { transform:rotate(6deg); }
+      .lp-pop { background:#fff; border-radius:22px; padding:20px; width:100%; max-width:400px; box-shadow:0 12px 30px rgba(21,56,110,.1); }
+      .lp-pop p { margin:0 0 8px; font-size:15px; color:#333; }
+      .lp-pop mark { background:#cfe4fb; border-radius:6px; padding:2px 6px; }
+      .lp-answer { background:#e7f2fe; border-radius:14px; padding:12px 14px; font-size:14px; margin-top:12px; color:#111827; }
+      .lp-warn { background:#fdf0e3; color:#7a3e0a; }
+      .lp-tabs { display:flex; width:max-content; margin:0 auto 32px; background:#f3f6f4; border-radius:999px; padding:6px; }
+      .lp-tabs button { display:inline-flex; align-items:center; gap:8px; border:0; background:none; border-radius:999px; padding:13px 22px; font:inherit; font-weight:700; color:#5b6472; cursor:pointer; }
+      .lp-tabs button[aria-pressed="true"] { background:#fff; color:#111; }
+      .lp-screen { max-width:900px; min-height:380px; margin:0 auto; background:#14261f; border-radius:32px; padding:32px 20px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:16px; }
+      .lp-step { width:100%; max-width:520px; display:flex; align-items:center; gap:14px; background:#fff; color:#111; border-radius:18px; padding:18px; font-size:16px; font-weight:600; opacity:.28; transition:opacity .4s; }
+      .lp-step.on { opacity:1; }
+      .lp-step span { flex:none; width:30px; height:30px; border-radius:50%; background:#cfe4fb; display:flex; align-items:center; justify-content:center; font-size:14px; }
+      @media (max-width:720px) { .lp-pair { grid-template-columns:1fr; gap:20px; } .lp-card { padding:26px 20px; border-radius:30px; } .lp-section { padding-top:60px; } .lp-nav { left:16px; right:16px; top:16px; } .lp-mid { display:none; } .lp-nav { display:flex; justify-content:space-between; padding-left:14px; font-size:14px; } .lp-auth { gap:12px; } .lp-brand { transform:scale(.78); transform-origin:left center; margin-right:-34px; } .lp .lp-btn-white { padding:9px 14px; font-size:14px; } .lp .lp-hero h1 { margin-top:40px; } .lp-sheet { padding:28px 12px; } .lp-sheet-before { left:3%; } .lp-sheet-after { right:3%; } }
+
+      /* type, shape and elevation scale */
+      .lp { color:#070709; letter-spacing:-0.01em; }
+      .lp, .lp h1, .lp h2, .lp h3, .lp p, .lp a, .lp button { font-family:'Open Runde', var(--font-sans); }
+      .lp .lp-hero h1 { font-size:clamp(44px,6vw,80px); line-height:.95; font-weight:600; letter-spacing:-0.04em; }
+      .lp .lp-hero p, .lp .lp-hero p strong { color:rgba(255,255,255,.95); }
+      .lp .lp-hero p { font-size:18px; line-height:1.49; max-width:600px; margin:28px auto; padding:0 16px; }
+      .lp .lp-btn { font-weight:500; padding:14px 24px; box-shadow:0 1px 2px rgba(36,36,40,.1), 0 3px 3px rgba(36,36,40,.09), 0 6px 4px rgba(36,36,40,.05), 0 11px 4px rgba(36,36,40,.01); }
+      .lp-mid a, .lp-auth a { font-size:14px; font-weight:500; }
+      .lp .lp-auth a:first-child { border:1px solid currentColor; border-radius:100px; padding:9px 18px; }
+      .lp h2 { font-size:clamp(30px,4vw,44px); font-weight:600; line-height:1.1; letter-spacing:-0.04em; color:#070709; }
+      .lp h3 { font-size:clamp(22px,2.2vw,28px); font-weight:600; line-height:1.2; letter-spacing:-0.04em; color:#070709; }
+      .lp-wrap { max-width:1200px; }
+      .lp-section { padding-top:96px; }
+      .lp-card { background:#f5f5f5; border-radius:32px; padding:44px; }
+      .lp-chip, .lp .lp-more { font-weight:500; font-size:14px; }
+      .lp-row span, .lp-files span, .lp-pop { border-radius:18px; box-shadow:0 17px 37px rgba(16,55,132,.03), 0 67px 67px rgba(16,55,132,.03), 0 150px 90px rgba(16,55,132,.02); }
+      .lp-row span { border:1px dashed #bebecc; }
+      .lp-pop p, .lp-row span { color:#60606c; }
+      .lp-tabs { background:#f5f5f5; }
+      .lp-screen { background:#070709; }
+      .lp .lp-hero .lp-sheet p.lp-hand { font-family:'Caveat', cursive; font-size:21px; line-height:1.35; margin:6px 0 0; color:#60606c; letter-spacing:0; max-width:none; margin:6px 0 0; padding:0; }
+      @media (max-width:720px) {
+        .lp-card { padding:28px 20px; }
+        .lp-section { padding-top:72px; }
+        .lp h2 { font-size:28px; }
+        .lp .lp-auth a:first-child { padding:8px 12px; }
+        .lp .lp-hero .lp-sheet p.lp-hand { font-size:17px; padding:0; }
+      }
     `}</style>
   </div>
-);
+  );
+};

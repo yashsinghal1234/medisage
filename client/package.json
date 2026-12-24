@@ -10,6 +10,8 @@
     "preview": "vite preview --port 3000"
   },
   "dependencies": {
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/open-runde": "^5.3.1",
     "@gsap/react": "^2.1.2",
     "@simplewebauthn/browser": "^14.2.0",
     "@tailwindcss/vite": "^4.3.3",
