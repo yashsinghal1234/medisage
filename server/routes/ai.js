@@ -45,7 +45,7 @@ const hasHuggingFace = () =>
   /^your_/.test(config.HF_TOKEN) === false &&
   config.HF_TOKEN.startsWith('hf_');
 
-/** Google Gemini REST API (free tier supported via GEMINI_API_KEY). */
+/** Google Gemini REST API — fast primary model with automatic fallback. */
 async function geminiChat(messages, temperature = 0.5, model = config.GEMINI_MODEL) {
   const systemMsg = messages.find((m) => m.role === 'system')?.content || '';
   const contents = messages
@@ -55,17 +55,28 @@ async function geminiChat(messages, temperature = 0.5, model = config.GEMINI_MOD
       parts: [{ text: String(m.content || '') }],
     }));
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(config.GEMINI_API_KEY)}`;
-  const res = await axios.post(
-    url,
-    {
-      ...(systemMsg ? { systemInstruction: { parts: [{ text: systemMsg }] } } : {}),
-      contents,
-      generationConfig: { temperature, maxOutputTokens: 1200 },
-    },
-    { timeout: 45000 }
-  );
-  return res.data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+  const modelsToTry = [model, 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite']
+    .filter((v, i, a) => v && a.indexOf(v) === i);
+
+  for (const m of modelsToTry) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(config.GEMINI_API_KEY)}`;
+      const res = await axios.post(
+        url,
+        {
+          ...(systemMsg ? { systemInstruction: { parts: [{ text: systemMsg }] } } : {}),
+          contents,
+          generationConfig: { temperature, maxOutputTokens: 1000 },
+        },
+        { timeout: 18000 }
+      );
+      const text = res.data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+      if (text.trim()) return text;
+    } catch (err) {
+      console.warn(`[GEMINI ${m}] failed:`, err.response?.status || err.message);
+    }
+  }
+  return '';
 }
 
 /** Hugging Face Inference Providers (OpenAI-compatible router). */
@@ -168,7 +179,11 @@ async function retrieveRelevantChunks(documents, query, focusDocId = null, topK 
     : documents;
 
   const scored = [];
-  for (const doc of docs.slice(0, 10)) {
+  let lazyParsedCount = 0;
+  for (const doc of docs.slice(0, 8)) {
+    const hasText = String(doc?.metadata?.extractedText || '').trim().length > 20;
+    if (!hasText && lazyParsedCount >= 2) continue;
+    if (!hasText) lazyParsedCount++;
     const text = await ensureDocumentText(doc);
     if (!text) continue;
     const chunks = chunkText(text);

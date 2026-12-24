@@ -52,7 +52,7 @@ const config = {
   ADMIN_SEED_EMAIL: (process.env.ADMIN_SEED_EMAIL || '').trim(),
   ADMIN_SEED_PASSWORD: (process.env.ADMIN_SEED_PASSWORD || '').trim(),
   GEMINI_API_KEY: (process.env.GEMINI_API_KEY || '').trim(),
-  GEMINI_MODEL: (process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim(),
+  GEMINI_MODEL: (process.env.GEMINI_MODEL || 'gemini-flash-lite-latest').trim(),
   HF_TOKEN: (process.env.HF_TOKEN || process.env.HUGGINGFACE_API_KEY || '').trim(),
   HF_MODEL: (process.env.HF_MODEL || 'meta-llama/Llama-3.1-8B-Instruct').trim(),
   // Comma-separated whitelist. Dev defaults keep both common Vite ports working.
