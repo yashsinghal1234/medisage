@@ -277,7 +277,9 @@ export const Home = () => {
       .lp-rings { position:relative; display:flex; flex-direction:column; align-items:center; gap:28px; text-align:center; margin-top:260px; padding:0 16px 72px; border-radius:40px; background:#fafafa repeating-radial-gradient(circle at 50% 62px, transparent 0 109px, #eaeaea 110px 111px); overflow:visible; }
       .lp-rings h2 { margin:0; }
       .lp-steth { width:360px; max-width:92%; height:auto; display:block; margin:-247px auto -36px; transform:translateX(26%); mix-blend-mode:multiply; pointer-events:none; user-select:none; }
-      .lp-lock { display:block; width:240px; max-width:72%; height:auto; object-fit:contain; margin:48px auto 0; mix-blend-mode:multiply; pointer-events:none; user-select:none; }
+      .lp-lock-wrap { position:relative; display:block; width:240px; max-width:72%; margin:48px auto 0; }
+      .lp-lock { display:block; width:100%; height:auto; object-fit:contain; mix-blend-mode:multiply; pointer-events:none; user-select:none; }
+      .lp-india-badge { position:absolute; left:46.4%; top:35.8%; width:76px; height:76px; padding:7px; box-sizing:border-box; background:#ffffff; border:1px solid rgba(34,34,34,0.16); border-radius:18px; box-shadow:0 7px 14px rgba(22,106,196,0.16), 0 1px 3px rgba(22,106,196,0.08); transform:translate(-66%, -44%) rotate(-7.3deg); display:flex; align-items:center; justify-content:center; pointer-events:none; user-select:none; }
       .lp-left { text-align:left; }
       .lp .lp-note { font-size:14px; color:#60606c; margin:20px 0 0; }
     `}</style>
