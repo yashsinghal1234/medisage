@@ -659,7 +659,7 @@ export const Upload = () => {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
               {INTAKE_PRESETS.map((preset) => {
-                const isSelected = activePreset.id === preset.id;
+                const isSelected = activePreset?.id === preset.id;
                 return (
                   <button
                     key={preset.id}
@@ -819,8 +819,8 @@ export const Upload = () => {
             >
               {/* Document Header */}
               <div style={{ borderBottom: '1.5px solid #333', paddingBottom: '6px', marginBottom: '10px' }}>
-                <div style={{ fontWeight: 'bold', fontSize: '12.5px', color: '#0f3e17' }}>{activePreset.hospital}</div>
-                <div style={{ fontSize: '9.5px', color: '#666' }}>ATTENDING: {activePreset.doctor} • DATE: {activePreset.documentDate}</div>
+                <div style={{ fontWeight: 'bold', fontSize: '12.5px', color: '#0f3e17' }}>{activePreset?.hospital || 'Clinical Facility'}</div>
+                <div style={{ fontSize: '9.5px', color: '#666' }}>ATTENDING: {activePreset?.doctor || '—'} • DATE: {activePreset?.documentDate || '—'}</div>
                 <div style={{ fontSize: '9.5px', color: '#666' }}>PATIENT: CLINICAL VAULT RECORD</div>
               </div>
 
@@ -832,7 +832,7 @@ export const Upload = () => {
                   <span>REFERENCE</span>
                 </div>
 
-                {activePreset.extractedEntities.map((ent) => {
+                {(activePreset?.extractedEntities || []).map((ent) => {
                   const isHovered = hoveredEntityId === ent.id;
                   return (
                     <div
@@ -890,7 +890,7 @@ export const Upload = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <Crosshair size={14} color="#0f3e17" />
                   <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#0f3e17', textTransform: 'uppercase' }}>
-                    Extracted Biomarkers &amp; Entities ({activePreset.extractedEntities.length})
+                    Extracted Biomarkers &amp; Entities ({(activePreset?.extractedEntities || []).length})
                   </span>
                 </div>
                 <span style={{ fontSize: '11px', color: '#16a34a', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
@@ -900,7 +900,7 @@ export const Upload = () => {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {activePreset.extractedEntities.map((ent) => {
+                {(activePreset?.extractedEntities || []).map((ent) => {
                   const isHovered = hoveredEntityId === ent.id;
                   return (
                     <div
