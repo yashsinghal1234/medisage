@@ -592,6 +592,10 @@ export const AIInsights = () => {
                 <span>Synthesizing your clinical records...</span>
               </div>
             )}
+
+            <p style={{ fontFamily: 'var(--font-sans)', textAlign: 'center', fontSize: '11.5px', color: '#6e6a62', margin: '4px 0 0' }}>
+              AI can make mistakes. Not medical advice.
+            </p>
           </div>
 
           {/* Suggestion Chips (shown only before first message) */}
@@ -743,9 +747,6 @@ export const AIInsights = () => {
               <ArrowUp size={18} />
             </button>
           </form>
-          <p style={{ fontFamily: 'var(--font-sans)', textAlign: 'center', fontSize: '11.5px', color: '#6e6a62', margin: '7px 0 0' }}>
-            AI can make mistakes. Not medical advice.
-          </p>
           </div>
 
           {/* Attach Uploaded Document Sheet (rendered outside composer stacking context) */}
