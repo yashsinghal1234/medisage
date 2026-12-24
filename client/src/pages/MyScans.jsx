@@ -4,7 +4,7 @@ import {
   Folder, List as ListIcon, Search, ArrowLeft, Eye, Download, 
   Sparkles, X, ChevronRight, ShieldCheck, Heart, Pill, 
   Activity, FileText, FlaskConical, Scan, Dna, Stethoscope, 
-  Upload as UploadIcon, ShieldAlert, ArrowUpRight, Lock, Plus, Calendar, CreditCard
+  Upload as UploadIcon, ShieldAlert, ArrowUpRight, Lock, Plus, Calendar, CreditCard, Pencil
 } from 'lucide-react';
 import { documentService } from '../services/api';
 import { DocumentProvenanceViewer } from '../components/DocumentProvenanceViewer';
@@ -438,14 +438,42 @@ export const MyScans = () => {
                       cursor: 'pointer',
                     }}
                   >
-                    <div style={{ minWidth: 0 }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#161616', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {doc.title}
                       </div>
                       <div style={{ fontSize: '11.5px', color: '#6e6a62' }}>
-                        {doc.documentType} · {new Date(doc.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        {doc.documentType} · {new Date(doc.createdAt || doc.uploadDate || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                       </div>
                     </div>
+                    <button
+                      type="button"
+                      aria-label="Rename document"
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        const nextTitle = window.prompt('Rename document:', doc.title || '');
+                        if (nextTitle && nextTitle.trim() && nextTitle.trim() !== doc.title) {
+                          const trimmed = nextTitle.trim();
+                          setDocuments((prev) => prev.map((d) => (d._id === doc._id ? { ...d, title: trimmed } : d)));
+                          await documentService.update(doc._id, { title: trimmed });
+                        }
+                      }}
+                      style={{
+                        background: '#f5f2eb',
+                        border: 'none',
+                        borderRadius: '8px',
+                        width: '30px',
+                        height: '30px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#52525b',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Pencil size={13} />
+                    </button>
                     <ChevronRight size={15} color="#8a857c" />
                   </div>
                 ))}

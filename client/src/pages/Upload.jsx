@@ -127,7 +127,18 @@ export const Upload = () => {
 
   const processFile = async (selectedFile) => {
     if (!selectedFile) return;
+    const derivedTitle = selectedFile.name
+      .replace(/\.[^/.]+$/, '')
+      .replace(/[-_]+/g, ' ')
+      .trim() || selectedFile.name;
     setFile(selectedFile);
+    setActivePreset(null);
+    setFormData((prev) => ({
+      ...prev,
+      title: derivedTitle,
+      documentDate: new Date().toISOString().split('T')[0],
+      description: `Uploaded from ${selectedFile.name}`,
+    }));
     setIsProcessing(true);
     setPipelineStep(1);
 
@@ -140,7 +151,7 @@ export const Upload = () => {
       const result = await documentService.extract(extractData);
 
       if (result && result.extractedEntities && result.extractedEntities.length > 0) {
-        const newDocTitle = result.title || selectedFile.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+        const newDocTitle = result.title || derivedTitle;
         const newPreset = {
           id: 'custom-' + Date.now(),
           label: selectedFile.name,
@@ -248,8 +259,11 @@ export const Upload = () => {
           backgroundColor: '#f7f7f7',
           backgroundImage: 'linear-gradient(to right, #ededed 1px, transparent 1px)',
           backgroundSize: '56px 100%',
-          minHeight: 'auto',
-          padding: '28px 18px 24px',
+          minHeight: 'calc(100dvh - 110px)',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          padding: '24px 18px 28px',
           fontFamily: 'var(--font-sans)',
           boxSizing: 'border-box',
         }}
@@ -380,6 +394,32 @@ export const Upload = () => {
                     <div style={{ width: '65%', height: '100%', backgroundColor: '#111111', borderRadius: '999px' }} />
                   </div>
                 )}
+
+                {/* Editable document name */}
+                <div style={{ marginTop: '12px' }}>
+                  <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#71717a', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '5px' }}>
+                    Document Name
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.title}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
+                    placeholder="Enter document name"
+                    style={{
+                      width: '100%',
+                      boxSizing: 'border-box',
+                      border: '1px solid #e4e4e7',
+                      borderRadius: '12px',
+                      padding: '10px 12px',
+                      fontSize: '14px',
+                      fontWeight: 500,
+                      color: '#111111',
+                      backgroundColor: '#fafafa',
+                      outline: 'none',
+                      fontFamily: 'var(--font-sans)',
+                    }}
+                  />
+                </div>
               </div>
             )}
 

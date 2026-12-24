@@ -112,23 +112,415 @@ export const FhirPassportModal = ({ user, isOpen, onClose }) => {
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(10, 35, 16, 0.72)',
-        backdropFilter: 'blur(8px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 9999,
-        padding: '20px',
-        boxSizing: 'border-box',
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
+    <>
+      {/* ================= MOBILE FHIR PASSPORT (<= 768px) ================= */}
+      <div className="mobile-app-view">
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            backgroundColor: '#f6f7f5',
+            display: 'flex',
+            flexDirection: 'column',
+            fontFamily: 'var(--font-sans)',
+            overflowY: 'auto',
+            boxSizing: 'border-box',
+          }}
+        >
+          {/* Sticky Top Bar */}
+          <div
+            style={{
+              backgroundColor: '#0f3e17',
+              color: '#ffffff',
+              padding: 'calc(14px + env(safe-area-inset-top, 0px)) 16px 16px',
+              borderBottomLeftRadius: '26px',
+              borderBottomRightRadius: '26px',
+              boxShadow: '0 10px 28px rgba(15, 62, 23, 0.22)',
+              flexShrink: 0,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                <div
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '12px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <FileCode size={18} color="#d6f6bd" />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', color: '#a3d1ac', textTransform: 'uppercase' }}>
+                    HL7 FHIR R4
+                  </div>
+                  <div style={{ fontSize: '17px', fontWeight: 800, color: '#ffffff', lineHeight: 1.15 }}>
+                    Health Passport
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close FHIR passport"
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '999px',
+                  border: 'none',
+                  backgroundColor: 'rgba(255, 255, 255, 0.16)',
+                  color: '#ffffff',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Pill Tab Switcher */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '4px',
+                backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                padding: '4px',
+                borderRadius: '999px',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setActiveTab('passport')}
+                style={{
+                  border: 'none',
+                  borderRadius: '999px',
+                  padding: '8px 12px',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  backgroundColor: activeTab === 'passport' ? '#ffffff' : 'transparent',
+                  color: activeTab === 'passport' ? '#0f3e17' : 'rgba(255,255,255,0.88)',
+                  cursor: 'pointer',
+                }}
+              >
+                Passport
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('fhir-json')}
+                style={{
+                  border: 'none',
+                  borderRadius: '999px',
+                  padding: '8px 12px',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  backgroundColor: activeTab === 'fhir-json' ? '#ffffff' : 'transparent',
+                  color: activeTab === 'fhir-json' ? '#0f3e17' : 'rgba(255,255,255,0.88)',
+                  cursor: 'pointer',
+                }}
+              >
+                FHIR JSON
+              </button>
+            </div>
+          </div>
+
+          {/* Scrollable Body */}
+          <div style={{ flex: 1, padding: '16px 16px 24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            {activeTab === 'passport' ? (
+              <>
+                {/* Patient Identity Hero Card */}
+                <div
+                  style={{
+                    backgroundColor: '#ffffff',
+                    borderRadius: '22px',
+                    padding: '18px',
+                    boxShadow: '0 4px 18px rgba(0, 0, 0, 0.05)',
+                    border: '1px solid #e6ece7',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        backgroundColor: '#eaf4ec',
+                        color: '#0f3e17',
+                        borderRadius: '999px',
+                        padding: '4px 10px',
+                        fontSize: '10.5px',
+                        fontWeight: 700,
+                        letterSpacing: '0.04em',
+                      }}
+                    >
+                      <ShieldCheck size={12} />
+                      VAULT CERTIFIED
+                    </span>
+                    <span style={{ fontSize: '11px', fontWeight: 600, color: '#6b7280', fontFamily: 'monospace' }}>
+                      {String(patientId).slice(0, 10).toUpperCase()}
+                    </span>
+                  </div>
+
+                  <div style={{ fontSize: '22px', fontWeight: 800, color: '#111111', letterSpacing: '-0.02em', lineHeight: 1.15 }}>
+                    {patientName}
+                  </div>
+                  <div style={{ fontSize: '12.5px', color: '#6b7280', marginTop: '3px' }}>
+                    {dob ? `DOB: ${dob}` : 'DOB not recorded'} · HL7 FHIR US-Core
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '14px' }}>
+                    <div style={{ backgroundColor: '#fef2f2', borderRadius: '14px', padding: '10px 12px', border: '1px solid #fecaca' }}>
+                      <div style={{ fontSize: '10px', fontWeight: 700, color: '#991b1b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        Blood Group
+                      </div>
+                      <div style={{ fontSize: '17px', fontWeight: 800, color: '#b91c1c', marginTop: '2px' }}>
+                        {bloodGroup}
+                      </div>
+                    </div>
+                    <div style={{ backgroundColor: '#f3f7f4', borderRadius: '14px', padding: '10px 12px', border: '1px solid #dce8de' }}>
+                      <div style={{ fontSize: '10px', fontWeight: 700, color: '#0f3e17', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        Records Synced
+                      </div>
+                      <div style={{ fontSize: '17px', fontWeight: 800, color: '#0f3e17', marginTop: '2px' }}>
+                        {entries.length}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Observations Card List */}
+                <div
+                  style={{
+                    backgroundColor: '#ffffff',
+                    borderRadius: '22px',
+                    padding: '16px',
+                    boxShadow: '0 4px 18px rgba(0, 0, 0, 0.04)',
+                    border: '1px solid #e6ece7',
+                  }}
+                >
+                  <div style={{ fontSize: '12px', fontWeight: 800, color: '#0f3e17', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '10px' }}>
+                    Diagnostic Observations ({observations.length})
+                  </div>
+                  {observations.length === 0 ? (
+                    <div style={{ fontSize: '13px', color: '#6b7280', lineHeight: 1.45 }}>
+                      No observations yet. Upload lab reports to populate your FHIR passport automatically.
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      {observations.map((obs, idx) => (
+                        <div
+                          key={obs.id || idx}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '10px',
+                            backgroundColor: '#f8faf8',
+                            borderRadius: '14px',
+                            padding: '10px 12px',
+                          }}
+                        >
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#111111', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {obs.code?.text || obs.code?.coding?.[0]?.display || 'Observation'}
+                            </div>
+                            <div style={{ fontSize: '11px', color: '#6b7280', fontFamily: 'monospace' }}>
+                              {obs.code?.coding?.[0]?.code || 'LOINC'}
+                            </div>
+                          </div>
+                          <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                            <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0f3e17' }}>
+                              {obs.valueString || (obs.valueQuantity ? `${obs.valueQuantity.value} ${obs.valueQuantity.unit || ''}` : '—')}
+                            </div>
+                            <div style={{ fontSize: '10.5px', fontWeight: 600, color: '#556d58' }}>
+                              {obs.interpretation?.[0]?.coding?.[0]?.display || obs.status || 'Final'}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Medications & Allergies */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px' }}>
+                  <div
+                    style={{
+                      backgroundColor: '#ffffff',
+                      borderRadius: '20px',
+                      padding: '15px 16px',
+                      border: '1px solid #e6ece7',
+                    }}
+                  >
+                    <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#0f3e17', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+                      Active Medications ({medications.length})
+                    </div>
+                    {medications.length === 0 ? (
+                      <div style={{ fontSize: '12.5px', color: '#6b7280' }}>No active medications recorded.</div>
+                    ) : (
+                      medications.map((m, i) => (
+                        <div key={m.id || i} style={{ fontSize: '13px', color: '#111111', fontWeight: 500, marginTop: i > 0 ? '4px' : 0 }}>
+                          • {m.medicationCodeableConcept?.text || m.medicationCodeableConcept?.coding?.[0]?.display || 'Medication'}
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <div
+                    style={{
+                      backgroundColor: '#fef2f2',
+                      borderRadius: '20px',
+                      padding: '15px 16px',
+                      border: '1px solid #fecaca',
+                    }}
+                  >
+                    <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#991b1b', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+                      Allergies &amp; Alerts ({allergies.length})
+                    </div>
+                    {allergies.length === 0 ? (
+                      <div style={{ fontSize: '12.5px', color: '#7f1d1d' }}>No allergies recorded.</div>
+                    ) : (
+                      allergies.map((a, i) => (
+                        <div key={a.id || i} style={{ fontSize: '13px', color: '#7f1d1d', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px', marginTop: i > 0 ? '4px' : 0 }}>
+                          <AlertTriangle size={13} color="#b91c1c" />
+                          <span>{a.code?.text || a.code?.coding?.[0]?.display || 'Allergy'}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div style={{ backgroundColor: '#ffffff', borderRadius: '22px', padding: '14px', border: '1px solid #e6ece7' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#0f3e17' }}>FHIR R4 Bundle JSON</span>
+                  <button
+                    type="button"
+                    onClick={handleCopyJson}
+                    style={{
+                      border: '1px solid #d0ded3',
+                      backgroundColor: '#f5f8f6',
+                      color: '#0f3e17',
+                      borderRadius: '999px',
+                      padding: '6px 12px',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {copied ? <Check size={13} color="#16a34a" /> : <Copy size={13} />}
+                    <span>{copied ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+                <pre
+                  style={{
+                    backgroundColor: '#0f1f14',
+                    color: '#a3d1ac',
+                    padding: '14px',
+                    borderRadius: '14px',
+                    fontSize: '11px',
+                    fontFamily: 'monospace',
+                    overflowX: 'auto',
+                    maxHeight: '58vh',
+                    lineHeight: 1.45,
+                    margin: 0,
+                  }}
+                >
+                  {JSON.stringify(fhirBundle, null, 2)}
+                </pre>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Pill Action Bar */}
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderTop: '1px solid #e6ece7',
+              padding: '12px 16px calc(14px + env(safe-area-inset-bottom, 0px))',
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '10px',
+              flexShrink: 0,
+            }}
+          >
+            <button
+              type="button"
+              onClick={handleDownloadFhirJson}
+              style={{
+                height: '46px',
+                borderRadius: '999px',
+                border: 'none',
+                backgroundColor: '#0f3e17',
+                color: '#ffffff',
+                fontSize: '13.5px',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                cursor: 'pointer',
+              }}
+            >
+              <Download size={15} />
+              <span>Export JSON</span>
+            </button>
+            <button
+              type="button"
+              onClick={handlePrint}
+              style={{
+                height: '46px',
+                borderRadius: '999px',
+                border: '1px solid #d0ded3',
+                backgroundColor: '#ffffff',
+                color: '#0f3e17',
+                fontSize: '13.5px',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                cursor: 'pointer',
+              }}
+            >
+              <Printer size={15} />
+              <span>Print</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ================= DESKTOP FHIR PASSPORT (> 768px) ================= */}
+      <div
+        className="desktop-app-view"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          backgroundColor: 'rgba(10, 35, 16, 0.72)',
+          backdropFilter: 'blur(8px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 9999,
+          padding: '20px',
+          boxSizing: 'border-box',
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
       <div
         style={{
           backgroundColor: '#ffffff',
@@ -483,6 +875,7 @@ export const FhirPassportModal = ({ user, isOpen, onClose }) => {
           </span>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 };

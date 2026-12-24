@@ -185,6 +185,23 @@ export const documentService = {
     }
   },
 
+  async update(id, patch) {
+    try {
+      const res = await api.patch(`/documents/${id}`, patch);
+      const updated = res.data?.document || res.data;
+      if (updated) {
+        const docs = getLocalDocs().map((d) => (d._id === id ? { ...d, ...updated } : d));
+        localStorage.setItem('medisage_documents', JSON.stringify(docs));
+        return updated;
+      }
+    } catch {
+      // Fallback to local cache update
+    }
+    const docs = getLocalDocs().map((d) => (d._id === id ? { ...d, ...patch } : d));
+    localStorage.setItem('medisage_documents', JSON.stringify(docs));
+    return docs.find((d) => d._id === id);
+  },
+
   async delete(id) {
     try {
       await api.delete(`/documents/${id}`);

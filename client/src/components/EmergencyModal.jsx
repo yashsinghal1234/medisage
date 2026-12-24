@@ -89,11 +89,18 @@ const EmergencyQRCode = ({ value, size = 140, transparent = false, fgColor = '#0
           <rect x="11" y="5" width="1" height="1" rx={r} fill={fgColor} />
           <rect x="13" y="4" width="1" height="1" rx={r} fill={fgColor} />
           <rect x="18" y="13" width="2" height="1" rx={r} fill={fgColor} />
-          <rect x="21" y="11" width="1" height="2" rx={r} fill={fgColor} />
-          <rect x="20" y="20" width="2" height="1" rx={r} fill={fgColor} />
-          <rect x="17" y="21" width="1" height="1" rx={r} fill={fgColor} />
-          <rect x="11" y="21" width="2" height="1" rx={r} fill={fgColor} />
-          <rect x="21" y="18" width="1" height="1" rx={r} fill={fgColor} />
+          <rect x="21" y="11" width="1.4" height="2" rx={r} fill={fgColor} />
+          <rect x="20" y="20" width="2.4" height="1" rx={r} fill={fgColor} />
+          <rect x="17" y="21.5" width="1.2" height="1" rx={r} fill={fgColor} />
+          <rect x="11" y="21.5" width="2.2" height="1" rx={r} fill={fgColor} />
+          <rect x="21.4" y="18" width="1" height="1.4" rx={r} fill={fgColor} />
+          <rect x="21.4" y="14.6" width="1" height="2" rx={r} fill={fgColor} />
+          <rect x="19" y="16" width="1.2" height="1.2" rx={r} fill={fgColor} />
+          <rect x="15.8" y="10.2" width="1" height="1" rx={r} fill={fgColor} />
+          <rect x="2.6" y="11" width="1" height="2" rx={r} fill={fgColor} />
+          <rect x="2.6" y="13.6" width="1" height="1" rx={r} fill={fgColor} />
+          <rect x="7" y="11.5" width="1.2" height="1.2" rx={r} fill={fgColor} />
+          <rect x="7.5" y="14" width="1" height="1.4" rx={r} fill={fgColor} />
         </>
       )}
 
@@ -491,22 +498,37 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '6px',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    fontFamily: "'Inter', 'Helvetica Neue', Arial, system-ui, sans-serif",
                     fontWeight: 900,
-                    fontSize: '28px',
-                    lineHeight: 0.98,
-                    letterSpacing: '-0.04em',
+                    fontSize: 'clamp(24px, 7.2vw, 31px)',
+                    lineHeight: 1,
+                    letterSpacing: '-0.045em',
                     textTransform: 'uppercase',
                     color: '#0a0a0a',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   <span>ICE</span>
-                  <span style={{ fontSize: '15px', fontWeight: 900, border: '2.5px solid #0a0a0a', borderRadius: '6px', padding: '1px 5px', lineHeight: 1.05, transform: 'translateY(-1px)' }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '22px',
+                      height: '22px',
+                      fontSize: '16px',
+                      fontWeight: 900,
+                      border: '2.5px solid #0a0a0a',
+                      borderRadius: '6px',
+                      lineHeight: 1,
+                      flexShrink: 0,
+                    }}
+                  >
                     +
                   </span>
-                  <span>MEDICAL</span>
-                  <span>ID</span>
+                  <span>MEDICAL ID</span>
                 </div>
 
                 <div
@@ -514,12 +536,15 @@ export const EmergencyModal = ({ user, isOpen, onClose }) => {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
+                    gap: '12px',
                     marginTop: '10px',
-                    fontSize: '11.5px',
+                    fontFamily: "'Inter', 'Helvetica Neue', Arial, system-ui, sans-serif",
+                    fontSize: '11px',
                     fontWeight: 800,
-                    letterSpacing: '0.04em',
+                    letterSpacing: '0.03em',
                     textTransform: 'uppercase',
                     color: 'rgba(10, 10, 10, 0.85)',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   <span>BLOOD · {bloodGroup}</span>
