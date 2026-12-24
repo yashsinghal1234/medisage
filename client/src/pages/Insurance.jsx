@@ -107,208 +107,218 @@ export const Insurance = () => {
 
       {/* ================= DESKTOP INSURANCE (> 768px) ================= */}
       <div className="desktop-only-view">
-      <main className="container" style={{ paddingTop: '32px', paddingBottom: '56px' }}>
-        {/* Header */}
-        <div style={{ marginBottom: '35px' }}>
-          <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase' }}>COVERAGE &amp; BENEFITS</span>
-          <h1
-            style={{
-              fontFamily: 'var(--font-sans)',
-              fontSize: '40px',
-              fontWeight: 800,
-              color: '#161616',
-              margin: '2px 0 0',
-              letterSpacing: '-0.03em',
-              lineHeight: 1.08,
-            }}
-          >
-            Insurance
-          </h1>
-          <p style={{ fontSize: '14.5px', color: '#6e6a62', marginTop: '6px' }}>
-            Coverage plans matched to your active medications, conditions, and health profile.
-          </p>
-        </div>
+        <main
+          style={{
+            padding: '28px 36px 56px',
+            maxWidth: '1080px',
+            margin: '0 auto',
+            fontFamily: 'var(--font-sans)',
+            color: '#161616',
+          }}
+        >
+          {/* Header */}
+          <div style={{ marginBottom: '22px' }}>
+            <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase', marginBottom: '3px' }}>
+              COVERAGE MATCHING
+            </div>
+            <h1
+              style={{
+                fontFamily: 'var(--font-sans)',
+                fontSize: '40px',
+                fontWeight: 800,
+                color: '#161616',
+                margin: 0,
+                letterSpacing: '-0.03em',
+                lineHeight: 1.05,
+              }}
+            >
+              Insurance
+            </h1>
+          </div>
 
-        {/* SUMMARY CALLOUT */}
-        {data?.summary && (
-          <div
-            className="card-rounded"
-            style={{
-              backgroundColor: '#e6dffd',
-              borderRadius: '24px',
-              padding: '26px 32px',
-              marginBottom: '28px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
+          {/* Lavender AI Coverage Brief */}
+          {data?.summary && (
+            <div
+              style={{
+                backgroundColor: '#e6dffd',
+                borderRadius: '22px',
+                padding: '20px 24px',
+                marginBottom: '24px',
+                color: '#1b1724',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '14px',
+              }}
+            >
               <div
                 style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--color-forest-ink)',
-                  color: 'var(--color-cream-paper)',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '12px',
+                  backgroundColor: '#ffffff',
+                  color: '#2b2438',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '16px',
                   flexShrink: 0,
                 }}
               >
-                <Sparkles size={16} />
+                <Sparkles size={17} />
               </div>
               <div>
-                <span className="eyebrow-label" style={{ marginBottom: '4px' }}>
-                  CLINICAL RATIONALE
-                </span>
-                <p style={{ fontSize: '14px', lineHeight: 1.6, color: 'var(--color-charcoal)', margin: 0 }}>
-                  {data.summary}
-                </p>
+                <div style={{ fontSize: '12.5px', fontWeight: 800, marginBottom: '4px' }}>AI Coverage Brief</div>
+                <div style={{ fontSize: '14px', lineHeight: 1.55, color: '#2b2438' }}>{data.summary}</div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* 3 MATCHED PLANS GRID */}
-        {loading ? (
-          <div style={{ padding: '49px', textAlign: 'center', color: '#666' }}>
-            Matching personalized health policies...
-          </div>
-        ) : (
-          <div className="grid-3" style={{ marginBottom: '49px' }}>
-            {data?.plans?.map((plan) => {
-              const isSelected = selectedPlan?.id === plan.id;
-              return (
-                <div
-                  key={plan.id}
-                  onClick={() => setSelectedPlan(plan)}
-                  className="card-rounded"
-                  style={{
-                    backgroundColor: isSelected ? 'var(--color-keylime-wash)' : 'var(--color-cream-paper)',
-                    border: isSelected ? '2px solid var(--color-forest-ink)' : '1px solid var(--color-border-mist)',
-                    borderRadius: 'var(--radius-cards)',
-                    padding: '35px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                      <PillBadge variant="sage" className="pill-badge-sm">
-                        {plan.matchScore}% Clinical Match
-                      </PillBadge>
-                      <span style={{ fontSize: '11px', color: '#666', textTransform: 'uppercase' }}>
-                        {plan.tier}
-                      </span>
-                    </div>
-
-                    <h3
-                      style={{
-                        fontFamily: 'var(--font-serif)',
-                        fontSize: '26px',
-                        fontWeight: 300,
-                        color: 'var(--color-forest-ink)',
-                        marginBottom: '4px',
-                      }}
-                    >
-                      {plan.name}
-                    </h3>
-                    <div style={{ fontSize: '12px', color: '#666', marginBottom: '21px' }}>
-                      {plan.provider}
-                    </div>
-
-                    {/* Premium */}
-                    <div
-                      style={{
-                        backgroundColor: 'var(--color-cream-paper)',
-                        padding: '14px',
-                        borderRadius: '10px',
-                        marginBottom: '21px',
-                        border: '1px solid var(--color-border-mist)',
-                      }}
-                    >
-                      <div style={{ fontSize: '24px', fontWeight: 600, color: 'var(--color-forest-ink)' }}>
-                        {plan.premium}
+          {/* Plan Cards Grid */}
+          {loading ? (
+            <div style={{ backgroundColor: '#ffffff', border: '1px solid #e6e0d5', borderRadius: '20px', padding: '36px', textAlign: 'center', fontSize: '14px', color: '#6e6a62' }}>
+              Matching personalized health policies...
+            </div>
+          ) : (data?.plans || data?.recommendations || []).length === 0 ? (
+            <div style={{ backgroundColor: '#faf7f1', border: '1px solid #e6e0d5', borderRadius: '20px', padding: '36px 24px', textAlign: 'center', fontSize: '14px', color: '#6e6a62' }}>
+              Upload a clinical record to generate AI-matched insurance plans.
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '16px', marginBottom: '24px' }}>
+              {(data?.plans || data?.recommendations || []).map((plan, idx) => {
+                const colors = ['#c2ecd4', '#c2defd', '#fbd2b3', '#ddd1f8'];
+                const isSelected = selectedPlan?.id === plan.id;
+                return (
+                  <div
+                    key={plan.id || idx}
+                    onClick={() => setSelectedPlan(plan)}
+                    style={{
+                      backgroundColor: '#ffffff',
+                      border: isSelected ? '2px solid #161616' : '1px solid #e6e0d5',
+                      borderRadius: '22px',
+                      padding: '20px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      transition: 'border-color 0.15s ease',
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px', marginBottom: '12px' }}>
+                        <div>
+                          <div style={{ fontSize: '17px', fontWeight: 800, color: '#161616', lineHeight: 1.2 }}>
+                            {plan.name || plan.planName}
+                          </div>
+                          <div style={{ fontSize: '12.5px', color: '#6e6a62', marginTop: '2px' }}>
+                            {plan.provider || plan.insurer || 'Health Coverage'}
+                          </div>
+                        </div>
+                        {(plan.matchScore || plan.score) && (
+                          <span
+                            style={{
+                              backgroundColor: colors[idx % colors.length],
+                              color: '#161616',
+                              fontSize: '11.5px',
+                              fontWeight: 800,
+                              padding: '4px 10px',
+                              borderRadius: '999px',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {plan.matchScore || plan.score}% match
+                          </span>
+                        )}
                       </div>
-                      <div style={{ fontSize: '12px', color: '#666' }}>
-                        Deductible: {plan.deductible} · Max: {plan.annualCoverage}
+
+                      {(plan.premium || plan.monthlyPremium) && (
+                        <div
+                          style={{
+                            backgroundColor: '#faf7f1',
+                            border: '1px solid #e6e0d5',
+                            borderRadius: '14px',
+                            padding: '12px 14px',
+                            marginBottom: '14px',
+                          }}
+                        >
+                          <div style={{ fontSize: '20px', fontWeight: 800, color: '#161616' }}>
+                            {plan.premium || plan.monthlyPremium}
+                          </div>
+                          {(plan.deductible || plan.annualCoverage) && (
+                            <div style={{ fontSize: '11.5px', color: '#6e6a62', marginTop: '2px' }}>
+                              {plan.deductible ? `Deductible: ${plan.deductible}` : ''}
+                              {plan.deductible && plan.annualCoverage ? ' · ' : ''}
+                              {plan.annualCoverage ? `Max: ${plan.annualCoverage}` : ''}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {Array.isArray(plan.highlights) && plan.highlights.length > 0 && (
+                        <ul style={{ paddingLeft: '16px', margin: '0 0 12px', fontSize: '13px', color: '#4b4554', lineHeight: 1.5 }}>
+                          {plan.highlights.map((h, i) => (
+                            <li key={i} style={{ marginBottom: '4px' }}>{h}</li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {plan.reason && (
+                        <div style={{ fontSize: '13px', color: '#4b4554', lineHeight: 1.5 }}>{plan.reason}</div>
+                      )}
+                    </div>
+
+                    {plan.recommendedFor && (
+                      <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #ede8df', fontSize: '12px', color: '#6e6a62' }}>
+                        {plan.recommendedFor}
                       </div>
-                    </div>
-
-                    {/* Highlights */}
-                    <div style={{ marginBottom: '21px' }}>
-                      <span className="eyebrow-label" style={{ fontSize: '10px', marginBottom: '9px' }}>
-                        KEY CLINICAL RIDERS
-                      </span>
-                      <ul style={{ paddingLeft: '18px', fontSize: '13px', color: '#444', lineHeight: 1.5 }}>
-                        {plan.highlights.map((h, i) => (
-                          <li key={i} style={{ marginBottom: '6px' }}>
-                            {h}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    )}
                   </div>
+                );
+              })}
+            </div>
+          )}
 
-                  <div style={{ paddingTop: '14px', borderTop: '1px solid var(--color-border-mist)' }}>
-                    <p style={{ fontSize: '12px', color: 'var(--color-forest-ink)', fontStyle: 'italic', margin: 0 }}>
-                      "{plan.recommendedFor}"
-                    </p>
-                  </div>
+          {/* Selected Plan Action Banner */}
+          {selectedPlan && (
+            <div
+              style={{
+                backgroundColor: '#151319',
+                borderRadius: '24px',
+                padding: '24px 28px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '16px',
+                color: '#ffffff',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', color: '#a8a2b2', textTransform: 'uppercase', marginBottom: '4px' }}>
+                  SELECTED FOR APPLICATION
                 </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* SELECTED PLAN ACTION BANNER */}
-        {selectedPlan && (
-          <div
-            className="card-rounded"
-            style={{
-              backgroundColor: 'var(--color-slate-hush)',
-              borderRadius: 'var(--radius-cards)',
-              padding: '35px 42px',
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '21px',
-            }}
-          >
-            <div>
-              <span className="eyebrow-label" style={{ color: 'var(--color-forest-ink)' }}>
-                SELECTED FOR APPLICATION
-              </span>
-              <h2
+                <div style={{ fontSize: '22px', fontWeight: 800, letterSpacing: '-0.02em' }}>
+                  {selectedPlan.name || selectedPlan.planName} ({selectedPlan.premium || selectedPlan.monthlyPremium})
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => alert(`Your pre-approval application for ${selectedPlan.name || selectedPlan.planName} has been initiated!`)}
                 style={{
-                  fontFamily: 'var(--font-serif)',
-                  fontSize: '32px',
-                  fontWeight: 300,
-                  color: 'var(--color-forest-ink)',
-                  margin: 0,
+                  backgroundColor: '#f6e472',
+                  color: '#161616',
+                  border: 'none',
+                  borderRadius: '999px',
+                  padding: '12px 24px',
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  fontFamily: 'var(--font-sans)',
                 }}
               >
-                {selectedPlan.name} ({selectedPlan.premium})
-              </h2>
-              <p style={{ fontSize: '14px', color: '#444', marginTop: '4px' }}>
-                Full OPD doctor consultation coverage, $0 generic medications, and pre-existing waiver ready.
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', gap: '14px' }}>
-              <PrimaryButton
-                onClick={() => alert(`Your pre-approval application for ${selectedPlan.name} has been initiated!`)}
-              >
                 Request Pre-Approval
-              </PrimaryButton>
+              </button>
             </div>
-          </div>
-        )}
-      </main>
+          )}
+        </main>
       </div>
     </VaultLayout>
   );
