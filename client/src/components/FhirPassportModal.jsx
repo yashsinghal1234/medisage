@@ -787,7 +787,7 @@ export const FhirPassportModal = ({ user, isOpen, onClose }) => {
 
       {/* ================= DESKTOP FHIR PASSPORT (> 768px) ================= */}
       <div
-        className="desktop-app-view"
+        className="desktop-only-view"
         style={{
           position: 'fixed',
           inset: 0,

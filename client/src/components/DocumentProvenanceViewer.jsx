@@ -84,6 +84,15 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
   const [activeEntityId, setActiveEntityId] = useState(null);
   const [resolvedIds, setResolvedIds] = useState(() => new Set());
   const [mobilePane, setMobilePane] = useState('doc'); // 'doc' | 'comments' | 'ai'
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 768);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)');
+    const onChange = (e) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
   const [editingTitle, setEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState('');
   const [customNotes, setCustomNotes] = useState([]);
@@ -289,8 +298,11 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
       >
         <button
           type="button"
-          onClick={onClose}
-          aria-label="Close document viewer"
+          onClick={() => {
+            if (isMobile && mobilePane !== 'doc') setMobilePane('doc');
+            else onClose();
+          }}
+          aria-label="Back"
           style={{
             width: '36px',
             height: '36px',
@@ -352,8 +364,8 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
               <span style={{ fontSize: '14px', fontWeight: 700, color: '#171717', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '62vw' }}>
                 {doc?.title || 'Document Review'}
               </span>
-              {doc && (
-                <span className="desktop-app-view" style={{ fontSize: '12px', color: '#787774', whiteSpace: 'nowrap' }}>
+              {doc && !isMobile && (
+                <span style={{ fontSize: '12px', color: '#787774', whiteSpace: 'nowrap' }}>
                   {doc.wordCount} words
                 </span>
               )}
@@ -407,61 +419,24 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
         </div>
       </div>
 
-      {/* ================= MOBILE PANE SWITCHER (<= 768px) ================= */}
-      <div
-        className="mobile-app-view"
-        style={{
-          padding: '8px 14px',
-          backgroundColor: '#fafaf8',
-          borderBottom: '1px solid #e6e5e0',
-          flexShrink: 0,
-        }}
-      >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '4px', backgroundColor: '#eeeeea', padding: '3px', borderRadius: '12px' }}>
-          {[
-            { id: 'doc', label: 'Document' },
-            { id: 'comments', label: `Highlights (${unresolvedCount})` },
-            { id: 'ai', label: 'Ask AI' },
-          ].map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setMobilePane(t.id)}
-              style={{
-                border: 'none',
-                borderRadius: '9px',
-                padding: '7px 6px',
-                fontSize: '12px',
-                fontWeight: 700,
-                backgroundColor: mobilePane === t.id ? '#ffffff' : 'transparent',
-                color: mobilePane === t.id ? '#171717' : '#6b6a66',
-                cursor: 'pointer',
-                boxShadow: mobilePane === t.id ? '0 1px 4px rgba(0,0,0,0.06)' : 'none',
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* ================= MAIN 3-PANE WORKSPACE ================= */}
+      {/* ================= MAIN WORKSPACE (3-pane desktop / single-pane mobile) ================= */}
       <div
         style={{
           flex: 1,
           minHeight: 0,
           display: 'flex',
           overflow: 'hidden',
+          position: 'relative',
         }}
       >
         {/* ---- LEFT PANE: ASK AI ASSISTANT ---- */}
+        {(!isMobile || mobilePane === 'ai') && (
         <div
-          className={mobilePane === 'ai' ? '' : 'desktop-app-view'}
           style={{
-            width: mobilePane === 'ai' ? '100%' : '290px',
-            minWidth: mobilePane === 'ai' ? '100%' : '260px',
+            width: isMobile ? '100%' : '290px',
+            minWidth: isMobile ? '100%' : '260px',
             backgroundColor: '#fafaf8',
-            borderRight: '1px solid #e6e5e0',
+            borderRight: isMobile ? 'none' : '1px solid #e6e5e0',
             display: 'flex',
             flexDirection: 'column',
             padding: '16px',
@@ -552,15 +527,17 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
             </div>
           </form>
         </div>
+        )}
 
         {/* ---- CENTER PANE: HIGHLIGHTED DOCUMENT PAPER ---- */}
+        {(!isMobile || mobilePane === 'doc') && (
         <div
-          className={mobilePane === 'doc' ? '' : 'desktop-app-view'}
           style={{
             flex: 1,
+            width: isMobile ? '100%' : 'auto',
             minWidth: 0,
             overflowY: 'auto',
-            padding: '22px 18px 34px',
+            padding: isMobile ? '16px 14px 116px' : '22px 18px 34px',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'flex-start',
@@ -760,15 +737,16 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
             </article>
           )}
         </div>
+        )}
 
         {/* ---- RIGHT PANE: AI HIGHLIGHTS & COMMENTS ---- */}
+        {(!isMobile || mobilePane === 'comments') && (
         <div
-          className={mobilePane === 'comments' ? '' : 'desktop-app-view'}
           style={{
-            width: mobilePane === 'comments' ? '100%' : '310px',
-            minWidth: mobilePane === 'comments' ? '100%' : '270px',
+            width: isMobile ? '100%' : '310px',
+            minWidth: isMobile ? '100%' : '270px',
             backgroundColor: '#fafaf8',
-            borderLeft: '1px solid #e6e5e0',
+            borderLeft: isMobile ? 'none' : '1px solid #e6e5e0',
             display: 'flex',
             flexDirection: 'column',
             padding: '16px',
@@ -891,6 +869,150 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
             </div>
           </form>
         </div>
+        )}
+
+        {/* ---- MOBILE FLOATING DUAL-CIRCLE ACTION DOCK ---- */}
+        {isMobile && mobilePane === 'doc' && (
+          <div
+            style={{
+              position: 'fixed',
+              left: '50%',
+              bottom: 'calc(20px + env(safe-area-inset-bottom, 0px))',
+              transform: 'translateX(-50%)',
+              zIndex: 10000,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '14px',
+            }}
+          >
+            {/* Connected Pill: Highlights Circle + Arrow Bridge */}
+            <button
+              type="button"
+              onClick={() => setMobilePane('comments')}
+              aria-label="Open AI highlights"
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '6px',
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                cursor: 'pointer',
+              }}
+            >
+              <div
+                style={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  backgroundColor: '#0a0a0a',
+                  borderRadius: '999px',
+                  padding: '4px 14px 4px 4px',
+                  boxShadow: '0 12px 28px rgba(0,0,0,0.28)',
+                }}
+              >
+                <div
+                  style={{
+                    width: '50px',
+                    height: '50px',
+                    borderRadius: '999px',
+                    backgroundColor: '#fef3c7',
+                    color: '#111111',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <AlertTriangle size={22} color="#b45309" />
+                </div>
+                <span style={{ color: '#ffffff', fontSize: '13px', fontWeight: 800, marginLeft: '10px', letterSpacing: '0.02em' }}>
+                  • →
+                </span>
+              </div>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  backgroundColor: '#0a0a0a',
+                  color: '#ffffff',
+                  borderRadius: '999px',
+                  padding: '3px 9px',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                }}
+              >
+                <span>Flags</span>
+                <span style={{ backgroundColor: '#27272a', color: '#e4e4e7', borderRadius: '999px', padding: '1px 6px', fontSize: '10px' }}>
+                  {unresolvedCount}
+                </span>
+              </span>
+            </button>
+
+            {/* Standalone Circle: Ask AI */}
+            <button
+              type="button"
+              onClick={() => setMobilePane('ai')}
+              aria-label="Open Ask AI assistant"
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '6px',
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                cursor: 'pointer',
+              }}
+            >
+              <div
+                style={{
+                  width: '58px',
+                  height: '58px',
+                  borderRadius: '999px',
+                  backgroundColor: '#0a0a0a',
+                  padding: '4px',
+                  boxShadow: '0 12px 28px rgba(0,0,0,0.28)',
+                  boxSizing: 'border-box',
+                }}
+              >
+                <div
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: '999px',
+                    backgroundColor: '#e9e2fb',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Sparkles size={22} color="#1b1724" />
+                </div>
+              </div>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  backgroundColor: '#0a0a0a',
+                  color: '#ffffff',
+                  borderRadius: '999px',
+                  padding: '3px 9px',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                }}
+              >
+                <span>Ask AI</span>
+                <span style={{ backgroundColor: '#ffffff', color: '#0a0a0a', borderRadius: '999px', padding: '1px 5px', fontSize: '10px', fontWeight: 800 }}>
+                  AI
+                </span>
+              </span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

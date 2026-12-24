@@ -429,7 +429,8 @@ a {
 }
 
 @media (max-width: 768px) {
-  .desktop-only-view {
+  .desktop-only-view,
+  .desktop-app-view {
     display: none !important;
   }
 
