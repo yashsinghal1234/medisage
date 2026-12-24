@@ -17,6 +17,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { api, documentService, aiService } from '../services/api';
+import { InlinePdfViewer } from './InlinePdfViewer';
 
 function isProblemStatus(status = '') {
   const s = String(status).toLowerCase();
@@ -650,59 +651,20 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
                         style={{ display: 'block', width: '100%', height: 'auto', maxHeight: '72vh', objectFit: 'contain', backgroundColor: '#ffffff' }}
                       />
                     ) : (
-                      <div style={{ padding: '28px 20px', textAlign: 'center', backgroundColor: '#ffffff' }}>
-                        <div style={{ width: '56px', height: '56px', borderRadius: '16px', backgroundColor: '#fef2f2', color: '#dc2626', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
-                          <FileText size={28} />
-                        </div>
-                        <div style={{ fontSize: '15px', fontWeight: 700, color: '#171717', marginBottom: '4px', wordBreak: 'break-word' }}>
-                          {doc.raw?.fileName || `${doc.title}.pdf`}
-                        </div>
-                        <div style={{ fontSize: '12.5px', color: '#787774', marginBottom: '18px' }}>
-                          PDF Document · Open natively in your browser viewer
-                        </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', maxWidth: '340px', margin: '0 auto' }}>
-                          <a
-                            href={filePreviewUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', height: '44px', borderRadius: '999px', backgroundColor: '#171717', color: '#ffffff', fontSize: '13.5px', fontWeight: 700, textDecoration: 'none' }}
-                          >
-                            <ExternalLink size={14} /> Open PDF
-                          </a>
-                          <a
-                            href={filePreviewUrl}
-                            download={doc.raw?.fileName || `${doc.title.replace(/\s+/g, '_')}.pdf`}
-                            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', height: '44px', borderRadius: '999px', border: '1px solid #d6d3cd', backgroundColor: '#ffffff', color: '#171717', fontSize: '13.5px', fontWeight: 700, textDecoration: 'none' }}
-                          >
-                            <Download size={14} /> Save
-                          </a>
-                        </div>
-                      </div>
+                      <InlinePdfViewer url={filePreviewUrl} title={doc.title} />
                     )}
-                    {filePreviewType.startsWith('image/') && (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '10px 12px', borderTop: '1px solid #e6e5e0', backgroundColor: '#fafaf8' }}>
-                        <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#52525b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {doc.raw?.fileName || doc.title}
-                        </span>
-                        <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
-                          <a
-                            href={filePreviewUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px', borderRadius: '999px', border: '1px solid #deddd8', backgroundColor: '#ffffff', color: '#171717', fontSize: '11.5px', fontWeight: 700, textDecoration: 'none' }}
-                          >
-                            <ExternalLink size={12} /> Open
-                          </a>
-                          <a
-                            href={filePreviewUrl}
-                            download={doc.raw?.fileName || `${doc.title.replace(/\s+/g, '_')}`}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px', borderRadius: '999px', border: 'none', backgroundColor: '#171717', color: '#ffffff', fontSize: '11.5px', fontWeight: 700, textDecoration: 'none' }}
-                          >
-                            <Download size={12} /> Save
-                          </a>
-                        </div>
-                      </div>
-                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '9px 12px', borderTop: '1px solid #e6e5e0', backgroundColor: '#fafaf8' }}>
+                      <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#52525b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {doc.raw?.fileName || doc.title}
+                      </span>
+                      <a
+                        href={filePreviewUrl}
+                        download={doc.raw?.fileName || `${doc.title.replace(/\s+/g, '_')}.pdf`}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px', borderRadius: '999px', border: 'none', backgroundColor: '#171717', color: '#ffffff', fontSize: '11px', fontWeight: 700, textDecoration: 'none', flexShrink: 0 }}
+                      >
+                        <Download size={11} /> Save
+                      </a>
+                    </div>
                   </div>
                 ) : fileError ? (
                   <div style={{ backgroundColor: '#f8f8f6', border: '1px dashed #d6d3cd', borderRadius: '14px', padding: '14px 16px', fontSize: '12.5px', color: '#6b6a66' }}>
@@ -1008,108 +970,138 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
         </div>
         )}
 
-        {/* ---- MOBILE FLOATING CONNECTED ACTION DOCK ---- */}
+        {/* ---- MOBILE FLOATING METABALL CONNECTED ACTION DOCK ---- */}
         {isMobile && mobilePane === 'doc' && (
           <div
             style={{
               position: 'fixed',
               left: '50%',
-              bottom: 'calc(20px + env(safe-area-inset-bottom, 0px))',
+              bottom: 'calc(18px + env(safe-area-inset-bottom, 0px))',
               transform: 'translateX(-50%)',
               zIndex: 10000,
-              display: 'inline-flex',
+              display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
               gap: '6px',
-              backgroundColor: '#0a0a0a',
-              borderRadius: '999px',
-              padding: '5px',
-              boxShadow: '0 14px 32px rgba(0, 0, 0, 0.30)',
             }}
           >
-            {/* Flags Button */}
-            <button
-              type="button"
-              onClick={() => setMobilePane('comments')}
-              aria-label="Open AI highlights"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: 'transparent',
-                border: 'none',
-                borderRadius: '999px',
-                padding: '0 12px 0 0',
-                cursor: 'pointer',
-              }}
-            >
-              <div
+            {/* Gooey / Metaball Black Connected Shape */}
+            <div style={{ position: 'relative', width: '170px', height: '66px', filter: 'drop-shadow(0 12px 24px rgba(0,0,0,0.28))' }}>
+              <svg
+                width="170"
+                height="66"
+                viewBox="0 0 170 66"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                style={{ display: 'block', position: 'absolute', inset: 0, pointerEvents: 'none' }}
+              >
+                {/* Left Black Circle */}
+                <circle cx="33" cy="33" r="32" fill="#0a0a0a" />
+                {/* Right Black Circle */}
+                <circle cx="137" cy="33" r="32" fill="#0a0a0a" />
+                {/* Smooth Pinched Metaball Bridge Connecting Both Circles */}
+                <path
+                  d="M57 12 C73 25, 97 25, 113 12 L113 54 C97 41, 73 41, 57 54 Z"
+                  fill="#0a0a0a"
+                />
+              </svg>
+
+              {/* Left Interactive Circle: Flags */}
+              <button
+                type="button"
+                onClick={() => setMobilePane('comments')}
+                aria-label="Open AI highlights"
                 style={{
-                  width: '46px',
-                  height: '46px',
+                  position: 'absolute',
+                  left: '6px',
+                  top: '6px',
+                  width: '54px',
+                  height: '54px',
                   borderRadius: '999px',
+                  border: 'none',
                   backgroundColor: '#fef3c7',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  flexShrink: 0,
+                  cursor: 'pointer',
+                  padding: 0,
                 }}
               >
-                <AlertTriangle size={20} color="#b45309" />
-              </div>
-              <span style={{ color: '#ffffff', fontSize: '13px', fontWeight: 700, whiteSpace: 'nowrap' }}>
-                Flags
-              </span>
-              <span
-                style={{
-                  backgroundColor: '#27272a',
-                  color: '#f4f4f5',
-                  borderRadius: '999px',
-                  padding: '2px 7px',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                }}
-              >
-                {unresolvedCount}
-              </span>
-            </button>
+                <AlertTriangle size={22} color="#b45309" />
+              </button>
 
-            {/* Subtle Divider */}
-            <div style={{ width: '1px', height: '28px', backgroundColor: 'rgba(255,255,255,0.18)' }} />
-
-            {/* Ask AI Button */}
-            <button
-              type="button"
-              onClick={() => setMobilePane('ai')}
-              aria-label="Open Ask AI assistant"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: 'transparent',
-                border: 'none',
-                borderRadius: '999px',
-                padding: '0 0 0 12px',
-                cursor: 'pointer',
-              }}
-            >
-              <span style={{ color: '#ffffff', fontSize: '13px', fontWeight: 700, whiteSpace: 'nowrap' }}>
-                Ask AI
-              </span>
-              <div
+              {/* Right Interactive Circle: Ask AI */}
+              <button
+                type="button"
+                onClick={() => setMobilePane('ai')}
+                aria-label="Open Ask AI assistant"
                 style={{
-                  width: '46px',
-                  height: '46px',
+                  position: 'absolute',
+                  right: '6px',
+                  top: '6px',
+                  width: '54px',
+                  height: '54px',
                   borderRadius: '999px',
+                  border: 'none',
                   backgroundColor: '#e9e2fb',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  flexShrink: 0,
+                  cursor: 'pointer',
+                  padding: 0,
                 }}
               >
-                <Sparkles size={20} color="#1b1724" />
-              </div>
-            </button>
+                <Sparkles size={22} color="#1b1724" />
+              </button>
+            </div>
+
+            {/* Matching Black Label Pills Under Each Circle */}
+            <div style={{ display: 'flex', width: '170px', justifyContent: 'space-between', padding: '0 2px', boxSizing: 'border-box' }}>
+              <button
+                type="button"
+                onClick={() => setMobilePane('comments')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  backgroundColor: '#0a0a0a',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '999px',
+                  padding: '3px 9px',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                <span>Flags</span>
+                <span style={{ backgroundColor: '#27272a', color: '#e4e4e7', borderRadius: '999px', padding: '1px 6px', fontSize: '10px' }}>
+                  {unresolvedCount}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobilePane('ai')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  backgroundColor: '#0a0a0a',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '999px',
+                  padding: '3px 9px',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                <span>Ask AI</span>
+                <span style={{ backgroundColor: '#ffffff', color: '#0a0a0a', borderRadius: '999px', padding: '1px 5px', fontSize: '10px', fontWeight: 800 }}>
+                  AI
+                </span>
+              </button>
+            </div>
           </div>
         )}
       </div>
