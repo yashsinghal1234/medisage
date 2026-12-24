@@ -210,7 +210,7 @@ export const Dashboard = () => {
         <div
           style={{
             backgroundColor: '#151319',
-            minHeight: 'auto',
+            minHeight: '100svh',
             display: 'flex',
             flexDirection: 'column',
             fontFamily: 'var(--font-sans)',

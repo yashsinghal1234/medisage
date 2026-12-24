@@ -140,7 +140,7 @@ export const Profile = () => {
         className="mobile-app-view"
         style={{
           backgroundColor: '#f6f6f7',
-          minHeight: 'auto',
+          minHeight: '100svh',
           fontFamily: 'var(--font-sans)',
           color: '#18181b',
           paddingBottom: '28px',
