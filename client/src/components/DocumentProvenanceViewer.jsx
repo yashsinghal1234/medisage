@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { api, documentService, aiService } from '../services/api';
 import { InlinePdfViewer } from './InlinePdfViewer';
+import { AiMascot } from './AiMascot';
 
 function isProblemStatus(status = '') {
   const s = String(status).toLowerCase();
@@ -503,11 +504,17 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
             boxSizing: 'border-box',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-            <div style={{ width: '28px', height: '28px', borderRadius: '999px', backgroundColor: '#171717', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Sparkles size={14} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '12px' }}>
+            <AiMascot
+              size={34}
+              state={aiLoading ? 'thinking' : aiInput.trim() ? 'typing' : 'idle'}
+            />
+            <div>
+              <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#171717', display: 'block', lineHeight: 1.1 }}>Vault AI</span>
+              <span style={{ fontSize: '11px', color: '#787774' }}>
+                {aiLoading ? 'Thinking...' : aiInput.trim() ? 'Listening...' : 'Ready to help'}
+              </span>
             </div>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#171717' }}>AI Assistant</span>
           </div>
 
           <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', paddingRight: '2px' }}>
@@ -832,7 +839,7 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
                 <AlertTriangle size={22} color="#b45309" />
               </button>
 
-              {/* Right Interactive Circle: Ask AI */}
+              {/* Right Interactive Circle: Ask AI (AiMascot) */}
               <button
                 type="button"
                 onClick={() => setMobilePane('ai')}
@@ -851,9 +858,10 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
                   justifyContent: 'center',
                   cursor: 'pointer',
                   padding: 0,
+                  overflow: 'hidden',
                 }}
               >
-                <Sparkles size={22} color="#1b1724" />
+                <AiMascot size={40} state={aiLoading ? 'thinking' : 'idle'} />
               </button>
             </div>
 
