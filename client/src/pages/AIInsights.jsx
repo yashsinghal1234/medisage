@@ -409,6 +409,44 @@ export const AIInsights = () => {
             </div>
           )}
 
+          {/* Context Bar — shows active source & opens Attach Document picker */}
+          <button
+            type="button"
+            onClick={async () => {
+              setShowAttachSheet(true);
+              try {
+                const list = await documentService.getAll();
+                if (Array.isArray(list)) setVaultDocs(list);
+              } catch {
+                // keep cached docs
+              }
+            }}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              backgroundColor: '#faf7f1',
+              border: '1px solid #e6e0d5',
+              borderRadius: '16px',
+              padding: '12px 15px',
+              marginBottom: '18px',
+              cursor: 'pointer',
+              color: '#3c3647',
+              fontSize: '13.5px',
+              fontWeight: 600,
+              fontFamily: 'var(--font-sans)',
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <Lock size={15} color="#5e5769" />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                Using: {attachedDoc ? attachedDoc.title : 'Clinical Vault Records'}
+              </span>
+            </span>
+            <ChevronRight size={16} color="#5e5769" />
+          </button>
+
           {/* Chat Thread */}
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '12px' }}>
             {chatMessages.length === 0 ? (
