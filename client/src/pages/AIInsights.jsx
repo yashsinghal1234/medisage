@@ -5,6 +5,7 @@ import { PillBadge } from '../components/PillBadge';
 import { BiomarkerTrajectoryDashboard } from '../components/BiomarkerTrajectoryDashboard';
 import { DocumentProvenanceViewer } from '../components/DocumentProvenanceViewer';
 import { DrugSafetyGuard } from '../components/DrugSafetyGuard';
+import { AiMascot } from '../components/AiMascot';
 import {
   Search,
   RefreshCw,
@@ -279,7 +280,7 @@ export const AIInsights = () => {
                   </div>
                 </div>
 
-                {/* Lavender Vault AI Card with Cute Yellow Orb Avatar */}
+                {/* Lavender Vault AI Card with Live Animated AI Mascot */}
                 <div
                   style={{
                     backgroundColor: '#e6dffd',
@@ -289,29 +290,16 @@ export const AIInsights = () => {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '11px', marginBottom: '12px' }}>
-                    <div
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        borderRadius: '999px',
-                        background: 'radial-gradient(circle at 60% 65%, #ffbb33 10%, #ffe7ae 100%)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                      }}
-                    >
-                      <svg width="26" height="26" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                        <circle cx="14" cy="17" r="4" fill="#fff" />
-                        <circle cx="24" cy="19" r="4" fill="#fff" />
-                        <circle cx="13" cy="17" r="2" fill="#0a0a0a" />
-                        <circle cx="23" cy="19" r="2" fill="#0a0a0a" />
-                        <path d="M12 11 Q15 8 19 11" stroke="#0a0a0a" strokeWidth="2.2" strokeLinecap="round" />
-                        <path d="M14 27 Q20 31 26 26" stroke="#0a0a0a" strokeWidth="2.4" strokeLinecap="round" />
-                      </svg>
+                    <AiMascot
+                      size={44}
+                      state={chatLoading ? 'thinking' : inputMsg.trim() ? 'typing' : 'idle'}
+                    />
+                    <div>
+                      <span style={{ fontSize: '15.5px', fontWeight: 700, color: '#2b2438', display: 'block', lineHeight: 1.15 }}>Vault AI</span>
+                      <span style={{ fontSize: '11.5px', color: '#5f5475' }}>
+                        {chatLoading ? 'Thinking...' : inputMsg.trim() ? 'Listening...' : 'Ready to help'}
+                      </span>
                     </div>
-                    <span style={{ fontSize: '15.5px', fontWeight: 700, color: '#2b2438' }}>Vault AI</span>
                   </div>
 
                   <p style={{ fontFamily: 'var(--font-sans)', fontSize: '14.5px', lineHeight: 1.5, margin: '0 0 8px', color: '#1b1724' }}>
@@ -387,7 +375,7 @@ export const AIInsights = () => {
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', fontWeight: 700, fontSize: '13.5px', color: '#2b2438' }}>
-                        <Sparkles size={14} /> Vault AI
+                        <AiMascot size={28} state="happy" /> Vault AI
                       </div>
                       <div style={{ whiteSpace: 'pre-wrap' }}>{msg.content}</div>
                     </div>
@@ -397,8 +385,9 @@ export const AIInsights = () => {
             )}
 
             {chatLoading && (
-              <div style={{ backgroundColor: '#e6dffd', borderRadius: '18px', padding: '12px 15px', fontSize: '13.5px', color: '#3c3647' }}>
-                Synthesizing your clinical records...
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', backgroundColor: '#e6dffd', borderRadius: '18px', padding: '12px 15px', fontSize: '13.5px', color: '#3c3647', fontWeight: 600 }}>
+                <AiMascot size={34} state="thinking" />
+                <span>Synthesizing your clinical records...</span>
               </div>
             )}
           </div>

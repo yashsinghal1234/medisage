@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, LogOut, Fingerprint } from 'lucide-react';
+import {
+  Check, LogOut, Fingerprint, UserCircle, ShieldAlert, Globe,
+  Calendar, ShieldCheck, Sun, ArrowRight,
+} from 'lucide-react';
 import { startRegistration } from '@simplewebauthn/browser';
 import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge, PrimaryButton } from '../components/PillBadge';
@@ -15,6 +18,7 @@ export const Profile = () => {
   const [savedNotice, setSavedNotice] = useState(false);
   const [passkeyStatus, setPasskeyStatus] = useState('');
   const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const [editingMobileProfile, setEditingMobileProfile] = useState(false);
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',
@@ -76,8 +80,297 @@ export const Profile = () => {
     }
   };
 
+  const userInitial = (user?.name || 'P').trim().charAt(0).toUpperCase();
+
+  const rowStyle = (isLast = false) => ({
+    width: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '12px',
+    padding: '15px 16px',
+    backgroundColor: 'transparent',
+    border: 'none',
+    borderBottom: isLast ? 'none' : '1px solid #f0f0f2',
+    color: '#18181b',
+    fontSize: '15px',
+    fontWeight: 500,
+    cursor: 'pointer',
+    textAlign: 'left',
+    fontFamily: 'var(--font-sans)',
+  });
+
   return (
-    <VaultLayout section="Clinical Vault" breadcrumb="Profile & Custody">
+    <VaultLayout section="Clinical Vault" breadcrumb="Profile & Custody" hideMobileTopbar>
+      {/* ================= MOBILE PROFILE VIEW (<= 768px) ================= */}
+      <div
+        className="mobile-app-view"
+        style={{
+          backgroundColor: '#f6f6f7',
+          minHeight: '100vh',
+          fontFamily: 'var(--font-sans)',
+          color: '#18181b',
+          paddingBottom: '28px',
+        }}
+      >
+        {/* Clean Centered Header */}
+        <div
+          style={{
+            backgroundColor: '#ffffff',
+            padding: '18px 20px 16px',
+            textAlign: 'center',
+            fontSize: '18px',
+            fontWeight: 700,
+            color: '#111111',
+            borderBottom: '1px solid #f0f0f2',
+          }}
+        >
+          Profile
+        </div>
+
+        <div style={{ padding: '16px 16px 0' }}>
+          {/* User Identity Card */}
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '18px',
+              padding: '16px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '14px',
+              marginBottom: '20px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+            }}
+          >
+            {user?.avatar ? (
+              <img
+                src={user.avatar}
+                alt={user.name || 'Profile'}
+                style={{ width: '58px', height: '58px', borderRadius: '999px', objectFit: 'cover', flexShrink: 0 }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: '58px',
+                  height: '58px',
+                  borderRadius: '999px',
+                  backgroundColor: '#e6dffd',
+                  color: '#1b1724',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '22px',
+                  fontWeight: 700,
+                  flexShrink: 0,
+                }}
+              >
+                {userInitial}
+              </div>
+            )}
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: '17px', fontWeight: 700, color: '#111111', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {user?.name || 'Patient'}
+              </div>
+              <div style={{ fontSize: '13.5px', color: '#71717a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '2px' }}>
+                {user?.email || ''}
+              </div>
+            </div>
+          </div>
+
+          {passkeyStatus && (
+            <div
+              style={{
+                backgroundColor: passkeyStatus.startsWith('Passkey added') ? '#eef5ef' : '#fef2f2',
+                color: passkeyStatus.startsWith('Passkey added') ? '#0f3e17' : '#991b1b',
+                padding: '11px 14px',
+                borderRadius: '14px',
+                marginBottom: '14px',
+                fontSize: '13px',
+                fontWeight: 500,
+              }}
+            >
+              {passkeyStatus}
+            </div>
+          )}
+
+          {savedNotice && (
+            <div
+              style={{
+                backgroundColor: '#eef5ef',
+                color: '#0f3e17',
+                padding: '11px 14px',
+                borderRadius: '14px',
+                marginBottom: '14px',
+                fontSize: '13px',
+                fontWeight: 500,
+              }}
+            >
+              Profile updated successfully!
+            </div>
+          )}
+
+          {/* Account Group */}
+          <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#71717a', margin: '0 0 8px 4px' }}>
+            Account
+          </div>
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '18px', overflow: 'hidden', marginBottom: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+            <button type="button" onClick={() => setEditingMobileProfile((v) => !v)} style={rowStyle(false)}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
+                <UserCircle size={20} color="#27272a" strokeWidth={1.7} />
+                <span>Manage Profile</span>
+              </span>
+              <ArrowRight size={16} color="#52525b" />
+            </button>
+
+            <button type="button" onClick={handleAddPasskey} disabled={passkeyBusy} style={rowStyle(false)}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
+                <Fingerprint size={20} color="#27272a" strokeWidth={1.7} />
+                <span>{passkeyBusy ? 'Setting up Passkey...' : 'Passkey & Security'}</span>
+              </span>
+              <ArrowRight size={16} color="#52525b" />
+            </button>
+
+            <button type="button" onClick={() => setShowEmergencyModal(true)} style={rowStyle(false)}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
+                <ShieldAlert size={20} color="#27272a" strokeWidth={1.7} />
+                <span>Emergency ICE Card</span>
+              </span>
+              <ArrowRight size={16} color="#52525b" />
+            </button>
+
+            <div style={rowStyle(true)}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
+                <Globe size={20} color="#27272a" strokeWidth={1.7} />
+                <span>Language</span>
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#71717a' }}>
+                English <ArrowRight size={16} color="#52525b" />
+              </span>
+            </div>
+          </div>
+
+          {/* Inline Mobile Edit Form (when Manage Profile tapped) */}
+          {editingMobileProfile && (
+            <form
+              onSubmit={(e) => {
+                handleSave(e);
+                setEditingMobileProfile(false);
+              }}
+              style={{
+                backgroundColor: '#ffffff',
+                borderRadius: '18px',
+                padding: '16px',
+                marginBottom: '20px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+              }}
+            >
+              <input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Full name"
+                className="input-botanical"
+              />
+              <input
+                type="text"
+                value={formData.bloodGroup}
+                onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
+                placeholder="Blood group (e.g. O+ Positive)"
+                className="input-botanical"
+              />
+              <input
+                type="text"
+                value={formData.allergies}
+                onChange={(e) => setFormData({ ...formData, allergies: e.target.value })}
+                placeholder="Allergies (comma separated)"
+                className="input-botanical"
+              />
+              <input
+                type="text"
+                value={formData.iceName}
+                onChange={(e) => setFormData({ ...formData, iceName: e.target.value })}
+                placeholder="Emergency contact name"
+                className="input-botanical"
+              />
+              <input
+                type="tel"
+                value={formData.icePhone}
+                onChange={(e) => setFormData({ ...formData, icePhone: e.target.value })}
+                placeholder="Emergency contact phone"
+                className="input-botanical"
+              />
+              <button
+                type="submit"
+                style={{
+                  height: '44px',
+                  borderRadius: '999px',
+                  border: 'none',
+                  backgroundColor: '#161616',
+                  color: '#ffffff',
+                  fontSize: '14.5px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  marginTop: '4px',
+                }}
+              >
+                Save Changes
+              </button>
+            </form>
+          )}
+
+          {/* Preferences Group */}
+          <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#71717a', margin: '0 0 8px 4px' }}>
+            Preferences
+          </div>
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '18px', overflow: 'hidden', marginBottom: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+            <button type="button" onClick={() => navigate('/timeline')} style={rowStyle(false)}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
+                <Calendar size={20} color="#27272a" strokeWidth={1.7} />
+                <span>Timeline</span>
+              </span>
+              <ArrowRight size={16} color="#52525b" />
+            </button>
+
+            <button type="button" onClick={() => navigate('/insurance')} style={rowStyle(false)}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
+                <ShieldCheck size={20} color="#27272a" strokeWidth={1.7} />
+                <span>Insurance Plans</span>
+              </span>
+              <ArrowRight size={16} color="#52525b" />
+            </button>
+
+            <div style={rowStyle(true)}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
+                <Sun size={20} color="#27272a" strokeWidth={1.7} />
+                <span>Theme</span>
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#71717a' }}>
+                Light <ArrowRight size={16} color="#52525b" />
+              </span>
+            </div>
+          </div>
+
+          {/* Session / Log out Group */}
+          <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#71717a', margin: '0 0 8px 4px' }}>
+            Session
+          </div>
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '18px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
+            <button type="button" onClick={handleLogout} style={{ ...rowStyle(true), color: '#dc2626', fontWeight: 600 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
+                <LogOut size={20} color="#dc2626" strokeWidth={1.8} />
+                <span>Log out</span>
+              </span>
+              <ArrowRight size={16} color="#dc2626" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ================= DESKTOP PROFILE (> 768px) ================= */}
+      <div className="desktop-only-view">
       <main className="container" style={{ paddingTop: '32px', paddingBottom: '56px', maxWidth: '840px' }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '28px' }}>
@@ -405,6 +698,7 @@ export const Profile = () => {
           </div>
         </form>
       </main>
+      </div>
 
       <EmergencyModal
         user={user}

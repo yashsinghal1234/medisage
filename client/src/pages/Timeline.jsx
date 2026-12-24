@@ -96,7 +96,7 @@ export const Timeline = () => {
             Timeline
           </h1>
           <span style={{ backgroundColor: '#e6dffd', color: '#1b1724', borderRadius: '999px', padding: '6px 12px', fontSize: '12px', fontWeight: 700 }}>
-            {events.length} {events.length === 1 ? 'record' : 'records'}
+            {biomarkerMilestones.length} {biomarkerMilestones.length === 1 ? 'record' : 'records'}
           </span>
         </div>
 
@@ -114,13 +114,13 @@ export const Timeline = () => {
           ))}
         </div>
 
-        {events.length === 0 ? (
+        {biomarkerMilestones.length === 0 ? (
           <div style={{ backgroundColor: '#faf7f1', border: '1px solid #e6e0d5', borderRadius: '18px', padding: '24px 16px', textAlign: 'center', fontSize: '13.5px', color: '#6e6a62' }}>
             No timeline events yet. Upload a lab report, scan, or prescription to build your longitudinal record.
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {events.map((ev, idx) => {
+            {biomarkerMilestones.map((ev, idx) => {
               const colors = ['#e6dffd', '#d1f0df', '#fbd2b3', '#c2defd'];
               return (
                 <div
