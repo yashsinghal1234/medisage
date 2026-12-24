@@ -254,7 +254,7 @@ export const AIInsights = () => {
         <div
           style={{
             backgroundColor: '#fbf8f2',
-            minHeight: 'auto',
+            minHeight: 'calc(100dvh - 104px)',
             display: 'flex',
             flexDirection: 'column',
             padding: '18px 18px calc(108px + env(safe-area-inset-bottom, 0px))',
@@ -410,7 +410,7 @@ export const AIInsights = () => {
           )}
 
           {/* Chat Thread */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '12px' }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '12px' }}>
             {chatMessages.length === 0 ? (
               <>
                 {/* Prompt preview bubble (yellow speech bubble like reference) */}
