@@ -594,7 +594,8 @@ export const AIInsights = () => {
             )}
           </div>
 
-          {/* Suggestion Chips (in normal flow, not fixed) */}
+          {/* Suggestion Chips (shown only before first message) */}
+          {chatMessages.length === 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '14px', marginBottom: '12px' }}>
             {['Help me make a checklist', 'Find my insurance card'].map((p, i) => (
               <button
@@ -622,6 +623,7 @@ export const AIInsights = () => {
               </button>
             ))}
           </div>
+          )}
 
           {/* Fixed Bottom Input Bar + Disclaimer */}
           <div
