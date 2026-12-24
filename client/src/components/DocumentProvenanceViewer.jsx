@@ -597,7 +597,7 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
             width: isMobile ? '100%' : 'auto',
             minWidth: 0,
             overflowY: 'auto',
-            padding: isMobile ? '16px 14px 116px' : '22px 18px 34px',
+            padding: isMobile ? '6px 0 112px' : '16px 18px 34px',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'flex-start',
@@ -612,67 +612,30 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
           ) : !doc ? (
             <div style={{ padding: '48px 24px', textAlign: 'center', color: '#787774', fontSize: '14px' }}>
               <FileText size={32} style={{ margin: '0 auto 10px', opacity: 0.45 }} />
-              No document selected. Upload a record to inspect AI highlights.
+              No document selected.
             </div>
           ) : (
-            <article
-              style={{
-                width: '100%',
-                maxWidth: '720px',
-                backgroundColor: '#ffffff',
-                borderRadius: '18px',
-                border: '1px solid #e6e5e0',
-                boxShadow: '0 8px 30px rgba(0, 0, 0, 0.04)',
-                padding: 'clamp(22px, 5vw, 44px)',
-                boxSizing: 'border-box',
-                lineHeight: 1.65,
-              }}
-            >
-              {/* Title */}
-              <h1 style={{ fontSize: 'clamp(22px, 4.5vw, 30px)', fontWeight: 800, color: '#171717', margin: '0 0 8px', letterSpacing: '-0.025em', lineHeight: 1.2 }}>
-                {doc.title}
-              </h1>
-              <div style={{ fontSize: '12.5px', color: '#787774', marginBottom: '18px' }}>
-                {[doc.type.replace('-', ' ').toUpperCase(), doc.date, doc.doctor].filter(Boolean).join(' · ')}
-              </div>
-
-              {/* ACTUAL UPLOADED FILE PREVIEW (Image / PDF) */}
-              <div style={{ marginBottom: '22px' }}>
-                {fileLoading ? (
-                  <div style={{ backgroundColor: '#f8f8f6', border: '1px solid #e6e5e0', borderRadius: '14px', padding: '28px 16px', textAlign: 'center', fontSize: '13px', color: '#787774' }}>
-                    Loading your uploaded file...
-                  </div>
-                ) : filePreviewUrl ? (
-                  <div style={{ border: '1px solid #e6e5e0', borderRadius: '14px', overflow: 'hidden', backgroundColor: '#fafaf8' }}>
-                    {filePreviewType.startsWith('image/') ? (
-                      <img
-                        src={filePreviewUrl}
-                        alt={doc.title}
-                        style={{ display: 'block', width: '100%', height: 'auto', maxHeight: '72vh', objectFit: 'contain', backgroundColor: '#ffffff' }}
-                      />
-                    ) : (
-                      <InlinePdfViewer url={filePreviewUrl} title={doc.title} />
-                    )}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '9px 12px', borderTop: '1px solid #e6e5e0', backgroundColor: '#fafaf8' }}>
-                      <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#52525b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {doc.raw?.fileName || doc.title}
-                      </span>
-                      <a
-                        href={filePreviewUrl}
-                        download={doc.raw?.fileName || `${doc.title.replace(/\s+/g, '_')}.pdf`}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px', borderRadius: '999px', border: 'none', backgroundColor: '#171717', color: '#ffffff', fontSize: '11px', fontWeight: 700, textDecoration: 'none', flexShrink: 0 }}
-                      >
-                        <Download size={11} /> Save
-                      </a>
-                    </div>
-                  </div>
-                ) : fileError ? (
-                  <div style={{ backgroundColor: '#f8f8f6', border: '1px dashed #d6d3cd', borderRadius: '14px', padding: '14px 16px', fontSize: '12.5px', color: '#6b6a66' }}>
-                    {fileError}
-                  </div>
-                ) : null}
-              </div>
-            </article>
+            <div style={{ width: '100%', maxWidth: '780px', boxSizing: 'border-box' }}>
+              {fileLoading ? (
+                <div style={{ padding: '48px 16px', textAlign: 'center', fontSize: '13px', color: '#787774' }}>
+                  Loading your uploaded file...
+                </div>
+              ) : filePreviewUrl ? (
+                filePreviewType.startsWith('image/') ? (
+                  <img
+                    src={filePreviewUrl}
+                    alt={doc.title}
+                    style={{ display: 'block', width: '100%', height: 'auto', objectFit: 'contain', backgroundColor: '#ffffff' }}
+                  />
+                ) : (
+                  <InlinePdfViewer url={filePreviewUrl} title={doc.title} />
+                )
+              ) : fileError ? (
+                <div style={{ padding: '24px 18px', textAlign: 'center', fontSize: '13px', color: '#6b6a66' }}>
+                  {fileError}
+                </div>
+              ) : null}
+            </div>
           )}
         </div>
         )}
