@@ -81,7 +81,7 @@ export const Timeline = () => {
         className="mobile-app-view"
         style={{
           backgroundColor: '#fbf8f2',
-          minHeight: 'calc(100dvh - 84px)',
+          minHeight: 'auto',
           padding: '22px 18px 26px',
           color: '#161616',
           fontFamily: 'var(--font-sans)',

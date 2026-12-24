@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Check, LogOut, Fingerprint, UserCircle, ShieldAlert, Globe,
-  Calendar, ShieldCheck, Sun, ArrowRight, ArrowLeft, Mail, Phone, AtSign, MessageCircle, Plus,
+  Calendar, ShieldCheck, Sun, ArrowRight, ArrowLeft, Mail, Phone, AtSign, MessageCircle, Plus, Trash2,
 } from 'lucide-react';
 import { startRegistration } from '@simplewebauthn/browser';
 import { VaultLayout } from '../components/VaultLayout';
@@ -10,6 +10,7 @@ import { PillBadge, PrimaryButton } from '../components/PillBadge';
 import { EmergencyModal } from '../components/EmergencyModal';
 import { useAuth } from '../context/AuthContext';
 import { authService } from '../services/api';
+import { applyTheme, applyLanguage, getStoredLanguage, t } from '../utils/i18n';
 
 export const Profile = () => {
   const { user, updateProfile, logout } = useAuth();
@@ -18,8 +19,10 @@ export const Profile = () => {
   const [savedNotice, setSavedNotice] = useState(false);
   const [passkeyStatus, setPasskeyStatus] = useState('');
   const [passkeyBusy, setPasskeyBusy] = useState(false);
-  const [mobileSection, setMobileSection] = useState(null); // null | 'profile' | 'security' | 'language' | 'theme'
-  const [language, setLanguage] = useState(() => localStorage.getItem('medisage_lang') || 'English');
+  const [passkeys, setPasskeys] = useState([]);
+  const [passkeysLoading, setPasskeysLoading] = useState(false);
+  const [mobileSection, setMobileSection] = useState(null); // null | 'profile' | 'security' | 'language' | 'theme' | 'contact'
+  const [language, setLanguage] = useState(() => getStoredLanguage());
   const [themeChoice, setThemeChoice] = useState(() => localStorage.getItem('medisage_theme') || 'Light');
   const [formData, setFormData] = useState({
     name: user?.name || '',
@@ -53,6 +56,34 @@ export const Profile = () => {
     setTimeout(() => setSavedNotice(false), 3000);
   };
 
+  const loadPasskeys = async () => {
+    setPasskeysLoading(true);
+    try {
+      const list = await authService.listPasskeys();
+      setPasskeys(list);
+    } catch {
+      // ignore fetch error
+    } finally {
+      setPasskeysLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (mobileSection === 'security') {
+      loadPasskeys();
+    }
+  }, [mobileSection]);
+
+  const handleDeletePasskey = async (id) => {
+    try {
+      await authService.deletePasskey(id);
+      setPasskeys((prev) => prev.filter((pk) => pk.id !== id));
+      setPasskeyStatus('Passkey removed.');
+    } catch (err) {
+      setPasskeyStatus(err?.response?.data?.error || 'Could not remove passkey.');
+    }
+  };
+
   const handleAddPasskey = async () => {
     setPasskeyStatus('');
     if (!window.PublicKeyCredential) {
@@ -65,6 +96,7 @@ export const Profile = () => {
       const attestation = await startRegistration({ optionsJSON: options });
       await authService.verifyPasskeyRegister(attestation, navigator.platform || 'Device Passkey');
       setPasskeyStatus('Passkey added! You can now sign in with Face ID or Fingerprint.');
+      await loadPasskeys();
     } catch (err) {
       if (err?.name !== 'NotAllowedError' && err?.name !== 'AbortError') {
         setPasskeyStatus(err?.response?.data?.error || err?.message || 'Could not add passkey.');
@@ -109,7 +141,7 @@ export const Profile = () => {
         className="mobile-app-view"
         style={{
           backgroundColor: '#f6f6f7',
-          minHeight: 'calc(100dvh - 84px)',
+          minHeight: 'auto',
           fontFamily: 'var(--font-sans)',
           color: '#18181b',
           paddingBottom: '28px',
@@ -284,13 +316,63 @@ export const Profile = () => {
                 <div>
                   <div style={{ fontSize: '16px', fontWeight: 700, color: '#111111' }}>Passkeys</div>
                   <div style={{ fontSize: '13px', color: '#71717a' }}>
-                    {user?.passkeyCount ? `${user.passkeyCount} passkey(s) active` : 'No passkeys added yet'}
+                    {passkeys.length > 0
+                      ? `${passkeys.length} passkey${passkeys.length === 1 ? '' : 's'} active`
+                      : user?.passkeyCount
+                      ? `${user.passkeyCount} passkey(s) active`
+                      : 'No passkeys added yet'}
                   </div>
                 </div>
               </div>
               <p style={{ fontFamily: 'var(--font-sans)', fontSize: '13.5px', color: '#52525b', lineHeight: 1.5, margin: '0 0 16px' }}>
                 Sign in instantly using Face ID, Touch ID, or your device fingerprint without typing a password.
               </p>
+
+              {/* Active Passkeys List */}
+              {passkeysLoading ? (
+                <div style={{ fontSize: '13px', color: '#71717a', marginBottom: '12px' }}>Loading passkeys...</div>
+              ) : passkeys.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' }}>
+                  {passkeys.map((pk) => (
+                    <div
+                      key={pk.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '10px',
+                        backgroundColor: '#f7f7f8',
+                        border: '1px solid #e7e7ea',
+                        borderRadius: '14px',
+                        padding: '11px 12px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                        <Fingerprint size={18} color="#2b2438" style={{ flexShrink: 0 }} />
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#111111', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {pk.name}
+                          </div>
+                          <div style={{ fontSize: '11.5px', color: '#71717a', marginTop: '1px' }}>
+                            {pk.backedUp ? 'Synced' : 'This device'}
+                            {pk.createdAt
+                              ? ` · Added ${new Date(pk.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+                              : ''}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePasskey(pk.id)}
+                        aria-label={`Remove ${pk.name}`}
+                        style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', padding: '6px', display: 'flex', flexShrink: 0 }}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={handleAddPasskey}
@@ -325,7 +407,7 @@ export const Profile = () => {
                   type="button"
                   onClick={() => {
                     setLanguage(lang);
-                    localStorage.setItem('medisage_lang', lang);
+                    applyLanguage(lang);
                   }}
                   style={rowStyle(idx === arr.length - 1)}
                 >
@@ -344,7 +426,7 @@ export const Profile = () => {
                   type="button"
                   onClick={() => {
                     setThemeChoice(t);
-                    localStorage.setItem('medisage_theme', t);
+                    applyTheme(t);
                   }}
                   style={rowStyle(idx === arr.length - 1)}
                 >
@@ -612,7 +694,7 @@ export const Profile = () => {
             <button type="button" onClick={() => setMobileSection('profile')} style={rowStyle(false)}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
                 <UserCircle size={20} color="#27272a" strokeWidth={1.7} />
-                <span>Manage Profile</span>
+                <span>{t(language, 'manageProfile')}</span>
               </span>
               <ArrowRight size={16} color="#52525b" />
             </button>
@@ -620,7 +702,7 @@ export const Profile = () => {
             <button type="button" onClick={() => setMobileSection('security')} style={rowStyle(false)}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
                 <Fingerprint size={20} color="#27272a" strokeWidth={1.7} />
-                <span>Passkey & Security</span>
+                <span>{t(language, 'passkeySecurity')}</span>
               </span>
               <ArrowRight size={16} color="#52525b" />
             </button>
@@ -628,7 +710,7 @@ export const Profile = () => {
             <button type="button" onClick={() => setShowEmergencyModal(true)} style={rowStyle(false)}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
                 <ShieldAlert size={20} color="#27272a" strokeWidth={1.7} />
-                <span>Emergency ICE Card</span>
+                <span>{t(language, 'emergencyIce')}</span>
               </span>
               <ArrowRight size={16} color="#52525b" />
             </button>
@@ -636,7 +718,7 @@ export const Profile = () => {
             <button type="button" onClick={() => setMobileSection('language')} style={rowStyle(true)}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
                 <Globe size={20} color="#27272a" strokeWidth={1.7} />
-                <span>Language</span>
+                <span>{t(language, 'language')}</span>
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#71717a' }}>
                 {language} <ArrowRight size={16} color="#52525b" />
@@ -652,7 +734,7 @@ export const Profile = () => {
             <button type="button" onClick={() => navigate('/timeline')} style={rowStyle(false)}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
                 <Calendar size={20} color="#27272a" strokeWidth={1.7} />
-                <span>Timeline</span>
+                <span>{t(language, 'timeline')}</span>
               </span>
               <ArrowRight size={16} color="#52525b" />
             </button>
@@ -660,7 +742,7 @@ export const Profile = () => {
             <button type="button" onClick={() => navigate('/insurance')} style={rowStyle(false)}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
                 <ShieldCheck size={20} color="#27272a" strokeWidth={1.7} />
-                <span>Insurance Plans</span>
+                <span>{t(language, 'insurancePlans')}</span>
               </span>
               <ArrowRight size={16} color="#52525b" />
             </button>
@@ -668,7 +750,7 @@ export const Profile = () => {
             <button type="button" onClick={() => setMobileSection('theme')} style={rowStyle(false)}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
                 <Sun size={20} color="#27272a" strokeWidth={1.7} />
-                <span>Theme</span>
+                <span>{t(language, 'theme')}</span>
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#71717a' }}>
                 {themeChoice} <ArrowRight size={16} color="#52525b" />
@@ -678,7 +760,7 @@ export const Profile = () => {
             <button type="button" onClick={() => setMobileSection('contact')} style={rowStyle(true)}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
                 <MessageCircle size={20} color="#27272a" strokeWidth={1.7} />
-                <span>Contact Team</span>
+                <span>{t(language, 'contactTeam')}</span>
               </span>
               <ArrowRight size={16} color="#52525b" />
             </button>
@@ -686,13 +768,13 @@ export const Profile = () => {
 
           {/* Session / Log out Group */}
           <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#71717a', margin: '0 0 8px 4px' }}>
-            Session
+            {t(language, 'session')}
           </div>
           <div style={{ backgroundColor: '#ffffff', borderRadius: '18px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
             <button type="button" onClick={handleLogout} style={{ ...rowStyle(true), color: '#dc2626', fontWeight: 600 }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
                 <LogOut size={20} color="#dc2626" strokeWidth={1.8} />
-                <span>Log out</span>
+                <span>{t(language, 'logout')}</span>
               </span>
               <ArrowRight size={16} color="#dc2626" />
             </button>

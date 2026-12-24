@@ -313,6 +313,16 @@ export const authService = {
     return res.data;
   },
 
+  async listPasskeys() {
+    const res = await api.get('/auth/passkey/list');
+    return res.data?.passkeys || [];
+  },
+
+  async deletePasskey(credentialID) {
+    const res = await api.delete(`/auth/passkey/${encodeURIComponent(credentialID)}`);
+    return res.data;
+  },
+
   async getPasskeyLoginOptions(email = '') {
     const res = await api.post('/auth/passkey/login/options', email ? { email } : {});
     return res.data;

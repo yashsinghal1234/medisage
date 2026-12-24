@@ -429,6 +429,10 @@ a {
 }
 
 @media (max-width: 768px) {
+  html, body {
+    overscroll-behavior-y: none;
+  }
+
   .desktop-only-view {
     display: none !important;
   }
@@ -436,4 +440,45 @@ a {
   .mobile-app-view {
     display: block !important;
   }
+}
+
+/* App-wide Theme Preferences (Light / Warm Cream / Dark) */
+html[data-theme='warm'] body,
+html[data-theme='warm'] .vault-content-wrap,
+html[data-theme='warm'] .mobile-app-view > div {
+  background-color: #f4ece0 !important;
+}
+
+html[data-theme='dark'] body,
+html[data-theme='dark'] .vault-content-wrap,
+html[data-theme='dark'] .vault-main-shell {
+  background-color: #111114 !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme='dark'] .mobile-app-view > div {
+  background-color: #111114 !important;
+  background-image: none !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme='dark'] .mobile-bottom-dock {
+  background-color: rgba(28, 28, 34, 0.96) !important;
+  border-color: #2f2f38 !important;
+}
+
+html[data-theme='dark'] .mobile-bottom-dock a {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme='dark'] .mobile-app-view h1,
+html[data-theme='dark'] .mobile-app-view h2,
+html[data-theme='dark'] .mobile-app-view span {
+  color: inherit;
+}
+
+html[data-theme='dark'] .mobile-app-view input {
+  background-color: #1c1c22 !important;
+  color: #f4f4f5 !important;
+  border-color: #32323c !important;
 }

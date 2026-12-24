@@ -591,6 +591,48 @@ router.post('/passkey/register/options', authMiddleware, async (req, res) => {
   }
 });
 
+router.get('/passkey/list', authMiddleware, async (req, res) => {
+  try {
+    const user = userInMongo(req.userId)
+      ? await User.findById(req.userId).select('passkeys')
+      : getLocalUsers().find((u) => u._id === req.userId);
+    if (!user) return res.status(404).json({ error: 'Account not found.' });
+
+    const list = (Array.isArray(user.passkeys) ? user.passkeys : []).map((pk) => ({
+      id: pk.credentialID,
+      name: pk.name || 'Device Passkey',
+      deviceType: pk.deviceType || 'singleDevice',
+      backedUp: Boolean(pk.backedUp),
+      createdAt: pk.createdAt || null,
+    }));
+    return res.json({ passkeys: list });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Unable to load passkeys.' });
+  }
+});
+
+router.delete('/passkey/:credentialID', authMiddleware, async (req, res) => {
+  try {
+    const targetId = req.params.credentialID;
+    if (userInMongo(req.userId)) {
+      const user = await User.findById(req.userId);
+      if (!user) return res.status(404).json({ error: 'Account not found.' });
+      user.passkeys = (user.passkeys || []).filter((pk) => pk.credentialID !== targetId);
+      await user.save();
+    } else {
+      const localUsers = getLocalUsers();
+      const idx = localUsers.findIndex((u) => u._id === req.userId);
+      if (idx === -1) return res.status(404).json({ error: 'Account not found.' });
+      localUsers[idx].passkeys = (localUsers[idx].passkeys || []).filter((pk) => pk.credentialID !== targetId);
+      saveLocalUsers(localUsers);
+    }
+    audit({ req, userId: req.userId, action: 'passkey_deleted', meta: { credentialID: targetId } });
+    return res.json({ deleted: true });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Unable to remove passkey.' });
+  }
+});
+
 router.post('/passkey/register/verify', authMiddleware, async (req, res) => {
   try {
     prunePasskeyChallenges();

@@ -231,7 +231,7 @@ export const Upload = () => {
           backgroundColor: '#f7f7f7',
           backgroundImage: 'linear-gradient(to right, #ededed 1px, transparent 1px)',
           backgroundSize: '56px 100%',
-          minHeight: 'calc(100dvh - 84px)',
+          minHeight: 'auto',
           padding: '28px 18px 24px',
           fontFamily: 'var(--font-sans)',
           boxSizing: 'border-box',
@@ -266,10 +266,10 @@ export const Upload = () => {
               marginBottom: '22px',
             }}
           >
-            {/* Dropzone */}
-            <div
-              onClick={() => fileInputRef.current?.click()}
+            {/* Dropzone — native label + input works reliably on all mobile browsers */}
+            <label
               style={{
+                display: 'block',
                 backgroundColor: '#f2f2f3',
                 borderRadius: '18px',
                 padding: '32px 18px',
@@ -278,6 +278,12 @@ export const Upload = () => {
                 marginBottom: '16px',
               }}
             >
+              <input
+                type="file"
+                onChange={handleFileChange}
+                accept=".pdf,.png,.jpg,.jpeg,.dcm"
+                style={{ display: 'none' }}
+              />
               <div
                 style={{
                   width: '50px',
@@ -299,7 +305,7 @@ export const Upload = () => {
               <div style={{ fontSize: '12.5px', color: '#71717a' }}>
                 PDF, JPG, PNG up to 25 MB
               </div>
-            </div>
+            </label>
 
             {/* File Row(s) */}
             {file ? (

@@ -9,6 +9,7 @@ import { DocumentProvenanceViewer } from './DocumentProvenanceViewer';
 import { ProfileSwitcher } from './ProfileSwitcher';
 import { useAuth } from '../context/AuthContext';
 import { documentService } from '../services/api';
+import { getStoredLanguage, t } from '../utils/i18n';
 
 export const VaultLayout = ({
   children,
@@ -30,6 +31,13 @@ export const VaultLayout = ({
   const [showProfileSwitcher, setShowProfileSwitcher] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [counts, setCounts] = useState(externalCounts || {});
+  const [lang, setLang] = useState(() => getStoredLanguage());
+
+  useEffect(() => {
+    const onLang = (e) => setLang(e.detail || getStoredLanguage());
+    window.addEventListener('medisage:lang-change', onLang);
+    return () => window.removeEventListener('medisage:lang-change', onLang);
+  }, []);
 
   useEffect(() => {
     if (externalCounts) {
@@ -64,7 +72,7 @@ export const VaultLayout = ({
   };
 
   return (
-    <div style={{ backgroundColor: '#f3f6f2', minHeight: '100vh', display: 'flex' }}>
+    <div style={{ backgroundColor: '#f3f6f2', minHeight: '100dvh', display: 'flex' }}>
       <VaultSidebar
         selectedType={selectedType}
         onSelectType={onSelectType}
@@ -239,11 +247,11 @@ export const VaultLayout = ({
         }}
       >
         {[
-          { label: 'Today', to: '/dashboard', icon: Home, active: location.pathname === '/dashboard' },
-          { label: 'Vault', to: '/scans', icon: Folder, active: location.pathname === '/scans' },
-          { label: 'Ask AI', to: '/ai-insights', icon: Sparkles, active: location.pathname === '/ai-insights' },
-          { label: 'Timeline', to: '/timeline', icon: Clock, active: location.pathname === '/timeline' },
-          { label: 'Insurance', to: '/insurance', icon: ShieldCheck, active: location.pathname === '/insurance' },
+          { label: t(lang, 'today'), to: '/dashboard', icon: Home, active: location.pathname === '/dashboard' },
+          { label: t(lang, 'vault'), to: '/scans', icon: Folder, active: location.pathname === '/scans' },
+          { label: t(lang, 'askAi'), to: '/ai-insights', icon: Sparkles, active: location.pathname === '/ai-insights' },
+          { label: t(lang, 'timeline'), to: '/timeline', icon: Clock, active: location.pathname === '/timeline' },
+          { label: t(lang, 'insurance'), to: '/insurance', icon: ShieldCheck, active: location.pathname === '/insurance' },
         ].map((tab) => {
           const Icon = tab.icon;
           return (
@@ -295,7 +303,7 @@ export const VaultLayout = ({
           .mobile-bottom-dock { display: flex !important; }
           .vault-footer-wrap { display: none !important; }
           .vault-topbar { display: none !important; }
-          .vault-content-wrap { padding-bottom: 84px; background-color: #fbf8f2; }
+          .vault-content-wrap { padding-bottom: 74px; background-color: #fbf8f2; }
         }
       `}</style>
     </div>
