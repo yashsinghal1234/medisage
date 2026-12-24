@@ -267,21 +267,21 @@ export const Upload = () => {
   return (
     <VaultLayout section="Clinical Vault" breadcrumb="Deposit Record" hideMobileTopbar>
       {/* ================= MOBILE UPLOAD VIEW (<= 768px) ================= */}
-      <div
-        className="mobile-app-view"
-        style={{
-          backgroundColor: '#f7f7f7',
-          backgroundImage: 'linear-gradient(to right, #ededed 1px, transparent 1px)',
-          backgroundSize: '56px 100%',
-          minHeight: 'calc(100dvh - 110px)',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          padding: '24px 18px 28px',
-          fontFamily: 'var(--font-sans)',
-          boxSizing: 'border-box',
-        }}
-      >
+      <div className="mobile-app-view">
+        <div
+          style={{
+            backgroundColor: '#f7f7f7',
+            backgroundImage: 'linear-gradient(to right, #ededed 1px, transparent 1px)',
+            backgroundSize: '56px 100%',
+            minHeight: 'calc(100dvh - 88px)',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            padding: '24px 18px 28px',
+            fontFamily: 'var(--font-sans)',
+            boxSizing: 'border-box',
+          }}
+        >
         <div style={{ textAlign: 'center', marginBottom: '22px' }}>
           <h1
             style={{
@@ -509,6 +509,7 @@ export const Upload = () => {
             </button>
           </div>
         </form>
+        </div>
       </div>
 
       {/* ================= DESKTOP UPLOAD (> 768px) ================= */}
