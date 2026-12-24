@@ -273,11 +273,11 @@ export const Upload = () => {
             backgroundColor: '#f7f7f7',
             backgroundImage: 'linear-gradient(to right, #ededed 1px, transparent 1px)',
             backgroundSize: '56px 100%',
-            minHeight: 'calc(100dvh - 88px)',
+            minHeight: '100svh',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
-            padding: '24px 18px 28px',
+            padding: '20px 18px 84px',
             fontFamily: 'var(--font-sans)',
             boxSizing: 'border-box',
           }}
