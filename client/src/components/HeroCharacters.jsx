@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 // Coordinates follow a 740 x 730 grid, so the art scales with the screen width.
 const blobs = [
@@ -18,6 +18,8 @@ const pupil = (cx, cy, r) => (
 );
 
 export default function HeroCharacters({ style }) {
+  const uid = useId().replace(/:/g, '');
+  const softId = `${uid}-soft`;
   return (
     <svg
       viewBox="0 65 740 675"
@@ -27,18 +29,18 @@ export default function HeroCharacters({ style }) {
     >
       <defs>
         {blobs.map((b) => (
-          <radialGradient key={b.id} id={b.id} cx="0.62" cy="0.68" r="0.7">
+          <radialGradient key={b.id} id={`${uid}-${b.id}`} cx="0.62" cy="0.68" r="0.7">
             <stop offset="0.1" stopColor={b.core} />
             <stop offset="1" stopColor={b.edge} />
           </radialGradient>
         ))}
-        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id={softId} x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="2.5" />
         </filter>
       </defs>
 
       {blobs.map((b) => (
-        <circle key={b.id} cx={b.cx} cy={b.cy} r={b.r} fill={`url(#${b.id})`} filter="url(#soft)" />
+        <circle key={b.id} cx={b.cx} cy={b.cy} r={b.r} fill={`url(#${uid}-${b.id})`} filter={`url(#${softId})`} />
       ))}
 
       {/* thin looping lines */}
