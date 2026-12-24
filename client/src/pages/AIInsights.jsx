@@ -409,34 +409,6 @@ export const AIInsights = () => {
             </div>
           )}
 
-          {/* Context Bar */}
-          <button
-            type="button"
-            onClick={() => setProvenanceOpen(true)}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              backgroundColor: '#faf7f1',
-              border: '1px solid #e6e0d5',
-              borderRadius: '16px',
-              padding: '12px 15px',
-              marginBottom: '18px',
-              cursor: 'pointer',
-              color: '#3c3647',
-              fontSize: '13.5px',
-              fontWeight: 600,
-              fontFamily: 'var(--font-sans)',
-            }}
-          >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              <Lock size={15} color="#5e5769" />
-              <span>Using: Clinical Vault Records</span>
-            </span>
-            <ChevronRight size={16} color="#5e5769" />
-          </button>
-
           {/* Chat Thread */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '12px' }}>
             {chatMessages.length === 0 ? (
