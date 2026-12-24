@@ -79,23 +79,23 @@ export const Upload = () => {
   const [submitting, setSubmitting] = useState(false);
   const [file, setFile] = useState(null);
   const [isDragOver, setIsDragOver] = useState(false);
-  const [activePreset, setActivePreset] = useState(INTAKE_PRESETS[0]);
-  const [pipelineStep, setPipelineStep] = useState(4); // 1 to 4
+  const [activePreset, setActivePreset] = useState(null);
+  const [pipelineStep, setPipelineStep] = useState(1); // 1 to 4
   const [isProcessing, setIsProcessing] = useState(false);
   const [hoveredEntityId, setHoveredEntityId] = useState(null);
   const [showAdvancedEdit, setShowAdvancedEdit] = useState(false);
   const [uploadError, setUploadError] = useState('');
 
   const [formData, setFormData] = useState({
-    title: INTAKE_PRESETS[0].title,
-    documentType: INTAKE_PRESETS[0].type,
-    doctor: INTAKE_PRESETS[0].doctor,
-    hospital: INTAKE_PRESETS[0].hospital,
-    diagnosis: INTAKE_PRESETS[0].diagnosis,
-    documentDate: INTAKE_PRESETS[0].documentDate,
-    tags: INTAKE_PRESETS[0].tags,
-    medications: INTAKE_PRESETS[0].medications,
-    description: INTAKE_PRESETS[0].description,
+    title: '',
+    documentType: 'lab-report',
+    doctor: '',
+    hospital: '',
+    diagnosis: '',
+    documentDate: new Date().toISOString().split('T')[0],
+    tags: '',
+    medications: '',
+    description: '',
   });
 
   const runPipelineAnimation = () => {
@@ -133,12 +133,17 @@ export const Upload = () => {
       .trim() || selectedFile.name;
     setFile(selectedFile);
     setActivePreset(null);
-    setFormData((prev) => ({
-      ...prev,
+    setFormData({
       title: derivedTitle,
+      documentType: formData.documentType || 'lab-report',
+      doctor: '',
+      hospital: '',
+      diagnosis: '',
       documentDate: new Date().toISOString().split('T')[0],
-      description: `Uploaded from ${selectedFile.name}`,
-    }));
+      tags: '',
+      medications: '',
+      description: '',
+    });
     setIsProcessing(true);
     setPipelineStep(1);
 

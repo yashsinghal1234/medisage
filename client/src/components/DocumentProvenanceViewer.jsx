@@ -23,6 +23,13 @@ function isProblemStatus(status = '') {
   return /high|low|abnormal|elevated|critical|borderline|alert|flagged|risk|positive/.test(s);
 }
 
+const FAKE_PRESET_MARKERS = /evelyn reed|quest diagnostics|mild dyslipidemia, normal fasting glucose|fasting lipid panel showing total cholesterol 194/i;
+
+function isFakePresetEntity(ent) {
+  const id = String(ent?.id || '');
+  return /^e[1-5]$/.test(id) && /cholesterol|hemoglobin a1c|creatinine, serum/i.test(ent?.name || ent?.label || '');
+}
+
 function mapDocumentToReview(rawDoc) {
   const rawEntities = Array.isArray(rawDoc.extractedEntities) && rawDoc.extractedEntities.length > 0
     ? rawDoc.extractedEntities
@@ -30,8 +37,10 @@ function mapDocumentToReview(rawDoc) {
       ? rawDoc.metadata.extractedEntities
       : [];
 
-  const entities = rawEntities.length > 0
-    ? rawEntities.map((ent, idx) => ({
+  const cleanEntities = rawEntities.filter((ent) => !isFakePresetEntity(ent));
+
+  const entities = cleanEntities.length > 0
+    ? cleanEntities.map((ent, idx) => ({
         id: ent.id || `ent-${idx + 1}`,
         label: ent.name || ent.label || 'Extracted Finding',
         code: ent.code || 'CLINICAL',
@@ -43,20 +52,26 @@ function mapDocumentToReview(rawDoc) {
           : 'Within recorded reference range / noted in document.'),
         severity: isProblemStatus(ent.status) ? 'problem' : 'important',
       }))
-    : (rawDoc.metadata?.biomarkers || []).map((b, idx) => ({
+    : (rawDoc.metadata?.biomarkers || []).filter((b) => !isFakePresetEntity(b)).map((b, idx) => ({
         id: `bm-${idx + 1}`,
         label: b.name || 'Biomarker',
         code: 'LOINC',
         value: b.value || '—',
         status: (b.status || 'recorded').toLowerCase(),
         normalRange: 'Recorded',
-        note: rawDoc.metadata?.diagnosis || 'Extracted from uploaded clinical record.',
+        note: 'Extracted from uploaded clinical record.',
         severity: isProblemStatus(b.status) ? 'problem' : 'important',
       }));
 
   const rawDate = rawDoc.documentDate || rawDoc.uploadDate || rawDoc.createdAt;
-  const description = rawDoc.description || rawDoc.metadata?.extractedText || '';
-  const diagnosis = rawDoc.metadata?.diagnosis || '';
+  const rawDescription = rawDoc.description || rawDoc.metadata?.extractedText || '';
+  const description = FAKE_PRESET_MARKERS.test(rawDescription) ? '' : rawDescription;
+  const rawDiagnosis = rawDoc.metadata?.diagnosis || '';
+  const diagnosis = FAKE_PRESET_MARKERS.test(rawDiagnosis) ? '' : rawDiagnosis;
+  const rawDoctor = rawDoc.metadata?.doctor || '';
+  const doctor = FAKE_PRESET_MARKERS.test(rawDoctor) ? '' : rawDoctor;
+  const rawHospital = rawDoc.metadata?.hospital || '';
+  const facility = FAKE_PRESET_MARKERS.test(rawHospital) ? '' : rawHospital;
   const medications = Array.isArray(rawDoc.metadata?.medications) ? rawDoc.metadata.medications : [];
 
   const fullText = [rawDoc.title, description, diagnosis, ...medications].filter(Boolean).join(' ');
@@ -67,8 +82,8 @@ function mapDocumentToReview(rawDoc) {
     title: rawDoc.title || 'Clinical Record',
     type: rawDoc.documentType || 'lab-report',
     date: rawDate ? new Date(rawDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Date not specified',
-    doctor: rawDoc.metadata?.doctor || 'Attending Physician',
-    facility: rawDoc.metadata?.hospital || 'MediSage Clinical Vault',
+    doctor,
+    facility,
     diagnosis,
     description,
     medications,
@@ -223,7 +238,7 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
     setFilePreviewUrl(null);
     setFilePreviewType('');
 
-    api.get(`/documents/${doc.id}/file`, { responseType: 'blob' })
+    api.get(`/documents/${doc.id}/file`, { responseType: 'blob', timeout: 25000 })
       .then((res) => {
         if (cancelled) return;
         const mime = res.headers?.['content-type'] || res.data?.type || doc.raw?.mimeType || '';
@@ -234,7 +249,7 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
       })
       .catch(() => {
         if (cancelled) return;
-        setFileError('Original file preview is unavailable for this record (it may be stored offline or without an attached file).');
+        setFileError('Could not load the original file preview right now. Tap refresh or re-upload the file to attach it cleanly.');
       })
       .finally(() => {
         if (!cancelled) setFileLoading(false);
@@ -617,7 +632,7 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
                 {doc.title}
               </h1>
               <div style={{ fontSize: '12.5px', color: '#787774', marginBottom: '18px' }}>
-                {doc.type.replace('-', ' ').toUpperCase()} · {doc.date} · {doc.doctor}
+                {[doc.type.replace('-', ' ').toUpperCase(), doc.date, doc.doctor].filter(Boolean).join(' · ')}
               </div>
 
               {/* ACTUAL UPLOADED FILE PREVIEW (Image / PDF) */}
@@ -671,19 +686,21 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
                 ) : null}
               </div>
 
-              {/* Warm Cream Highlighted Summary Lead */}
-              <p
-                style={{
-                  backgroundColor: '#fdf6e7',
-                  borderRadius: '10px',
-                  padding: '12px 14px',
-                  fontSize: '14.5px',
-                  color: '#2b2924',
-                  margin: '0 0 22px',
-                }}
-              >
-                {doc.description || `Uploaded clinical record from ${doc.facility}. AI has indexed this document so key values, diagnoses, and potential issues appear highlighted below and in the Findings panel.`}
-              </p>
+              {/* Warm Cream Highlighted Summary Lead (only when real description exists) */}
+              {doc.description && (
+                <p
+                  style={{
+                    backgroundColor: '#fdf6e7',
+                    borderRadius: '10px',
+                    padding: '12px 14px',
+                    fontSize: '14.5px',
+                    color: '#2b2924',
+                    margin: '0 0 22px',
+                  }}
+                >
+                  {doc.description}
+                </p>
+              )}
 
               {/* Key Diagnosis Blockquote */}
               {doc.diagnosis && (
