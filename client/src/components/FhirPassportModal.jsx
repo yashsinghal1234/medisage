@@ -205,55 +205,10 @@ export const FhirPassportModal = ({ user, isOpen, onClose }) => {
               </button>
             </div>
 
-            {/* Pill Tab Switcher */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '4px',
-                backgroundColor: 'rgba(255, 255, 255, 0.12)',
-                padding: '4px',
-                borderRadius: '999px',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setActiveTab('passport')}
-                style={{
-                  border: 'none',
-                  borderRadius: '999px',
-                  padding: '8px 12px',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  backgroundColor: activeTab === 'passport' ? '#ffffff' : 'transparent',
-                  color: activeTab === 'passport' ? '#0f3e17' : 'rgba(255,255,255,0.88)',
-                  cursor: 'pointer',
-                }}
-              >
-                Passport
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('fhir-json')}
-                style={{
-                  border: 'none',
-                  borderRadius: '999px',
-                  padding: '8px 12px',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  backgroundColor: activeTab === 'fhir-json' ? '#ffffff' : 'transparent',
-                  color: activeTab === 'fhir-json' ? '#0f3e17' : 'rgba(255,255,255,0.88)',
-                  cursor: 'pointer',
-                }}
-              >
-                FHIR JSON
-              </button>
-            </div>
           </div>
 
           {/* Scrollable Body */}
           <div style={{ flex: 1, padding: '16px 16px 24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {activeTab === 'passport' ? (
               <>
                 {/* Retro Royal-Blue Lanyard FHIR ID Card (tap to flip front/back) */}
                 <div>
@@ -682,49 +637,6 @@ export const FhirPassportModal = ({ user, isOpen, onClose }) => {
                   </div>
                 </div>
               </>
-            ) : (
-              <div style={{ backgroundColor: '#ffffff', borderRadius: '22px', padding: '14px', border: '1px solid #e6ece7' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#0f3e17' }}>FHIR R4 Bundle JSON</span>
-                  <button
-                    type="button"
-                    onClick={handleCopyJson}
-                    style={{
-                      border: '1px solid #d0ded3',
-                      backgroundColor: '#f5f8f6',
-                      color: '#0f3e17',
-                      borderRadius: '999px',
-                      padding: '6px 12px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {copied ? <Check size={13} color="#16a34a" /> : <Copy size={13} />}
-                    <span>{copied ? 'Copied' : 'Copy'}</span>
-                  </button>
-                </div>
-                <pre
-                  style={{
-                    backgroundColor: '#0f1f14',
-                    color: '#a3d1ac',
-                    padding: '14px',
-                    borderRadius: '14px',
-                    fontSize: '11px',
-                    fontFamily: 'monospace',
-                    overflowX: 'auto',
-                    maxHeight: '58vh',
-                    lineHeight: 1.45,
-                    margin: 0,
-                  }}
-                >
-                  {JSON.stringify(fhirBundle, null, 2)}
-                </pre>
-              </div>
-            )}
           </div>
 
           {/* Bottom Pill Action Bar */}

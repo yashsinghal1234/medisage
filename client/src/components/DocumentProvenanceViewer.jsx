@@ -13,8 +13,10 @@ import {
   ThumbsUp,
   Check,
   X,
+  Download,
+  ExternalLink,
 } from 'lucide-react';
-import { documentService, aiService } from '../services/api';
+import { api, documentService, aiService } from '../services/api';
 
 function isProblemStatus(status = '') {
   const s = String(status).toLowerCase();
@@ -100,6 +102,10 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
   const [aiInput, setAiInput] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiMessages, setAiMessages] = useState([]);
+  const [filePreviewUrl, setFilePreviewUrl] = useState(null);
+  const [filePreviewType, setFilePreviewType] = useState('');
+  const [fileLoading, setFileLoading] = useState(false);
+  const [fileError, setFileError] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -201,6 +207,44 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
       },
     ]);
   }, [doc?.id]);
+
+  // Fetch the ACTUAL uploaded file (PDF / image) from /api/documents/:id/file
+  useEffect(() => {
+    if (!isOpen || !doc?.id) {
+      setFilePreviewUrl(null);
+      setFilePreviewType('');
+      setFileError('');
+      return;
+    }
+    let cancelled = false;
+    let objectUrl = null;
+    setFileLoading(true);
+    setFileError('');
+    setFilePreviewUrl(null);
+    setFilePreviewType('');
+
+    api.get(`/documents/${doc.id}/file`, { responseType: 'blob' })
+      .then((res) => {
+        if (cancelled) return;
+        const mime = res.headers?.['content-type'] || res.data?.type || doc.raw?.mimeType || '';
+        const blob = res.data instanceof Blob ? res.data : new Blob([res.data], { type: mime });
+        objectUrl = URL.createObjectURL(blob);
+        setFilePreviewUrl(objectUrl);
+        setFilePreviewType(mime);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setFileError('Original file preview is unavailable for this record (it may be stored offline or without an attached file).');
+      })
+      .finally(() => {
+        if (!cancelled) setFileLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [isOpen, doc?.id]);
 
   if (!isOpen) return null;
 
@@ -572,8 +616,59 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
               <h1 style={{ fontSize: 'clamp(22px, 4.5vw, 30px)', fontWeight: 800, color: '#171717', margin: '0 0 8px', letterSpacing: '-0.025em', lineHeight: 1.2 }}>
                 {doc.title}
               </h1>
-              <div style={{ fontSize: '12.5px', color: '#787774', marginBottom: '20px' }}>
+              <div style={{ fontSize: '12.5px', color: '#787774', marginBottom: '18px' }}>
                 {doc.type.replace('-', ' ').toUpperCase()} · {doc.date} · {doc.doctor}
+              </div>
+
+              {/* ACTUAL UPLOADED FILE PREVIEW (Image / PDF) */}
+              <div style={{ marginBottom: '22px' }}>
+                {fileLoading ? (
+                  <div style={{ backgroundColor: '#f8f8f6', border: '1px solid #e6e5e0', borderRadius: '14px', padding: '28px 16px', textAlign: 'center', fontSize: '13px', color: '#787774' }}>
+                    Loading your uploaded file...
+                  </div>
+                ) : filePreviewUrl ? (
+                  <div style={{ border: '1px solid #e6e5e0', borderRadius: '14px', overflow: 'hidden', backgroundColor: '#fafaf8' }}>
+                    {filePreviewType.startsWith('image/') ? (
+                      <img
+                        src={filePreviewUrl}
+                        alt={doc.title}
+                        style={{ display: 'block', width: '100%', height: 'auto', maxHeight: '72vh', objectFit: 'contain', backgroundColor: '#ffffff' }}
+                      />
+                    ) : (
+                      <iframe
+                        src={filePreviewUrl}
+                        title={doc.title}
+                        style={{ display: 'block', width: '100%', height: '58vh', border: 'none', backgroundColor: '#ffffff' }}
+                      />
+                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '10px 12px', borderTop: '1px solid #e6e5e0', backgroundColor: '#fafaf8' }}>
+                      <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#52525b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {doc.raw?.fileName || doc.title}
+                      </span>
+                      <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+                        <a
+                          href={filePreviewUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px', borderRadius: '999px', border: '1px solid #deddd8', backgroundColor: '#ffffff', color: '#171717', fontSize: '11.5px', fontWeight: 700, textDecoration: 'none' }}
+                        >
+                          <ExternalLink size={12} /> Open
+                        </a>
+                        <a
+                          href={filePreviewUrl}
+                          download={doc.raw?.fileName || `${doc.title.replace(/\s+/g, '_')}`}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '5px 10px', borderRadius: '999px', border: 'none', backgroundColor: '#171717', color: '#ffffff', fontSize: '11.5px', fontWeight: 700, textDecoration: 'none' }}
+                        >
+                          <Download size={12} /> Save
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                ) : fileError ? (
+                  <div style={{ backgroundColor: '#f8f8f6', border: '1px dashed #d6d3cd', borderRadius: '14px', padding: '14px 16px', fontSize: '12.5px', color: '#6b6a66' }}>
+                    {fileError}
+                  </div>
+                ) : null}
               </div>
 
               {/* Warm Cream Highlighted Summary Lead */}
