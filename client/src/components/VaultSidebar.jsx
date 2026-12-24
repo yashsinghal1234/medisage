@@ -105,10 +105,11 @@ export const VaultSidebar = ({
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '16px 14px',
-        minHeight: '100vh',
+        minHeight: '100dvh',
         position: 'sticky',
         top: 0,
-        height: '100vh',
+        alignSelf: 'flex-start',
+        height: '100dvh',
         overflowY: 'auto',
         boxSizing: 'border-box',
       }}
