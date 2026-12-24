@@ -663,166 +663,70 @@ export const MyScans = () => {
           padding: '32px 24px 80px',
         }}
       >
-        <div style={{ maxWidth: '860px', margin: '0 auto' }}>
-          {/* Navigation & Back Pill */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px' }}>
-            <Link
-              to="/dashboard"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '7px 16px',
-                borderRadius: '999px',
-                backgroundColor: '#faf7f1',
-                border: '1px solid #e6e0d5',
-                color: '#161616',
-                fontSize: '13px',
-                fontWeight: 600,
-                textDecoration: 'none',
-                transition: 'all 0.2s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#efe9dd';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#faf7f1';
-              }}
-            >
-              <ArrowLeft size={14} />
-              <span>Today</span>
-            </Link>
+        <div style={{ maxWidth: '1080px', margin: '0 auto' }}>
+          {/* Exact Mockup Header: Eyebrow + Vault + Yellow + Upload Pill */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+            <div>
+              <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase', marginBottom: '2px' }}>
+                YOUR DOCUMENTS
+              </div>
+              <h1 style={{ fontSize: '40px', fontWeight: 800, letterSpacing: '-0.03em', color: '#161616', margin: 0, lineHeight: 1.05 }}>
+                Vault
+              </h1>
+            </div>
 
             <Link
               to="/upload"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '6px 14px',
+                gap: '7px',
+                padding: '10px 20px',
                 borderRadius: '999px',
-                backgroundColor: '#16a34a',
-                color: '#ffffff',
-                fontSize: '13px',
-                fontWeight: 600,
+                backgroundColor: '#f6e472',
+                color: '#161616',
+                fontSize: '13.5px',
+                fontWeight: 700,
                 textDecoration: 'none',
-                boxShadow: '0 0 16px rgba(22, 163, 74, 0.4)',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
               }}
             >
-              <UploadIcon size={13} />
-              <span>+ Deposit</span>
+              <Plus size={15} strokeWidth={2.5} />
+              <span>Upload</span>
             </Link>
           </div>
 
-          {/* Top Header: Title + Scan Count + View Mode Toggle */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '22px' }}>
-            <div>
-              <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase', marginBottom: '2px' }}>
-                YOUR DOCUMENTS
-              </div>
-              <h1
-                style={{
-                  fontSize: '38px',
-                  fontWeight: 800,
-                  letterSpacing: '-0.03em',
-                  color: '#161616',
-                  margin: 0,
-                  lineHeight: 1.05,
-                }}
-              >
-                Vault
-              </h1>
-              <p style={{ fontSize: '13.5px', color: '#6e6a62', marginTop: '4px', margin: 0 }}>
-                {totalImageScans} {totalImageScans === 1 ? 'file' : 'files'}
-              </p>
-            </div>
-
-            {/* Segmented View Mode Toggle */}
-            <div
+          {/* Full-Width Search Input */}
+          <div style={{ position: 'relative', marginBottom: '24px' }}>
+            <Search size={18} color="#6e6a62" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)' }} />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search documents"
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                backgroundColor: '#f2ede2',
-                borderRadius: '999px',
-                padding: '4px',
-                border: '1px solid #e4ddd0',
+                width: '100%',
+                boxSizing: 'border-box',
+                backgroundColor: '#faf7f1',
+                border: '1px solid #e6e0d5',
+                borderRadius: '18px',
+                padding: '13px 16px 13px 44px',
+                fontSize: '15px',
+                color: '#161616',
+                outline: 'none',
+                fontFamily: 'var(--font-sans)',
               }}
-            >
-              <button
-                onClick={() => setViewMode('folders')}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '38px',
-                  height: '32px',
-                  borderRadius: '999px',
-                  border: 'none',
-                  cursor: 'pointer',
-                  backgroundColor: viewMode === 'folders' ? '#151319' : 'transparent',
-                  color: viewMode === 'folders' ? '#ffffff' : '#6e6a62',
-                  transition: 'all 0.2s ease',
-                }}
-                title="Folder View"
-              >
-                <Folder size={16} />
-              </button>
-              <button
-                onClick={() => setViewMode('list')}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '38px',
-                  height: '32px',
-                  borderRadius: '999px',
-                  border: 'none',
-                  cursor: 'pointer',
-                  backgroundColor: viewMode === 'list' ? '#151319' : 'transparent',
-                  color: viewMode === 'list' ? '#ffffff' : '#6e6a62',
-                  transition: 'all 0.2s ease',
-                }}
-                title="List View"
-              >
-                <ListIcon size={16} />
-              </button>
-            </div>
+            />
           </div>
 
-          {/* Filter Chips Bar (Minimal) */}
-          <div
-            style={{
-              display: 'flex',
-              gap: '8px',
-              overflowX: 'auto',
-              paddingBottom: '16px',
-              marginBottom: '16px',
-              scrollbarWidth: 'none',
-            }}
-          >
-            {filterTabs.map((tab) => {
-              const active = activeFilter === tab;
-              return (
-                <button
-                  key={tab}
-                  onClick={() => setActiveFilter(tab)}
-                  style={{
-                    padding: '7px 18px',
-                    borderRadius: '999px',
-                    fontSize: '13px',
-                    fontWeight: active ? 600 : 500,
-                    border: active ? 'none' : '1px solid rgba(255, 255, 255, 0.12)',
-                    backgroundColor: active ? '#ffffff' : 'rgba(255, 255, 255, 0.05)',
-                    color: active ? '#000000' : '#a1a1aa',
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                    transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                  }}
-                >
-                  {tab}
-                </button>
-              );
-            })}
+          {/* Folders Header */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <span style={{ fontSize: '18px', fontWeight: 700, color: '#161616' }}>
+              Folders
+            </span>
+            <span style={{ fontSize: '14px', fontWeight: 500, color: '#6e6a62' }}>
+              {documents.length} {documents.length === 1 ? 'file' : 'files'}
+            </span>
           </div>
 
           {/* ================= PASTEL 3-COLUMN FOLDERS VIEW (EXACT MOCKUP MATCH) ================= */}

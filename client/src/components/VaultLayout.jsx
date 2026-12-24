@@ -155,72 +155,15 @@ export const VaultLayout = ({
       >
         {/* Top Breadcrumb Bar (with mobile menu button on < 960px) */}
         <div
-          className={`vault-topbar ${hideMobileTopbar ? 'vault-topbar-hide-mobile' : ''}`}
+          className="vault-topbar vault-topbar-hide-desktop"
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '10px',
-            padding: '15px 32px',
-            borderBottom: '1px solid #ece6db',
-            backgroundColor: '#fbf8f2',
+            display: 'none',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', color: '#6e6a62', minWidth: 0 }}>
-            <button
-              type="button"
-              className="mobile-menu-btn"
-              onClick={() => setMobileDrawerOpen(true)}
-              aria-label="Open navigation menu"
-              style={{
-                background: '#f3efe6',
-                border: '1px solid #e4ddd0',
-                borderRadius: '10px',
-                padding: '6px 8px',
-                color: '#161616',
-                cursor: 'pointer',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginRight: '4px',
-              }}
-            >
-              <Menu size={16} />
-            </button>
-            <Link to="/dashboard" style={{ color: '#6e6a62', textDecoration: 'none', fontWeight: 500, whiteSpace: 'nowrap' }}>
-              {section}
-            </Link>
-            <ChevronRight size={14} style={{ flexShrink: 0, color: '#a39e93' }} />
-            <span style={{ color: '#161616', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{breadcrumb}</span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            {rightAction}
-            <Link
-              to="/upload"
-              style={{
-                backgroundColor: '#f6e472',
-                color: '#161616',
-                padding: '8px 16px',
-                borderRadius: '999px',
-                fontSize: '13px',
-                fontWeight: 700,
-                textDecoration: 'none',
-                whiteSpace: 'nowrap',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
-              }}
-            >
-              + Upload
-            </Link>
-          </div>
         </div>
 
         <div className="vault-content-wrap" style={{ flex: 1 }}>
           {children}
-        </div>
-
-        <div className="vault-footer-wrap">
-          <Footer />
         </div>
       </div>
 
