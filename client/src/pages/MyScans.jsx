@@ -717,20 +717,23 @@ export const MyScans = () => {
           {/* Top Header: Title + Scan Count + View Mode Toggle */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '22px' }}>
             <div>
+              <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase', marginBottom: '2px' }}>
+                YOUR DOCUMENTS
+              </div>
               <h1
                 style={{
-                  fontSize: '32px',
-                  fontWeight: 700,
-                  letterSpacing: '-0.8px',
-                  color: '#ffffff',
+                  fontSize: '38px',
+                  fontWeight: 800,
+                  letterSpacing: '-0.03em',
+                  color: '#161616',
                   margin: 0,
-                  lineHeight: 1.1,
+                  lineHeight: 1.05,
                 }}
               >
-                My scans
+                Vault
               </h1>
-              <p style={{ fontSize: '13px', color: '#71717a', marginTop: '4px', margin: 0 }}>
-                {totalImageScans} items
+              <p style={{ fontSize: '13.5px', color: '#6e6a62', marginTop: '4px', margin: 0 }}>
+                {totalImageScans} {totalImageScans === 1 ? 'file' : 'files'}
               </p>
             </div>
 
@@ -739,10 +742,10 @@ export const MyScans = () => {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                backgroundColor: '#f2ede2',
                 borderRadius: '999px',
                 padding: '4px',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                border: '1px solid #e4ddd0',
               }}
             >
               <button
@@ -751,13 +754,13 @@ export const MyScans = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  width: '36px',
+                  width: '38px',
                   height: '32px',
                   borderRadius: '999px',
                   border: 'none',
                   cursor: 'pointer',
-                  backgroundColor: viewMode === 'folders' ? 'rgba(255, 255, 255, 0.16)' : 'transparent',
-                  color: viewMode === 'folders' ? '#ffffff' : '#71717a',
+                  backgroundColor: viewMode === 'folders' ? '#151319' : 'transparent',
+                  color: viewMode === 'folders' ? '#ffffff' : '#6e6a62',
                   transition: 'all 0.2s ease',
                 }}
                 title="Folder View"
@@ -770,13 +773,13 @@ export const MyScans = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  width: '36px',
+                  width: '38px',
                   height: '32px',
                   borderRadius: '999px',
                   border: 'none',
                   cursor: 'pointer',
-                  backgroundColor: viewMode === 'list' ? 'rgba(255, 255, 255, 0.16)' : 'transparent',
-                  color: viewMode === 'list' ? '#ffffff' : '#71717a',
+                  backgroundColor: viewMode === 'list' ? '#151319' : 'transparent',
+                  color: viewMode === 'list' ? '#ffffff' : '#6e6a62',
                   transition: 'all 0.2s ease',
                 }}
                 title="List View"
