@@ -48,12 +48,25 @@ const hasHuggingFace = () =>
 /** Google Gemini REST API — fast primary model with automatic fallback. */
 async function geminiChat(messages, temperature = 0.5, model = config.GEMINI_MODEL) {
   const systemMsg = messages.find((m) => m.role === 'system')?.content || '';
-  const contents = messages
-    .filter((m) => m.role !== 'system')
+  const rawTurns = messages
+    .filter((m) => m.role !== 'system' && String(m.content || '').trim())
     .map((m) => ({
       role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: String(m.content || '') }],
+      text: String(m.content || '').trim(),
     }));
+
+  // Gemini requires strictly alternating turns starting with 'user'
+  const contents = [];
+  for (const turn of rawTurns) {
+    if (contents.length === 0 && turn.role !== 'user') continue;
+    const prev = contents[contents.length - 1];
+    if (prev && prev.role === turn.role) {
+      prev.parts[0].text += '\n\n' + turn.text;
+    } else {
+      contents.push({ role: turn.role, parts: [{ text: turn.text }] });
+    }
+  }
+  if (contents.length === 0) return '';
 
   const modelsToTry = [model, 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite']
     .filter((v, i, a) => v && a.indexOf(v) === i);
@@ -73,7 +86,7 @@ async function geminiChat(messages, temperature = 0.5, model = config.GEMINI_MOD
       const text = res.data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
       if (text.trim()) return text;
     } catch (err) {
-      console.warn(`[GEMINI ${m}] failed:`, err.response?.status || err.message);
+      console.warn(`[GEMINI ${m}] failed:`, err.response?.status, err.response?.data?.error?.message || err.message);
     }
   }
   return '';
@@ -557,7 +570,9 @@ function heuristicChat(lastMessage, facts, retrievedChunks = []) {
     const passages = top
       .map((c) => `**${c.title}**\n${c.content.slice(0, 520)}${c.content.length > 520 ? '…' : ''}`)
       .join('\n\n');
-    return `From your uploaded document${uniqueTitles.length > 1 ? 's' : ''} (${uniqueTitles.join(', ')}):\n\n${passages}\n\n_(Tip: Add GEMINI_API_KEY or HF_TOKEN on the backend for full conversational LLM reasoning across these excerpts.)_`;
+    return hasGemini() || hasHuggingFace()
+      ? `From your uploaded document${uniqueTitles.length > 1 ? 's' : ''} (${uniqueTitles.join(', ')}):\n\n${passages}`
+      : `From your uploaded document${uniqueTitles.length > 1 ? 's' : ''} (${uniqueTitles.join(', ')}):\n\n${passages}\n\n_(Tip: Add GEMINI_API_KEY or HF_TOKEN on the backend for full conversational LLM reasoning across these excerpts.)_`;
   }
 
   const biomarkerByName = (re) => {
