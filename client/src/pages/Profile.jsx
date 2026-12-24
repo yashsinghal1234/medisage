@@ -135,27 +135,29 @@ export const Profile = () => {
 
   return (
     <VaultLayout section="Clinical Vault" breadcrumb="Profile & Custody" hideMobileTopbar>
+      {/* ================= UNIFIED PROFILE VIEW (MOBILE & DESKTOP) ================= */}
+      <div className="unified-profile-shell">
       {/* ================= MOBILE PROFILE VIEW (<= 768px) ================= */}
       <div
-        className="mobile-app-view"
+        className="unified-profile-view"
         style={{
-          backgroundColor: '#f6f6f7',
+          backgroundColor: '#fbf8f2',
           minHeight: '100svh',
           fontFamily: 'var(--font-sans)',
           color: '#18181b',
-          paddingBottom: '28px',
+          paddingBottom: 'calc(96px + env(safe-area-inset-bottom, 0px))',
         }}
       >
-        {/* Clean Centered Header (with Back button on sub-pages) */}
+        {/* Centered Header (with Back button on sub-pages) */}
         <div
           style={{
-            backgroundColor: '#ffffff',
-            padding: '16px 16px 14px',
+            backgroundColor: 'transparent',
+            padding: '20px 16px 14px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative',
-            borderBottom: '1px solid #f0f0f2',
+            borderBottom: '1px solid #ece6dc',
           }}
         >
           {mobileSection && (
@@ -751,338 +753,28 @@ export const Profile = () => {
         )}
       </div>
 
-      {/* ================= DESKTOP PROFILE (> 768px) ================= */}
-      <div className="desktop-only-view">
-      <main className="container" style={{ paddingTop: '32px', paddingBottom: '56px', maxWidth: '840px' }}>
-        {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '28px' }}>
-          <div>
-            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.14em', color: '#6e6a62', textTransform: 'uppercase' }}>PATIENT IDENTIFICATION</span>
-            <h1
-              style={{
-                fontFamily: 'var(--font-sans)',
-                fontSize: '40px',
-                fontWeight: 800,
-                color: '#161616',
-                margin: '2px 0 0',
-                letterSpacing: '-0.03em',
-                lineHeight: 1.08,
-              }}
-            >
-              Profile
-            </h1>
-            <p style={{ fontSize: '14.5px', color: '#6e6a62', marginTop: '6px' }}>
-              Manage your health identity, blood group, allergies, passkeys, and emergency contacts.
-            </p>
-          </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => setShowEmergencyModal(true)}
-              className="btn-secondary-tint"
-              style={{ padding: '11px 18px', fontSize: '13px' }}
-            >
-              Preview Emergency Card
-            </button>
-            <button
-              type="button"
-              onClick={handleAddPasskey}
-              disabled={passkeyBusy}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '7px',
-                padding: '10px 18px',
-                borderRadius: '999px',
-                border: '1px solid #cce0d0',
-                backgroundColor: '#eef5ef',
-                color: '#0f3e17',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              <Fingerprint size={15} />
-              <span>{passkeyBusy ? 'Setting up...' : 'Add Passkey'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '7px',
-                padding: '10px 18px',
-                borderRadius: '999px',
-                border: '1px solid #f0c9c6',
-                backgroundColor: '#fef2f2',
-                color: '#991b1b',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              <LogOut size={15} />
-              <span>Log out</span>
-            </button>
-          </div>
-        </div>
-
-        {passkeyStatus && (
-          <div
-            style={{
-              backgroundColor: passkeyStatus.startsWith('Passkey added') ? 'var(--color-keylime-wash)' : '#fef2f2',
-              color: passkeyStatus.startsWith('Passkey added') ? 'var(--color-forest-ink)' : '#991b1b',
-              padding: '12px 18px',
-              borderRadius: '14px',
-              marginBottom: '18px',
-              fontSize: '13.5px',
-              fontWeight: 500,
-            }}
-          >
-            {passkeyStatus}
-          </div>
-        )}
-
-        {savedNotice && (
-          <div
-            style={{
-              backgroundColor: 'var(--color-keylime-wash)',
-              color: 'var(--color-forest-ink)',
-              padding: '14px 21px',
-              borderRadius: 'var(--radius-cards)',
-              marginBottom: '21px',
-              fontSize: '14px',
-              fontWeight: 500,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-          >
-            <Check size={18} strokeWidth={2.5} />
-            <span>Patient profile & emergency medical credentials updated successfully!</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSave}>
-          {/* PERSONAL VITALS */}
-          <div
-            className="card-rounded"
-            style={{
-              backgroundColor: 'var(--color-cream-paper)',
-              border: '1px solid var(--color-border-mist)',
-              borderRadius: 'var(--radius-cards)',
-              padding: '35px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '21px',
-              marginBottom: '28px',
-            }}
-          >
-            <span className="eyebrow-label" style={{ margin: 0 }}>
-              BASIC DEMOGRAPHICS
-            </span>
-
-            <div className="grid-2">
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-forest-ink)', display: 'block', marginBottom: '7px' }}>
-                  FULL LEGAL NAME
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="input-botanical"
-                />
-              </div>
-
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-forest-ink)', display: 'block', marginBottom: '7px' }}>
-                  EMAIL ADDRESS
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="input-botanical"
-                />
-              </div>
-            </div>
-
-            <div className="grid-2">
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-forest-ink)', display: 'block', marginBottom: '7px' }}>
-                  BLOOD GROUP TYPE
-                </label>
-                <select
-                  value={formData.bloodGroup}
-                  onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
-                  className="input-botanical"
-                >
-                  <option value="O+ Positive">O+ Positive (Most Common)</option>
-                  <option value="O- Negative">O- Negative (Universal Donor)</option>
-                  <option value="A+ Positive">A+ Positive</option>
-                  <option value="A- Negative">A- Negative</option>
-                  <option value="B+ Positive">B+ Positive</option>
-                  <option value="B- Negative">B- Negative</option>
-                  <option value="AB+ Positive">AB+ Positive (Universal Recipient)</option>
-                  <option value="AB- Negative">AB- Negative</option>
-                </select>
-              </div>
-
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-forest-ink)', display: 'block', marginBottom: '7px' }}>
-                  DATE OF BIRTH
-                </label>
-                <input
-                  type="date"
-                  value={formData.dateOfBirth}
-                  onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                  className="input-botanical"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* CRITICAL CLINICAL ALERTS */}
-          <div
-            className="card-rounded"
-            style={{
-              backgroundColor: 'var(--color-cream-paper)',
-              border: '1px solid var(--color-border-mist)',
-              borderRadius: 'var(--radius-cards)',
-              padding: '35px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '21px',
-              marginBottom: '28px',
-            }}
-          >
-            <span className="eyebrow-label" style={{ margin: 0, color: '#c0392b' }}>
-              CRITICAL MEDICAL WARNINGS
-            </span>
-
-            <div>
-              <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-forest-ink)', display: 'block', marginBottom: '7px' }}>
-                KNOWN DRUG & FOOD ALLERGIES (COMMA SEPARATED)
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Penicillin, Sulfonamides, Shellfish"
-                value={formData.allergies}
-                onChange={(e) => setFormData({ ...formData, allergies: e.target.value })}
-                className="input-botanical"
-              />
-              <span style={{ fontSize: '11px', color: '#666', marginTop: '4px', display: 'block' }}>
-                Displayed prominently on your Emergency Health Pass for attending medical staff.
-              </span>
-            </div>
-
-            <div>
-              <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-forest-ink)', display: 'block', marginBottom: '7px' }}>
-                CHRONIC HEALTH CONDITIONS (COMMA SEPARATED)
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Stage-1 Hypertension, Mild Dyslipidemia"
-                value={formData.chronicConditions}
-                onChange={(e) => setFormData({ ...formData, chronicConditions: e.target.value })}
-                className="input-botanical"
-              />
-            </div>
-          </div>
-
-          {/* IN CASE OF EMERGENCY (I.C.E.) */}
-          <div
-            className="card-rounded"
-            style={{
-              backgroundColor: 'var(--color-keylime-wash)',
-              borderRadius: 'var(--radius-cards)',
-              padding: '35px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '21px',
-              marginBottom: '35px',
-            }}
-          >
-            <span className="eyebrow-label" style={{ margin: 0 }}>
-              IN CASE OF EMERGENCY (I.C.E.) CONTACT
-            </span>
-
-            <div className="grid-3">
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-forest-ink)', display: 'block', marginBottom: '7px' }}>
-                  PRIMARY CONTACT NAME
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.iceName}
-                  onChange={(e) => setFormData({ ...formData, iceName: e.target.value })}
-                  className="input-botanical"
-                />
-              </div>
-
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-forest-ink)', display: 'block', marginBottom: '7px' }}>
-                  RELATIONSHIP
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.iceRelationship}
-                  onChange={(e) => setFormData({ ...formData, iceRelationship: e.target.value })}
-                  className="input-botanical"
-                />
-              </div>
-
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-forest-ink)', display: 'block', marginBottom: '7px' }}>
-                  PHONE NUMBER
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={formData.icePhone}
-                  onChange={(e) => setFormData({ ...formData, icePhone: e.target.value })}
-                  className="input-botanical"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={handleLogout}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '12px 20px',
-                borderRadius: '999px',
-                border: '1px solid #f0c9c6',
-                backgroundColor: '#fef2f2',
-                color: '#991b1b',
-                fontSize: '14px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              <LogOut size={16} />
-              <span>Log out</span>
-            </button>
-
-            <PrimaryButton type="submit">
-              Save Medical Identity
-            </PrimaryButton>
-          </div>
-        </form>
-      </main>
       </div>
+      <style>{`
+        .unified-profile-shell {
+          background-color: #fbf8f2;
+          min-height: 100svh;
+          display: flex;
+          justify-content: center;
+        }
+        .unified-profile-view {
+          width: 100%;
+          max-width: 620px;
+          padding-top: 8px;
+          box-sizing: border-box;
+        }
+        @media (max-width: 768px) {
+          .unified-profile-view {
+            max-width: none;
+            padding-top: 0;
+          }
+        }
+      `}</style>
 
       <EmergencyModal
         user={user}
