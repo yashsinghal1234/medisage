@@ -26,6 +26,8 @@ const { body } = require('express-validator');
 const { aiLimiter } = require('../middleware/security');
 const config = require('../config/env');
 const auditTrail = require('../services/auditTrail');
+const fileVault = require('../services/fileVault');
+const { PDFParse } = require('pdf-parse');
 
 const router = express.Router();
 const mongoReady = () => mongoose.connection.readyState === 1;
@@ -34,27 +36,36 @@ const auditRecord = (params) => {
   auditTrail.record(params).catch(() => {});
 };
 
-const hasOpenAI = () =>
-  Boolean(config.OPENAI_API_KEY) &&
-  /^your_/.test(config.OPENAI_API_KEY) === false &&
-  config.OPENAI_API_KEY.startsWith('sk-');
+const hasGemini = () =>
+  Boolean(config.GEMINI_API_KEY) &&
+  /^your_/.test(config.GEMINI_API_KEY) === false;
 
 const hasHuggingFace = () =>
   Boolean(config.HF_TOKEN) &&
   /^your_/.test(config.HF_TOKEN) === false &&
   config.HF_TOKEN.startsWith('hf_');
 
-/** OpenAI Chat Completions via REST (CJS-friendly — no langchain needed). */
-async function openAiChat(messages, temperature = 0.7, model = 'gpt-4o-mini') {
+/** Google Gemini REST API (free tier supported via GEMINI_API_KEY). */
+async function geminiChat(messages, temperature = 0.5, model = config.GEMINI_MODEL) {
+  const systemMsg = messages.find((m) => m.role === 'system')?.content || '';
+  const contents = messages
+    .filter((m) => m.role !== 'system')
+    .map((m) => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: String(m.content || '') }],
+    }));
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(config.GEMINI_API_KEY)}`;
   const res = await axios.post(
-    'https://api.openai.com/v1/chat/completions',
-    { model, messages, temperature },
+    url,
     {
-      headers: { Authorization: `Bearer ${config.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      timeout: 45000,
-    }
+      ...(systemMsg ? { systemInstruction: { parts: [{ text: systemMsg }] } } : {}),
+      contents,
+      generationConfig: { temperature, maxOutputTokens: 1200 },
+    },
+    { timeout: 45000 }
   );
-  return res.data.choices?.[0]?.message?.content || '';
+  return res.data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
 }
 
 /** Hugging Face Inference Providers (OpenAI-compatible router). */
@@ -70,14 +81,122 @@ async function huggingFaceChat(messages, temperature = 0.7, model = config.HF_MO
   return res.data.choices?.[0]?.message?.content || '';
 }
 
-async function llmChat(messages, temperature = 0.7) {
-  if (hasOpenAI()) {
-    return { content: await openAiChat(messages, temperature), source: 'openai' };
-  }
-  if (hasHuggingFace()) {
-    return { content: await huggingFaceChat(messages, temperature), source: 'huggingface' };
+async function llmChat(messages, temperature = 0.5) {
+  const providers = [
+    hasGemini() ? () => geminiChat(messages, temperature).then((c) => ({ content: c, source: 'gemini' })) : null,
+    hasHuggingFace() ? () => huggingFaceChat(messages, temperature).then((c) => ({ content: c, source: 'huggingface' })) : null,
+  ].filter(Boolean);
+
+  for (const run of providers) {
+    try {
+      const res = await run();
+      if (res?.content?.trim()) return res;
+    } catch (err) {
+      console.warn('[AI PROVIDER] fallback:', err.message);
+    }
   }
   return null;
+}
+
+const STOP_WORDS = new Set([
+  'the', 'is', 'in', 'at', 'of', 'on', 'and', 'or', 'to', 'a', 'an', 'for', 'with',
+  'my', 'me', 'i', 'you', 'your', 'this', 'that', 'it', 'what', 'how', 'why', 'who',
+  'when', 'where', 'can', 'could', 'would', 'should', 'tell', 'about', 'from', 'are',
+  'was', 'were', 'be', 'have', 'has', 'had', 'do', 'does', 'did', 'please', 'explain',
+  'give', 'read', 'doc', 'docs', 'document', 'pdf', 'file',
+]);
+
+/** Lazily read & cache real text from stored encrypted PDFs that were uploaded before extractedText persistence. */
+async function ensureDocumentText(doc) {
+  const existing = String(doc?.metadata?.extractedText || '').trim();
+  if (existing.length > 20) return existing;
+  if (!doc?.fileKey && !doc?.filePath) return '';
+  const mime = String(doc.mimeType || '').toLowerCase();
+  if (!mime.includes('pdf') && !String(doc.fileName || '').toLowerCase().endsWith('.pdf')) return '';
+
+  try {
+    let buffer = null;
+    if (doc.fileKey && mongoReady()) {
+      const decrypted = await fileVault.readFromGridFS(doc.fileKey, doc.userId);
+      buffer = decrypted?.plaintext || null;
+    } else if (doc.filePath) {
+      const decrypted = fileVault.readStored(doc.filePath, doc.userId);
+      buffer = decrypted?.plaintext || null;
+    }
+    if (!buffer) return '';
+
+    const parser = new PDFParse({ data: buffer });
+    const parsed = await parser.getText();
+    await parser.destroy?.();
+    const text = String(parsed?.text || '').trim().slice(0, 120000);
+    if (text && mongoReady() && doc._id) {
+      Document.updateOne({ _id: doc._id }, { $set: { 'metadata.extractedText': text } }).catch(() => {});
+    }
+    return text;
+  } catch (err) {
+    console.warn('[RAG BACKFILL] PDF text read skipped:', err.message);
+    return '';
+  }
+}
+
+/** Split text into overlapping ~650-char chunks for retrieval. */
+function chunkText(text, size = 650, overlap = 120) {
+  const clean = String(text || '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim();
+  if (!clean) return [];
+  const chunks = [];
+  let start = 0;
+  while (start < clean.length) {
+    const end = Math.min(clean.length, start + size);
+    const slice = clean.slice(start, end).trim();
+    if (slice) chunks.push(slice);
+    if (end >= clean.length) break;
+    start += size - overlap;
+  }
+  return chunks;
+}
+
+/** Score & retrieve top matching document passages for any user question (BM25-lite keyword + bigram). */
+async function retrieveRelevantChunks(documents, query, focusDocId = null, topK = 6) {
+  const qWords = String(query || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
+
+  const docs = focusDocId
+    ? [...documents].sort((a, b) => (String(b._id) === String(focusDocId) ? 1 : 0) - (String(a._id) === String(focusDocId) ? 1 : 0))
+    : documents;
+
+  const scored = [];
+  for (const doc of docs.slice(0, 10)) {
+    const text = await ensureDocumentText(doc);
+    if (!text) continue;
+    const chunks = chunkText(text);
+    const isFocus = focusDocId && String(doc._id) === String(focusDocId);
+    chunks.forEach((content, idx) => {
+      const lower = content.toLowerCase();
+      let score = isFocus ? 1.5 : 0;
+      for (const w of qWords) {
+        if (lower.includes(w)) {
+          const count = lower.split(w).length - 1;
+          score += 2 + Math.min(count, 4) * 0.6;
+        }
+      }
+      // Prefer earlier summary chunks when query is generic ("summarize", "overview", "what is this")
+      if (qWords.length === 0 || /summar|overview|main|whole|entire|everything|question|all/i.test(query)) {
+        score += Math.max(0, 1.5 - idx * 0.25);
+      }
+      scored.push({
+        docId: String(doc._id || ''),
+        title: doc.title || 'Document',
+        chunkIndex: idx + 1,
+        score,
+        content,
+      });
+    });
+  }
+
+  return scored.sort((a, b) => b.score - a.score).slice(0, topK);
 }
 
 /** Load real patient context (profile + documents) for the authenticated user. */
@@ -167,7 +286,7 @@ router.post('/analyze-history', authMiddleware, aiLimiter, async (req, res, next
 
     const facts = patientFacts(ctx.user, ctx.documents);
 
-    if (hasOpenAI() || hasHuggingFace()) {
+    if (hasGemini() || hasHuggingFace()) {
       try {
         const result = await llmChat([
           {
@@ -284,7 +403,7 @@ router.post('/recommend-insurance', authMiddleware, aiLimiter, async (req, res, 
     let summary = `Based on ${chronicCount} declared condition${chronicCount === 1 ? '' : 's'}${allergies?.length ? `, ${allergies.length} documented allerg${allergies.length === 1 ? 'y' : 'ies'}` : ''} and ${facts.documentCount} vaulted document${facts.documentCount === 1 ? '' : 's'}, these plans match your clinical risk profile.`;
     let source = 'heuristic';
 
-    if (hasOpenAI() || hasHuggingFace()) {
+    if (hasGemini() || hasHuggingFace()) {
       try {
         const llmRes = await llmChat([
           {
@@ -336,28 +455,41 @@ router.post('/chat', authMiddleware, aiLimiter, validate(chatChecks), async (req
           .slice(-12) // context window guard
       : [];
     const lastMessage = messages.length ? messages[messages.length - 1].content : '';
+    const focusDocId = req.body.documentId || null;
 
     const ctx = await loadPatientContext(req);
     const facts = ctx ? patientFacts(ctx.user, ctx.documents) : null;
+    const retrievedChunks = ctx?.documents?.length
+      ? await retrieveRelevantChunks(ctx.documents, lastMessage, focusDocId, 6)
+      : [];
 
-    if (hasOpenAI() || hasHuggingFace()) {
-      try {
-        const systemContent =
-          'You are MediSage, a calm, evidence-based clinical AI assistant. Use ONLY these verified patient facts; if information is missing, say so instead of guessing. Biomarker/medication values appear only for documents with verified extraction provenance (machine-read or human-corrected); documentCount minus verifiedDocumentCount were untrusted and excluded. Patient facts (JSON): ' +
-          JSON.stringify(facts || {}) +
-          ' Always include a short medical disclaimer when giving health guidance.';
-        const result = await llmChat([{ role: 'system', content: systemContent }, ...messages]);
-        if (result?.content) {
-          auditRecord({ action: 'ai_query', resourceType: 'ai', resourceId: null, req, userId: req.userId, meta: { kind: 'chat', source: result.source, channels: messages.length } });
-          return res.json({ reply: result.content, source: result.source });
-        }
-      } catch (err) {
-        console.warn('Chat LLM failed, using rule engine:', err.message);
+    if (hasGemini() || hasHuggingFace()) {
+      const ragContext = retrievedChunks.length
+        ? retrievedChunks
+            .map((c, i) => `[Source ${i + 1}: ${c.title} — excerpt ${c.chunkIndex}]\n${c.content}`)
+            .join('\n\n---\n\n')
+        : 'No readable document text was found yet.';
+
+      const systemContent =
+        'You are MediSage, an intelligent, versatile AI assistant that reads the user\'s uploaded documents accurately and answers any question clearly and concisely. ' +
+        'Prioritize exact facts from the retrieved document excerpts below and cite the document title when referencing them. ' +
+        'If the question is medical, add a short disclaimer. ' +
+        'Patient profile: ' + JSON.stringify(facts || {}) +
+        '\n\nRetrieved Document Excerpts:\n' + ragContext;
+
+      const result = await llmChat([{ role: 'system', content: systemContent }, ...messages]);
+      if (result?.content) {
+        auditRecord({ action: 'ai_query', resourceType: 'ai', resourceId: focusDocId, req, userId: req.userId, meta: { kind: 'chat', source: result.source, chunks: retrievedChunks.length } });
+        return res.json({ reply: result.content, source: result.source, sources: [...new Set(retrievedChunks.map((c) => c.title))] });
       }
     }
 
-    auditRecord({ action: 'ai_query', resourceType: 'ai', resourceId: null, req, userId: req.userId, meta: { kind: 'chat', channels: messages.length } });
-    return res.json({ reply: heuristicChat(lastMessage, facts), source: 'heuristic' });
+    auditRecord({ action: 'ai_query', resourceType: 'ai', resourceId: focusDocId, req, userId: req.userId, meta: { kind: 'chat', source: 'rag-local', chunks: retrievedChunks.length } });
+    return res.json({
+      reply: heuristicChat(lastMessage, facts, retrievedChunks),
+      source: 'rag-local',
+      sources: [...new Set(retrievedChunks.map((c) => c.title))],
+    });
   } catch (error) {
     next(error);
   }
@@ -400,8 +532,18 @@ function buildHeuristicAnalysis(facts) {
   return lines.join('\n');
 }
 
-function heuristicChat(lastMessage, facts) {
+function heuristicChat(lastMessage, facts, retrievedChunks = []) {
   const lower = String(lastMessage || '').toLowerCase();
+
+  // If we retrieved real passages from uploaded documents, answer directly from them!
+  if (retrievedChunks.length > 0) {
+    const top = retrievedChunks.slice(0, 3);
+    const uniqueTitles = [...new Set(top.map((c) => c.title))];
+    const passages = top
+      .map((c) => `**${c.title}**\n${c.content.slice(0, 520)}${c.content.length > 520 ? '…' : ''}`)
+      .join('\n\n');
+    return `From your uploaded document${uniqueTitles.length > 1 ? 's' : ''} (${uniqueTitles.join(', ')}):\n\n${passages}\n\n_(Tip: Add GEMINI_API_KEY or HF_TOKEN on the backend for full conversational LLM reasoning across these excerpts.)_`;
+  }
 
   const biomarkerByName = (re) => {
     if (!facts) return null;

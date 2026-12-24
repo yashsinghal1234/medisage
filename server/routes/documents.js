@@ -240,13 +240,15 @@ router.post('/upload', authMiddleware, upload.any(), handleMulterError, async (r
     // Provenance for downstream consumers (AI routes trust only honest
     // extraction paths, never the dev demo filename heuristics).
     let extractionSource = entitiesFromClient ? 'client-input' : '';
+    let autoExtractedText = '';
 
     // Autonomous extraction fallback for anything the client did not supply.
     // textContent (typed text or the .txt payload of the file) feeds the parser.
-    if ((parsedEntities.length === 0 || parsedBiomarkers.length === 0) && storedFile) {
+    if (storedFile) {
       try {
         const memHandle = memoryFileHandle(rawFile);
         const autoExtracted = await extractDocumentData(memHandle, req.body.textContent);
+        if (autoExtracted.extractedText) autoExtractedText = autoExtracted.extractedText;
         if (parsedEntities.length === 0) parsedEntities = autoExtracted.extractedEntities;
         if (parsedBiomarkers.length === 0) parsedBiomarkers = autoExtracted.biomarkers;
         if (!diagnosis && autoExtracted.diagnosis) req.body.diagnosis = autoExtracted.diagnosis;
@@ -284,8 +286,10 @@ router.post('/upload', authMiddleware, upload.any(), handleMulterError, async (r
       },
     };
 
+    const finalExtractedText = (req.body.textContent || autoExtractedText || '').slice(0, 120000);
+
     if (useMongoStore(req)) {
-      const document = new Document({ ...docData, metadata: { ...docData.metadata, extractedText: req.body.textContent || '' } });
+      const document = new Document({ ...docData, metadata: { ...docData.metadata, extractedText: finalExtractedText } });
       await document.save();
       const saved = document.toObject();
       auditRecord({ action: 'document_uploaded', resourceType: 'document', resourceId: saved._id, req, meta: { title: saved.title, type: saved.documentType, encrypted: true } });
@@ -302,7 +306,7 @@ router.post('/upload', authMiddleware, upload.any(), handleMulterError, async (r
       _id: 'doc-' + Date.now(),
       uploadDate: new Date().toISOString(),
       documentDate: (docData.documentDate || new Date()).toISOString(),
-      metadata: { ...docData.metadata, extractedText: req.body.textContent || '' },
+      metadata: { ...docData.metadata, extractedText: finalExtractedText },
     };
     docs.unshift(localDoc);
     writeLocalDocuments(docs);

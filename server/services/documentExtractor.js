@@ -397,14 +397,13 @@ async function extractDocumentData(file, textContent = '') {
 
   // 4. Optional LLM fallback (Hugging Face or OpenAI) when real text exists
   //    but regex missed clinical metadata or biomarkers.
-  const hasOpenAI = Boolean(config.OPENAI_API_KEY) && !/^your_/.test(config.OPENAI_API_KEY) && config.OPENAI_API_KEY.startsWith('sk-');
   const hasHF = Boolean(config.HF_TOKEN) && !/^your_/.test(config.HF_TOKEN) && config.HF_TOKEN.startsWith('hf_');
 
-  if (!nothingParsed && (hasOpenAI || hasHF) && (!detectedDoctor || !detectedHospital || !detectedDiagnosis || extractedEntities.length === 0)) {
+  if (!nothingParsed && hasHF && (!detectedDoctor || !detectedHospital || !detectedDiagnosis || extractedEntities.length === 0)) {
     try {
-      const endpoint = hasOpenAI ? 'https://api.openai.com/v1/chat/completions' : 'https://router.huggingface.co/v1/chat/completions';
-      const token = hasOpenAI ? config.OPENAI_API_KEY : config.HF_TOKEN;
-      const model = hasOpenAI ? 'gpt-4o-mini' : config.HF_MODEL;
+      const endpoint = 'https://router.huggingface.co/v1/chat/completions';
+      const token = config.HF_TOKEN;
+      const model = config.HF_MODEL;
       const llmRes = await axios.post(
         endpoint,
         {
@@ -469,6 +468,7 @@ async function extractDocumentData(file, textContent = '') {
     confidence: extractedEntities.length ? 0.994 : 0,
     source,
     sourceTextSnippet: rawText.substring(0, 300),
+    extractedText: String(rawText || '').slice(0, 120000),
   };
 }
 

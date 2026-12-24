@@ -242,9 +242,9 @@ export const aiService = {
     };
   },
 
-  async askChat(messages) {
+  async askChat(messages, documentId = null) {
     try {
-      const res = await api.post('/ai/chat', { messages });
+      const res = await api.post('/ai/chat', { messages, ...(documentId ? { documentId } : {}) });
       if (res.data && res.data.reply) return res.data.reply;
     } catch {
       // Smart local fallback using cached vault docs + user profile

@@ -295,10 +295,10 @@ export const DocumentProvenanceViewer = ({ isOpen, onClose, initialDocId }) => {
 
     try {
       const contextPrompt = `Regarding document "${doc.title}" (${doc.type}, ${doc.date}, Dr: ${doc.doctor}). Diagnosis: ${doc.diagnosis || 'none'}. Findings: ${doc.entities.map((en) => `${en.label}=${en.value} (${en.status})`).join('; ') || 'none'}. Question: ${q}`;
-      const reply = await aiService.askChat([
-        ...nextThread.slice(-4, -1),
-        { role: 'user', content: contextPrompt },
-      ]);
+      const reply = await aiService.askChat(
+        [...nextThread.slice(-8, -1), { role: 'user', content: q }],
+        doc.id
+      );
       setAiMessages([...nextThread, { role: 'assistant', content: reply }]);
     } catch {
       setAiMessages([

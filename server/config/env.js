@@ -51,7 +51,8 @@ const config = {
   // Set both explicitly in production; in dev a random admin is auto-seeded.
   ADMIN_SEED_EMAIL: (process.env.ADMIN_SEED_EMAIL || '').trim(),
   ADMIN_SEED_PASSWORD: (process.env.ADMIN_SEED_PASSWORD || '').trim(),
-  OPENAI_API_KEY: process.env.OPENAI_API_KEY || '',
+  GEMINI_API_KEY: (process.env.GEMINI_API_KEY || '').trim(),
+  GEMINI_MODEL: (process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim(),
   HF_TOKEN: (process.env.HF_TOKEN || process.env.HUGGINGFACE_API_KEY || '').trim(),
   HF_MODEL: (process.env.HF_MODEL || 'meta-llama/Llama-3.1-8B-Instruct').trim(),
   // Comma-separated whitelist. Dev defaults keep both common Vite ports working.
