@@ -254,7 +254,7 @@ export const AIInsights = () => {
         <div
           style={{
             backgroundColor: '#fbf8f2',
-            minHeight: 'calc(100dvh - 104px)',
+            minHeight: 'calc(100dvh - 80px)',
             display: 'flex',
             flexDirection: 'column',
             padding: '18px 18px calc(108px + env(safe-area-inset-bottom, 0px))',
@@ -595,7 +595,7 @@ export const AIInsights = () => {
           </div>
 
           {/* Suggestion Chips */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '14px', marginBottom: '12px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '36px', marginBottom: '12px' }}>
             {['Help me make a checklist', 'Find my insurance card'].map((p, i) => (
               <button
                 key={i}
