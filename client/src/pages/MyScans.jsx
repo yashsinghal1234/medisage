@@ -190,7 +190,7 @@ export const MyScans = () => {
           backgroundImage:
             'linear-gradient(to right, #ede8df 1px, transparent 1px), linear-gradient(to bottom, #ede8df 1px, transparent 1px)',
           backgroundSize: '28px 28px',
-          minHeight: '100vh',
+          minHeight: 'calc(100dvh - 84px)',
           padding: '22px 18px 26px',
           color: '#161616',
           fontFamily: 'var(--font-sans)',

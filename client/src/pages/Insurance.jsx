@@ -41,7 +41,7 @@ export const Insurance = () => {
         className="mobile-app-view"
         style={{
           backgroundColor: '#fbf8f2',
-          minHeight: '100vh',
+          minHeight: 'calc(100dvh - 84px)',
           padding: '22px 18px 26px',
           color: '#161616',
           fontFamily: 'var(--font-sans)',

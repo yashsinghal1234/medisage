@@ -4,7 +4,7 @@ import {
   Upload as UploadIcon, FileText, CheckCircle2, ShieldCheck, 
   Sparkles, Eye, ArrowRight, RefreshCw, Cpu, Layers, Tag,
   Crosshair, AlertCircle, FileCheck, Stethoscope, Droplets, Pill,
-  Check, FileUp, Scan, Clock, HelpCircle, ChevronDown, ChevronUp
+  Check, FileUp, Scan, Clock, HelpCircle, ChevronDown, ChevronUp, UploadCloud, Trash2, X
 } from 'lucide-react';
 import { VaultLayout } from '../components/VaultLayout';
 import { PillBadge, PrimaryButton } from '../components/PillBadge';
@@ -223,7 +223,247 @@ export const Upload = () => {
   };
 
   return (
-    <VaultLayout section="Clinical Vault" breadcrumb="Deposit Record">
+    <VaultLayout section="Clinical Vault" breadcrumb="Deposit Record" hideMobileTopbar>
+      {/* ================= MOBILE UPLOAD VIEW (<= 768px) ================= */}
+      <div
+        className="mobile-app-view"
+        style={{
+          backgroundColor: '#f7f7f7',
+          backgroundImage: 'linear-gradient(to right, #ededed 1px, transparent 1px)',
+          backgroundSize: '56px 100%',
+          minHeight: 'calc(100dvh - 84px)',
+          padding: '28px 18px 24px',
+          fontFamily: 'var(--font-sans)',
+          boxSizing: 'border-box',
+        }}
+      >
+        <div style={{ textAlign: 'center', marginBottom: '22px' }}>
+          <h1
+            style={{
+              fontFamily: 'var(--font-serif)',
+              fontSize: '30px',
+              fontWeight: 500,
+              color: '#111111',
+              margin: '0 0 6px',
+              letterSpacing: '-0.02em',
+            }}
+          >
+            Upload Files
+          </h1>
+          <p style={{ fontFamily: 'var(--font-sans)', fontSize: '13.5px', color: '#6b7280', margin: 0 }}>
+            Upload your medical records safely.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          {/* Main White Card */}
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '26px',
+              padding: '18px',
+              boxShadow: '0 10px 30px rgba(0, 0, 0, 0.05)',
+              marginBottom: '22px',
+            }}
+          >
+            {/* Dropzone */}
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              style={{
+                backgroundColor: '#f2f2f3',
+                borderRadius: '18px',
+                padding: '32px 18px',
+                textAlign: 'center',
+                cursor: 'pointer',
+                marginBottom: '16px',
+              }}
+            >
+              <div
+                style={{
+                  width: '50px',
+                  height: '50px',
+                  borderRadius: '14px',
+                  backgroundColor: '#ffffff',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: '14px',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+                }}
+              >
+                <UploadCloud size={22} color="#27272a" strokeWidth={1.8} />
+              </div>
+              <div style={{ fontSize: '14.5px', fontWeight: 700, color: '#111111', marginBottom: '4px' }}>
+                Drop your files here or browse
+              </div>
+              <div style={{ fontSize: '12.5px', color: '#71717a' }}>
+                PDF, JPG, PNG up to 25 MB
+              </div>
+            </div>
+
+            {/* File Row(s) */}
+            {file ? (
+              <div
+                style={{
+                  border: '1px solid #e4e4e7',
+                  borderRadius: '16px',
+                  padding: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div
+                    style={{
+                      width: '44px',
+                      height: '44px',
+                      borderRadius: '12px',
+                      backgroundColor: '#f4f4f5',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      color: '#52525b',
+                      flexShrink: 0,
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {(file.name.split('.').pop() || 'PDF').slice(0, 4)}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: '14px', fontWeight: 600, color: '#111111', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {file.name}
+                    </div>
+                    <div style={{ fontSize: '12.5px', color: '#71717a', marginTop: '2px' }}>
+                      {file.size >= 1024 * 1024
+                        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+                        : `${Math.max(1, Math.round(file.size / 1024))} KB`}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFile(null)}
+                    aria-label="Remove file"
+                    style={{ background: 'none', border: 'none', color: '#27272a', cursor: 'pointer', padding: '6px', display: 'flex' }}
+                  >
+                    {submitting ? <X size={18} /> : <Trash2 size={18} strokeWidth={1.7} />}
+                  </button>
+                </div>
+
+                {submitting && (
+                  <div style={{ marginTop: '10px', height: '4px', borderRadius: '999px', backgroundColor: '#e4e4e7', overflow: 'hidden' }}>
+                    <div style={{ width: '65%', height: '100%', backgroundColor: '#111111', borderRadius: '999px' }} />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div
+                style={{
+                  border: '1px solid #ececee',
+                  borderRadius: '16px',
+                  padding: '12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                }}
+              >
+                <div
+                  style={{
+                    width: '44px',
+                    height: '44px',
+                    borderRadius: '12px',
+                    backgroundColor: '#f4f4f5',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    color: '#71717a',
+                    flexShrink: 0,
+                  }}
+                >
+                  PDF
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#111111', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {formData.title || 'Select a medical record'}
+                  </div>
+                  <div style={{ fontSize: '12.5px', color: '#71717a', marginTop: '2px' }}>
+                    Ready to upload
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Quick record type selector */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '14px', justifyContent: 'center' }}>
+              {[
+                { id: 'lab-report', label: 'Lab report' },
+                { id: 'prescription', label: 'Prescription' },
+                { id: 'scan', label: 'Imaging' },
+                { id: 'discharge-summary', label: 'Visit note' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setFormData({ ...formData, documentType: t.id })}
+                  style={{
+                    border: formData.documentType === t.id ? '1px solid #111111' : '1px solid #e4e4e7',
+                    backgroundColor: formData.documentType === t.id ? '#111111' : '#ffffff',
+                    color: formData.documentType === t.id ? '#ffffff' : '#52525b',
+                    borderRadius: '999px',
+                    padding: '6px 12px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Bottom Back / Next Pill Buttons */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              style={{
+                height: '46px',
+                borderRadius: '999px',
+                border: '1px solid #e4e4e7',
+                backgroundColor: '#ffffff',
+                color: '#111111',
+                fontSize: '15px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Back
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              style={{
+                height: '46px',
+                borderRadius: '999px',
+                border: 'none',
+                backgroundColor: '#080808',
+                color: '#ffffff',
+                fontSize: '15px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                opacity: submitting ? 0.7 : 1,
+              }}
+            >
+              {submitting ? 'Uploading...' : 'Next'}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* ================= DESKTOP UPLOAD (> 768px) ================= */}
+      <div className="desktop-only-view">
       <main className="container" style={{ paddingTop: '28px', paddingBottom: '56px', maxWidth: '1140px' }}>
         {/* Header Title Section */}
         <div style={{ marginBottom: '24px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px' }}>
@@ -892,6 +1132,7 @@ export const Upload = () => {
           </div>
         </form>
       </main>
+      </div>
     </VaultLayout>
   );
 };
