@@ -289,11 +289,15 @@ export const MyScans = () => {
                   textAlign: 'left',
                   background: 'transparent',
                   border: 'none',
+                  borderRadius: '18px',
                   padding: '22px 0 0',
                   cursor: 'pointer',
                   fontFamily: 'var(--font-sans)',
+                  boxShadow: isSelected
+                    ? '0 0 0 2px #161616, 0 10px 22px rgba(0, 0, 0, 0.10)'
+                    : 'none',
                   transform: isSelected ? 'translateY(-2px)' : 'none',
-                  transition: 'transform 0.15s ease',
+                  transition: 'transform 0.15s ease, box-shadow 0.15s ease',
                 }}
               >
                 {/* Back folder tab + body */}
@@ -381,7 +385,7 @@ export const MyScans = () => {
                     flexDirection: 'column',
                     justifyContent: 'space-between',
                     boxShadow: isSelected
-                      ? '0 0 0 2px #161616, 0 8px 18px rgba(0, 0, 0, 0.08)'
+                      ? '0 6px 14px rgba(0, 0, 0, 0.06)'
                       : '0 4px 12px rgba(0, 0, 0, 0.05)',
                   }}
                 >
