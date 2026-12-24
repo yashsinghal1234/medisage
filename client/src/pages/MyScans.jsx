@@ -192,7 +192,7 @@ export const MyScans = () => {
             'linear-gradient(to right, #ede8df 1px, transparent 1px), linear-gradient(to bottom, #ede8df 1px, transparent 1px)',
           backgroundSize: '28px 28px',
           minHeight: '100dvh',
-          padding: '22px 18px calc(108px + env(safe-area-inset-bottom, 0px))',
+          padding: '22px 18px calc(88px + env(safe-area-inset-bottom, 0px))',
           color: '#161616',
           fontFamily: 'var(--font-sans)',
           boxSizing: 'border-box',

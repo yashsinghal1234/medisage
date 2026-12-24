@@ -254,10 +254,10 @@ export const AIInsights = () => {
         <div
           style={{
             backgroundColor: '#fbf8f2',
-            minHeight: 'calc(100dvh - 80px)',
+            minHeight: '100dvh',
             display: 'flex',
             flexDirection: 'column',
-            padding: '18px 18px calc(180px + env(safe-area-inset-bottom, 0px))',
+            padding: '18px 18px calc(146px + env(safe-area-inset-bottom, 0px))',
             color: '#161616',
             fontFamily: 'var(--font-sans)',
             boxSizing: 'border-box',
