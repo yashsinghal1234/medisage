@@ -638,7 +638,7 @@ export const AIInsights = () => {
               bottom: 'calc(80px + env(safe-area-inset-bottom, 0px))',
               zIndex: 90,
               padding: '8px 16px 6px',
-              background: 'linear-gradient(180deg, rgba(251,248,242,0) 0%, rgba(251,248,242,0.96) 28%, #fbf8f2 100%)',
+              background: 'transparent',
               boxSizing: 'border-box',
             }}
           >

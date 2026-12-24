@@ -303,7 +303,7 @@ export const VaultLayout = ({
           .mobile-bottom-dock { display: flex !important; }
           .vault-footer-wrap { display: none !important; }
           .vault-topbar { display: none !important; }
-          .vault-content-wrap { padding-bottom: 74px; background-color: #fbf8f2; }
+          .vault-content-wrap { padding-bottom: 0; background-color: transparent; }
         }
       `}</style>
     </div>
