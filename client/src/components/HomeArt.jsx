@@ -3,12 +3,12 @@ import stethoscope from '../assets/stethoscope.jpg';
 import padlock from '../assets/padlock.png';
 
 export const StethoscopeArt = () => (
-  <img className="lp-steth" src={stethoscope} width="400" height="420" alt="" loading="lazy" />
+  <img className="lp-steth" src={stethoscope} width="774" height="1012" alt="" decoding="async" />
 );
 
 export const PadlockArt = () => (
   <div className="lp-lock-wrap">
-    <img className="lp-lock" src={padlock} width="563" height="1024" alt="" loading="lazy" />
+    <img className="lp-lock" src={padlock} width="563" height="1024" alt="" decoding="async" />
     <div className="lp-india-badge" aria-label="India DPDP Privacy">
       <svg viewBox="0 0 100 112" width="100%" height="100%" role="img" aria-hidden="true">
         <path
