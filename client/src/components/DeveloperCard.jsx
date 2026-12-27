@@ -1,9 +1,8 @@
 import React from 'react';
 import { Github, Linkedin, Mail } from 'lucide-react';
+import devPhoto from '../assets/founder.jpeg';
 
-// Replace DEVELOPER_PHOTO with your imported portrait image when ready,
-// e.g. import devPhoto from '../assets/yash.jpg';
-const DEVELOPER_PHOTO = null;
+const DEVELOPER_PHOTO = devPhoto;
 
 export const DeveloperCard = () => {
   return (
