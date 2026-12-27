@@ -90,46 +90,57 @@ export const DeveloperCard = () => {
         <div className="dev-info">
           <div className="dev-eyebrow">Meet the builder</div>
           <h2 className="dev-heading">Yash Singhal</h2>
-          <div className="dev-role-badge">Sole Developer &amp; Founder · MediSage</div>
+          <div className="dev-role-badge">Sole Developer &amp; Founder · Open for Work</div>
 
           <p className="dev-para">
-            I designed, engineered, and shipped <strong>MediSage</strong> independently from
-            the ground up — turning scattered prescriptions, lab reports, and scans into one
-            private, AI-assisted health vault that works seamlessly on both phone and desktop.
-          </p>
-          <p className="dev-para">
-            Every layer — from the encrypted MongoDB GridFS document vault and passkey sign-in
-            to the Gemini document reader, HL7 FHIR health passport, and 1-click emergency ICE
-            card — is architected and maintained solo with patient privacy first.
+            I designed and built <strong>MediSage</strong> solo — end-to-end across UI, API,
+            encrypted storage, and AI. Want something built or looking to hire? Reach out
+            for <strong>freelance projects, collaborations, or full-time roles.</strong>
           </p>
 
-          <div className="dev-highlights">
-            <div className="dev-hl-card">
-              <span className="dev-hl-icon"><Code2 size={18} /></span>
-              <div>
-                <strong>Full-Stack</strong>
-                <span>React · Node · MongoDB</span>
-              </div>
-            </div>
-            <div className="dev-hl-card">
-              <span className="dev-hl-icon"><Sparkles size={18} /></span>
-              <div>
-                <strong>Clinical AI</strong>
-                <span>Gemini · Source Citation</span>
-              </div>
-            </div>
-            <div className="dev-hl-card">
-              <span className="dev-hl-icon"><ShieldCheck size={18} /></span>
-              <div>
-                <strong>Security First</strong>
-                <span>AES-256 · Passkeys · FHIR</span>
-              </div>
+          <div className="dev-work-block">
+            <div className="dev-work-label">More work</div>
+            <div className="dev-highlights">
+              <a
+                href="https://github.com/yashsinghal1234/medisage"
+                target="_blank"
+                rel="noreferrer"
+                className="dev-hl-card"
+              >
+                <div className="dev-hl-icon"><Sparkles size={18} /></div>
+                <div className="dev-hl-text">
+                  <strong>MediSage</strong>
+                  <p>AI health vault &amp; FHIR pass</p>
+                </div>
+              </a>
+              <a
+                href="https://github.com/yashsinghal1234?tab=repositories"
+                target="_blank"
+                rel="noreferrer"
+                className="dev-hl-card"
+              >
+                <div className="dev-hl-icon"><Code2 size={18} /></div>
+                <div className="dev-hl-text">
+                  <strong>More Projects</strong>
+                  <p>Explore GitHub repositories</p>
+                </div>
+              </a>
+              <a
+                href="mailto:singhalyash307@gmail.com?subject=Project%20or%20Hiring%20Inquiry"
+                className="dev-hl-card"
+              >
+                <div className="dev-hl-icon"><ShieldCheck size={18} /></div>
+                <div className="dev-hl-text">
+                  <strong>Hire / Build</strong>
+                  <p>Web apps, APIs &amp; AI tools</p>
+                </div>
+              </a>
             </div>
           </div>
 
           <div className="dev-cta-row">
             <a
-              href="https://github.com/yashsinghal1234/medisage"
+              href="https://github.com/yashsinghal1234"
               target="_blank"
               rel="noreferrer"
               className="dev-btn-dark"
@@ -148,11 +159,11 @@ export const DeveloperCard = () => {
               <span>LinkedIn</span>
             </a>
             <a
-              href="mailto:singhalyash307@gmail.com"
+              href="mailto:singhalyash307@gmail.com?subject=Project%20or%20Hiring%20Inquiry"
               className="dev-btn-light"
             >
               <Mail size={16} />
-              <span>Email me</span>
+              <span>Contact / Hire</span>
             </a>
           </div>
         </div>
@@ -323,50 +334,87 @@ export const DeveloperCard = () => {
           color: #070709;
           font-weight: 600;
         }
+        .dev-work-block {
+          margin: 22px 0 24px;
+        }
+        .dev-work-label {
+          font-size: 11.5px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: #6b7280;
+          margin-bottom: 10px;
+        }
         .dev-highlights {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 12px;
-          margin: 24px 0 26px;
         }
+        .lp .dev-hl-card,
         .dev-hl-card {
           background: #f5f7fb;
           border: 1px solid #e6ecf5;
           border-radius: 18px;
-          padding: 14px;
+          padding: 15px;
           display: flex;
           flex-direction: column;
-          gap: 8px;
+          align-items: flex-start;
+          gap: 10px;
+          text-decoration: none;
+          white-space: normal;
+          transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .lp .dev-hl-card:hover,
+        .dev-hl-card:hover {
+          transform: translateY(-2px);
+          border-color: #c6d7f5;
         }
         .dev-hl-icon {
-          width: 34px;
-          height: 34px;
-          border-radius: 10px;
+          width: 36px;
+          height: 36px;
+          border-radius: 11px;
           background: #ffffff;
           color: #1f3fe0;
-          display: inline-flex;
+          display: flex;
           align-items: center;
           justify-content: center;
+          flex-shrink: 0;
           box-shadow: 0 2px 6px rgba(20, 46, 173, 0.08);
         }
-        .dev-hl-card strong {
+        .dev-hl-text strong {
           display: block;
           font-size: 14px;
           font-weight: 700;
           color: #070709;
+          line-height: 1.25;
         }
-        .dev-hl-card span {
+        .dev-hl-text p {
           display: block;
           font-size: 12px;
           color: #606470;
-          margin-top: 2px;
+          line-height: 1.35;
+          margin: 3px 0 0;
         }
         .dev-cta-row {
           display: flex;
           flex-wrap: wrap;
           gap: 10px;
         }
-        .dev-btn-dark,
+        .lp .dev-btn-dark,
+        .dev-btn-dark {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          border-radius: 999px;
+          padding: 11px 22px;
+          font-size: 14px;
+          font-weight: 600;
+          text-decoration: none;
+          background: #070709;
+          color: #ffffff;
+          transition: transform 0.15s ease;
+        }
+        .lp .dev-btn-light,
         .dev-btn-light {
           display: inline-flex;
           align-items: center;
@@ -376,17 +424,13 @@ export const DeveloperCard = () => {
           font-size: 14px;
           font-weight: 600;
           text-decoration: none;
-          transition: transform 0.15s ease;
-        }
-        .dev-btn-dark {
-          background: #070709;
-          color: #ffffff;
-        }
-        .dev-btn-light {
           background: #ffffff;
           color: #070709;
           border: 1px solid #dce1ea;
+          transition: transform 0.15s ease;
         }
+        .lp .dev-btn-dark:hover,
+        .lp .dev-btn-light:hover,
         .dev-btn-dark:hover,
         .dev-btn-light:hover {
           transform: translateY(-2px);
