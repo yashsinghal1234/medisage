@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Github, Linkedin, Mail, ArrowUpRight, FileText } from 'lucide-react';
 import devPhoto from '../assets/founder.jpeg';
 
@@ -84,9 +85,6 @@ export const DeveloperCard = () => {
           <div className="dev-bottom-role">
             B.TECH CS · FULL-STACK &amp; AI
           </div>
-          <div className="dev-bottom-loc">
-            KIET Ghaziabad · Delhi NCR, India
-          </div>
         </div>
 
         {/* Right: Resume-Backed About, Experience, Other Work & Hire CTA */}
@@ -114,16 +112,14 @@ export const DeveloperCard = () => {
 
           {/* CTA Buttons */}
           <div className="dev-cta-row">
-            <a
-              href="/resume.pdf"
-              target="_blank"
-              rel="noreferrer"
+            <Link
+              to="/resume"
               className="dev-btn-dark"
             >
               <FileText size={16} />
               <span>Resume</span>
               <ArrowUpRight size={15} />
-            </a>
+            </Link>
             <a
               href="https://github.com/yashsinghal1234"
               target="_blank"

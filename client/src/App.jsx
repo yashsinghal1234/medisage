@@ -40,6 +40,7 @@ import { Timeline } from './pages/Timeline';
 import { Profile } from './pages/Profile';
 import { MyScans } from './pages/MyScans';
 import { PrivacyPolicy, TermsPage, SecurityPage } from './pages/LegalPage';
+import { ResumePage } from './pages/ResumePage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { applyLanguage, getStoredLanguage } from './utils/i18n';
 
@@ -105,6 +106,7 @@ export function App() {
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/security" element={<SecurityPage />} />
+          <Route path="/resume" element={<ResumePage />} />
 
           {/* Protected Health Vault Routes */}
           <Route
