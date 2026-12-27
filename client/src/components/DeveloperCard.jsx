@@ -1,31 +1,8 @@
 import React from 'react';
-import { Github, Linkedin, Mail, ArrowUpRight, ShieldCheck, Cpu, Activity, Building2, Briefcase, Award } from 'lucide-react';
+import { Github, Linkedin, Mail, ArrowUpRight, FileText } from 'lucide-react';
 import devPhoto from '../assets/founder.jpeg';
 
 const DEVELOPER_PHOTO = devPhoto;
-
-const projects = [
-  {
-    name: 'PhishShield-X',
-    desc: 'Multimodal AI phishing detection — 94.41% QR accuracy & 0.0236 ECE.',
-    icon: ShieldCheck,
-    href: 'https://github.com/yashsinghal1234',
-  },
-  {
-    name: 'Aptix',
-    desc: 'Live proctoring platform — 1,000+ concurrent users at sub-800ms p95.',
-    icon: Activity,
-    href: 'https://github.com/yashsinghal1234',
-  },
-  {
-    name: 'Sanrachna',
-    desc: 'AI construction intelligence with Groq + RAG Copilot & cost ML.',
-    icon: Building2,
-    href: 'https://github.com/yashsinghal1234',
-  },
-];
-
-const skills = ['React 19', 'Next.js', 'Node.js', 'MongoDB', 'PostgreSQL', 'Redis', 'Docker', 'AWS', 'LLM / RAG'];
 
 export const DeveloperCard = () => {
   return (
@@ -119,57 +96,42 @@ export const DeveloperCard = () => {
           <div className="dev-role-badge">Sole Developer &amp; Founder · Open to Internships, Freelance &amp; Hiring</div>
 
           <p className="dev-para">
-            Full-Stack MERN Developer &amp; DevOps Enthusiast (B.Tech CS 2028, <strong>CGPA 8.48/10</strong>).
-            I built <strong>MediSage</strong> solo from UI to encrypted storage, AI &amp; FHIR.
-            Need something built, or hiring for an <strong>internship or full-time role</strong>? Let&apos;s connect.
+            Full-Stack MERN Developer &amp; DevOps Enthusiast (B.Tech CS 2028, <strong>CGPA 8.48/10</strong>)
+            and <strong>Web Lead at KTS, KIET</strong>. I built <strong>MediSage</strong> solo from UI
+            to encrypted storage, AI &amp; FHIR — along with other projects including{' '}
+            <strong>PhishShield-X</strong> (AI phishing detection), <strong>Aptix</strong> (live
+            proctoring for 1,000+ users), and <strong>Sanrachna</strong> (AI construction platform).
           </p>
-
-          {/* Compact Resume Experience + Achievement Strip */}
-          <div className="dev-exp-list">
-            <div className="dev-exp-item">
-              <Briefcase size={15} />
-              <span><strong>Web Lead</strong> · KTS, KIET</span>
-            </div>
-            <div className="dev-exp-item">
-              <Award size={15} />
-              <span><strong>576+ DSA</strong> solved (CodeChef 3★, LeetCode 1468) · <strong>GSSoC 2026</strong> · Industry Certification Distinction</span>
-            </div>
-          </div>
-
-          {/* 4 Real Projects from Resume */}
-          <div className="dev-work-block">
-            <div className="dev-work-label">Selected work</div>
-            <div className="dev-highlights">
-              {projects.map(({ name, desc, icon: Icon, href }) => (
-                <a key={name} href={href} target="_blank" rel="noreferrer" className="dev-hl-card">
-                  <div className="dev-hl-icon"><Icon size={17} /></div>
-                  <div className="dev-hl-text">
-                    <strong>{name}</strong>
-                    <p>{desc}</p>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Core Stack Pills */}
-          <div className="dev-skills">
-            {skills.map((s) => (
-              <span key={s} className="dev-skill-pill">{s}</span>
-            ))}
-          </div>
+          <p className="dev-para">
+            Solved <strong>576+ DSA</strong> problems (CodeChef 3★, LeetCode 1468) and contributed
+            to <strong>GSSoC 2026</strong>. Core stack: React 19, Next.js, Node.js, MongoDB,
+            PostgreSQL, Redis, Docker, AWS, and LLM/RAG apps.
+          </p>
+          <p className="dev-para">
+            Need something built, or hiring for an <strong>internship, freelance project, or
+            full-time role</strong>? Feel free to reach out.
+          </p>
 
           {/* CTA Buttons */}
           <div className="dev-cta-row">
             <a
-              href="https://github.com/yashsinghal1234"
+              href="/resume.pdf"
               target="_blank"
               rel="noreferrer"
               className="dev-btn-dark"
             >
+              <FileText size={16} />
+              <span>Resume</span>
+              <ArrowUpRight size={15} />
+            </a>
+            <a
+              href="https://github.com/yashsinghal1234"
+              target="_blank"
+              rel="noreferrer"
+              className="dev-btn-light"
+            >
               <Github size={16} />
               <span>GitHub</span>
-              <ArrowUpRight size={15} />
             </a>
             <a
               href="https://linkedin.com"
