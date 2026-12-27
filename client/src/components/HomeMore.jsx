@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Bell, FileDown, Languages, QrCode, Users, ScanText, ArrowRight, Lock, KeyRound, Cookie, Github, Linkedin, Mail, ShieldPlus, Check } from 'lucide-react';
 import { Logo } from './Logo';
 import { StethoscopeArt, PadlockArt } from './HomeArt';
+import { DeveloperCard } from './DeveloperCard';
 
 const terms = [
   ['HbA1c', 'Reflects your average blood sugar over roughly the past three months.'],
@@ -109,6 +110,7 @@ export const HomeMore = () => {
           ))}
         </div>
       </section>
+      <DeveloperCard />
     </>
   );
 };
@@ -173,6 +175,7 @@ export const HomeFooter = () => {
               <a href="#records">Your records</a>
               <a href="#family">Family</a>
               <a href="#safety">Safety</a>
+              <a href="#developer">Developer</a>
             </div>
             <div className="ms-foot-col">
               <span className="ms-foot-col-head">MediSage</span>
