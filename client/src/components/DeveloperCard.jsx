@@ -1,8 +1,37 @@
 import React from 'react';
-import { Github, Linkedin, Mail, ArrowUpRight, ShieldCheck, Sparkles, Code2 } from 'lucide-react';
+import { Github, Linkedin, Mail, ArrowUpRight, ShieldCheck, Cpu, Activity, Building2, Briefcase, Award } from 'lucide-react';
 import devPhoto from '../assets/founder.jpeg';
 
 const DEVELOPER_PHOTO = devPhoto;
+
+const projects = [
+  {
+    name: 'PhishShield-X',
+    desc: 'Multimodal AI phishing detection — 94.41% QR accuracy & 0.0236 ECE.',
+    icon: ShieldCheck,
+    href: 'https://github.com/yashsinghal1234',
+  },
+  {
+    name: 'Aptix',
+    desc: 'Live proctoring platform — 1,000+ concurrent users at sub-800ms p95.',
+    icon: Activity,
+    href: 'https://github.com/yashsinghal1234',
+  },
+  {
+    name: 'Sanrachna',
+    desc: 'AI construction intelligence with Groq + RAG Copilot & cost ML.',
+    icon: Building2,
+    href: 'https://github.com/yashsinghal1234',
+  },
+  {
+    name: 'MediSage',
+    desc: 'Clinical OCR, encrypted vault, Gemini AI & HL7 FHIR R4.',
+    icon: Cpu,
+    href: 'https://github.com/yashsinghal1234/medisage',
+  },
+];
+
+const skills = ['React 19', 'Next.js', 'Node.js', 'MongoDB', 'PostgreSQL', 'Redis', 'Docker', 'AWS', 'LLM / RAG'];
 
 export const DeveloperCard = () => {
   return (
@@ -82,62 +111,61 @@ export const DeveloperCard = () => {
           </div>
 
           <div className="dev-bottom-role">
-            FOUNDER · FULL-STACK &amp; AI
+            B.TECH CS · FULL-STACK &amp; AI
+          </div>
+          <div className="dev-bottom-loc">
+            KIET Ghaziabad · Delhi NCR, India
           </div>
         </div>
 
-        {/* Right: Editorial About & Links Column */}
+        {/* Right: Resume-Backed About, Experience, Other Work & Hire CTA */}
         <div className="dev-info">
           <div className="dev-eyebrow">Meet the builder</div>
           <h2 className="dev-heading">Yash Singhal</h2>
-          <div className="dev-role-badge">Sole Developer &amp; Founder · Open for Work</div>
+          <div className="dev-role-badge">Sole Developer &amp; Founder · Open to Internships, Freelance &amp; Hiring</div>
 
           <p className="dev-para">
-            I designed and built <strong>MediSage</strong> solo — end-to-end across UI, API,
-            encrypted storage, and AI. Want something built or looking to hire? Reach out
-            for <strong>freelance projects, collaborations, or full-time roles.</strong>
+            Full-Stack MERN Developer &amp; DevOps Enthusiast (B.Tech CS 2028, <strong>CGPA 8.48/10</strong>).
+            I built <strong>MediSage</strong> solo from UI to encrypted storage, AI &amp; FHIR.
+            Need something built, or hiring for an <strong>internship or full-time role</strong>? Let&apos;s connect.
           </p>
 
-          <div className="dev-work-block">
-            <div className="dev-work-label">More work</div>
-            <div className="dev-highlights">
-              <a
-                href="https://github.com/yashsinghal1234/medisage"
-                target="_blank"
-                rel="noreferrer"
-                className="dev-hl-card"
-              >
-                <div className="dev-hl-icon"><Sparkles size={18} /></div>
-                <div className="dev-hl-text">
-                  <strong>MediSage</strong>
-                  <p>AI health vault &amp; FHIR pass</p>
-                </div>
-              </a>
-              <a
-                href="https://github.com/yashsinghal1234?tab=repositories"
-                target="_blank"
-                rel="noreferrer"
-                className="dev-hl-card"
-              >
-                <div className="dev-hl-icon"><Code2 size={18} /></div>
-                <div className="dev-hl-text">
-                  <strong>More Projects</strong>
-                  <p>Explore GitHub repositories</p>
-                </div>
-              </a>
-              <a
-                href="mailto:singhalyash307@gmail.com?subject=Project%20or%20Hiring%20Inquiry"
-                className="dev-hl-card"
-              >
-                <div className="dev-hl-icon"><ShieldCheck size={18} /></div>
-                <div className="dev-hl-text">
-                  <strong>Hire / Build</strong>
-                  <p>Web apps, APIs &amp; AI tools</p>
-                </div>
-              </a>
+          {/* Compact Resume Experience + Achievement Strip */}
+          <div className="dev-exp-list">
+            <div className="dev-exp-item">
+              <Briefcase size={15} />
+              <span><strong>Web Lead</strong> · KTS, KIET &nbsp;|&nbsp; <strong>GenAI Intern</strong> · Google Cloud &nbsp;|&nbsp; <strong>Frontend Intern</strong> · IBM SkillsBuild</span>
+            </div>
+            <div className="dev-exp-item">
+              <Award size={15} />
+              <span><strong>576+ DSA</strong> solved (CodeChef 3★, LeetCode 1468) · <strong>GSSoC 2026</strong> · Industry Certification Distinction</span>
             </div>
           </div>
 
+          {/* 4 Real Projects from Resume */}
+          <div className="dev-work-block">
+            <div className="dev-work-label">Selected work</div>
+            <div className="dev-highlights">
+              {projects.map(({ name, desc, icon: Icon, href }) => (
+                <a key={name} href={href} target="_blank" rel="noreferrer" className="dev-hl-card">
+                  <div className="dev-hl-icon"><Icon size={17} /></div>
+                  <div className="dev-hl-text">
+                    <strong>{name}</strong>
+                    <p>{desc}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Core Stack Pills */}
+          <div className="dev-skills">
+            {skills.map((s) => (
+              <span key={s} className="dev-skill-pill">{s}</span>
+            ))}
+          </div>
+
+          {/* CTA Buttons */}
           <div className="dev-cta-row">
             <a
               href="https://github.com/yashsinghal1234"
@@ -159,7 +187,7 @@ export const DeveloperCard = () => {
               <span>LinkedIn</span>
             </a>
             <a
-              href="mailto:singhalyash307@gmail.com?subject=Project%20or%20Hiring%20Inquiry"
+              href="mailto:singhalyash307@gmail.com?subject=Internship%20%2F%20Project%20%2F%20Hiring%20Inquiry"
               className="dev-btn-light"
             >
               <Mail size={16} />
@@ -171,15 +199,15 @@ export const DeveloperCard = () => {
 
       <style>{`
         .dev-wrap-sec {
-          max-width: 1120px;
+          max-width: 1160px;
           margin: 0 auto;
           padding: 96px 24px 12px;
           box-sizing: border-box;
         }
         .dev-layout {
           display: grid;
-          grid-template-columns: 420px 1fr;
-          gap: 56px;
+          grid-template-columns: 400px 1fr;
+          gap: 52px;
           align-items: center;
         }
         .dev-stage {
@@ -187,7 +215,7 @@ export const DeveloperCard = () => {
           width: 100%;
           background: linear-gradient(155deg, #1b36c9 0%, #2445df 55%, #1655d6 100%);
           border-radius: 34px;
-          padding: 52px 34px 28px;
+          padding: 52px 32px 26px;
           box-sizing: border-box;
           display: flex;
           flex-direction: column;
@@ -283,16 +311,24 @@ export const DeveloperCard = () => {
         }
         .dev-bottom-role {
           margin-top: 18px;
-          font-size: 17px;
+          font-size: 16.5px;
           font-weight: 800;
           letter-spacing: -0.01em;
           color: #f4f6ff;
           text-transform: uppercase;
           text-align: center;
         }
+        .dev-bottom-loc {
+          margin-top: 4px;
+          font-size: 12.5px;
+          font-weight: 500;
+          color: rgba(231, 242, 254, 0.8);
+          text-align: center;
+        }
         .dev-info {
           font-family: 'Open Runde', var(--font-sans);
           text-align: left;
+          min-width: 0;
         }
         .dev-eyebrow {
           font-family: 'Caveat', cursive;
@@ -316,50 +352,75 @@ export const DeveloperCard = () => {
           align-items: center;
           background: #e7f2fe;
           color: #1555c2;
-          font-size: 13px;
+          font-size: 12.5px;
           font-weight: 700;
           padding: 6px 14px;
           border-radius: 999px;
-          margin-bottom: 20px;
+          margin-bottom: 16px;
         }
         .dev-para {
           font-family: 'Open Runde', var(--font-sans) !important;
-          font-size: 16px;
-          line-height: 1.62;
+          font-size: 15.5px;
+          line-height: 1.6;
           color: #525663;
-          margin: 0 0 14px;
-          max-width: 540px;
+          margin: 0 0 16px;
         }
         .dev-para strong {
           color: #070709;
           font-weight: 600;
         }
+        .dev-exp-list {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          margin-bottom: 20px;
+          padding: 13px 15px;
+          background: #f5f7fb;
+          border: 1px solid #e6ecf5;
+          border-radius: 16px;
+        }
+        .dev-exp-item {
+          display: flex;
+          align-items: flex-start;
+          gap: 9px;
+          font-size: 13px;
+          line-height: 1.45;
+          color: #4b5563;
+        }
+        .dev-exp-item svg {
+          color: #1f3fe0;
+          flex-shrink: 0;
+          margin-top: 2px;
+        }
+        .dev-exp-item strong {
+          color: #070709;
+          font-weight: 600;
+        }
         .dev-work-block {
-          margin: 22px 0 24px;
+          margin: 0 0 18px;
         }
         .dev-work-label {
-          font-size: 11.5px;
+          font-size: 11px;
           font-weight: 700;
           letter-spacing: 0.1em;
           text-transform: uppercase;
           color: #6b7280;
-          margin-bottom: 10px;
+          margin-bottom: 9px;
         }
         .dev-highlights {
           display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 12px;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
         }
         .lp .dev-hl-card,
         .dev-hl-card {
-          background: #f5f7fb;
+          background: #f8fafd;
           border: 1px solid #e6ecf5;
-          border-radius: 18px;
-          padding: 15px;
+          border-radius: 16px;
+          padding: 12px 14px;
           display: flex;
-          flex-direction: column;
           align-items: flex-start;
-          gap: 10px;
+          gap: 11px;
           text-decoration: none;
           white-space: normal;
           transition: transform 0.15s ease, border-color 0.15s ease;
@@ -367,23 +428,22 @@ export const DeveloperCard = () => {
         .lp .dev-hl-card:hover,
         .dev-hl-card:hover {
           transform: translateY(-2px);
-          border-color: #c6d7f5;
+          border-color: #c2d4f5;
         }
         .dev-hl-icon {
-          width: 36px;
-          height: 36px;
-          border-radius: 11px;
-          background: #ffffff;
+          width: 34px;
+          height: 34px;
+          border-radius: 10px;
+          background: #e7f2fe;
           color: #1f3fe0;
           display: flex;
           align-items: center;
           justify-content: center;
           flex-shrink: 0;
-          box-shadow: 0 2px 6px rgba(20, 46, 173, 0.08);
         }
         .dev-hl-text strong {
           display: block;
-          font-size: 14px;
+          font-size: 13.5px;
           font-weight: 700;
           color: #070709;
           line-height: 1.25;
@@ -393,7 +453,21 @@ export const DeveloperCard = () => {
           font-size: 12px;
           color: #606470;
           line-height: 1.35;
-          margin: 3px 0 0;
+          margin: 2px 0 0;
+        }
+        .dev-skills {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-bottom: 20px;
+        }
+        .dev-skill-pill {
+          background: #f1f3f7;
+          color: #374151;
+          font-size: 12px;
+          font-weight: 600;
+          padding: 5px 11px;
+          border-radius: 999px;
         }
         .dev-cta-row {
           display: flex;
@@ -435,15 +509,16 @@ export const DeveloperCard = () => {
         .dev-btn-light:hover {
           transform: translateY(-2px);
         }
-        @media (max-width: 880px) {
+        @media (max-width: 900px) {
           .dev-wrap-sec { padding: 72px 16px 8px; }
           .dev-layout { grid-template-columns: 1fr; gap: 36px; justify-items: center; }
-          .dev-stage { max-width: 420px; padding: 48px 24px 26px; border-radius: 28px; }
+          .dev-stage { max-width: 400px; padding: 48px 24px 26px; border-radius: 28px; }
           .dev-info { text-align: center; display: flex; flex-direction: column; align-items: center; }
           .dev-heading { text-align: center !important; }
-          .dev-highlights { grid-template-columns: 1fr; width: 100%; max-width: 380px; text-align: left; }
-          .dev-hl-card { flex-direction: row; align-items: center; }
-          .dev-cta-row { justify-content: center; }
+          .dev-exp-list { text-align: left; width: 100%; box-sizing: border-box; }
+          .dev-work-block { width: 100%; text-align: left; }
+          .dev-highlights { grid-template-columns: 1fr; }
+          .dev-skills, .dev-cta-row { justify-content: center; }
         }
       `}</style>
     </section>
