@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, FileDown, Languages, QrCode, Users, ScanText, ArrowRight, Lock, KeyRound, Cookie } from 'lucide-react';
+import { Bell, FileDown, Languages, QrCode, Users, ScanText, ArrowRight, Lock, KeyRound, Cookie, Github, Linkedin, Mail, ShieldPlus, Check } from 'lucide-react';
 import { Logo } from './Logo';
 import { StethoscopeArt, PadlockArt } from './HomeArt';
 
@@ -113,14 +113,112 @@ export const HomeMore = () => {
   );
 };
 
-export const HomeFooter = () => (
-  <footer className="lp-footer">
-    <Link to="/" aria-label="MediSage home"><Logo /></Link>
-    <div><b>Home page</b><a href="#how">How it works</a><a href="#features">Features</a><a href="#records">Your records</a><a href="#family">Family</a><a href="#safety">Safety</a><a href="#devices">Devices</a></div>
-    <div><b>Account</b><Link to="/register">Sign up</Link><Link to="/login">Login</Link></div>
-    <div><b>Project</b><a href="https://github.com/yashsinghal1234/medisage" target="_blank" rel="noreferrer">GitHub</a></div>
-    <div><b>Legal</b><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of use</a></div>
-    <p>© {new Date().getFullYear()} MediSage</p>
-    <p>Not a substitute for advice from a doctor.</p>
-  </footer>
-);
+export const HomeFooter = () => {
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (!email.trim() || !email.includes('@')) return;
+    setSubscribed(true);
+    setEmail('');
+  };
+
+  return (
+    <footer className="ms-foot-wrap">
+      <div className="ms-foot-grid">
+        {/* Left Blue Brand Card */}
+        <div className="ms-foot-brand">
+          <Link to="/" aria-label="MediSage home" className="ms-foot-logo">
+            <Logo />
+          </Link>
+
+          <div className="ms-foot-brand-bottom">
+            <p className="ms-foot-tagline">
+              Your health records,<br />
+              <span>powered by AI.</span>
+            </p>
+            <div className="ms-foot-social-row">
+              <span className="ms-foot-hand">Stay in touch!</span>
+              <div className="ms-foot-socials">
+                <a href="mailto:hello@medisage.health" aria-label="Email MediSage">
+                  <Mail size={16} />
+                </a>
+                <a href="https://linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+                  <Linkedin size={16} />
+                </a>
+                <a href="https://github.com/yashsinghal1234/medisage" target="_blank" rel="noreferrer" aria-label="GitHub">
+                  <Github size={16} />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Light Gray Links + Newsletter Card */}
+        <div className="ms-foot-panel">
+          {/* Floating Glossy Blue App Icon Tile */}
+          <div className="ms-foot-badge-wrap" aria-hidden="true">
+            <div className="ms-foot-badge">
+              <ShieldPlus size={36} strokeWidth={2.2} color="#ffffff" />
+            </div>
+            <span className="ms-foot-badge-note">Feeling healthy?</span>
+          </div>
+
+          <div className="ms-foot-cols">
+            <div className="ms-foot-col">
+              <span className="ms-foot-col-head">Navigation</span>
+              <a href="#how">How it works</a>
+              <a href="#features">Features</a>
+              <a href="#records">Your records</a>
+              <a href="#family">Family</a>
+              <a href="#safety">Safety</a>
+            </div>
+            <div className="ms-foot-col">
+              <span className="ms-foot-col-head">MediSage</span>
+              <Link to="/register">Sign up</Link>
+              <Link to="/login">Login</Link>
+              <a href="#terms">Terms and Condition</a>
+              <a href="#privacy">Privacy Policy</a>
+            </div>
+          </div>
+
+          <div className="ms-foot-bottom">
+            <div className="ms-foot-copy">
+              © {new Date().getFullYear()} MediSage. All rights reserved.
+              <br />
+              <span>Not a substitute for advice from a doctor.</span>
+            </div>
+
+            <div className="ms-foot-news">
+              <div className="ms-foot-news-title">
+                <span>Health moves fast.</span>
+                <strong>Stay ahead with MediSage.</strong>
+              </div>
+              {subscribed ? (
+                <div className="ms-foot-sub-ok">
+                  <Check size={15} /> Subscribed! We&apos;ll keep you posted.
+                </div>
+              ) : (
+                <form className="ms-foot-form" onSubmit={handleSubscribe}>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter email address"
+                    aria-label="Email address"
+                  />
+                  <button type="submit">Subscribe</button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Giant Faded Watermark Wordmark */}
+      <div className="ms-foot-watermark" aria-hidden="true">MediSage</div>
+    </footer>
+  );
+};
