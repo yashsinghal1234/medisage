@@ -23,12 +23,6 @@ const projects = [
     icon: Building2,
     href: 'https://github.com/yashsinghal1234',
   },
-  {
-    name: 'MediSage',
-    desc: 'Clinical OCR, encrypted vault, Gemini AI & HL7 FHIR R4.',
-    icon: Cpu,
-    href: 'https://github.com/yashsinghal1234/medisage',
-  },
 ];
 
 const skills = ['React 19', 'Next.js', 'Node.js', 'MongoDB', 'PostgreSQL', 'Redis', 'Docker', 'AWS', 'LLM / RAG'];
@@ -134,7 +128,7 @@ export const DeveloperCard = () => {
           <div className="dev-exp-list">
             <div className="dev-exp-item">
               <Briefcase size={15} />
-              <span><strong>Web Lead</strong> · KTS, KIET &nbsp;|&nbsp; <strong>GenAI Intern</strong> · Google Cloud &nbsp;|&nbsp; <strong>Frontend Intern</strong> · IBM SkillsBuild</span>
+              <span><strong>Web Lead</strong> · KTS, KIET</span>
             </div>
             <div className="dev-exp-item">
               <Award size={15} />
@@ -409,7 +403,7 @@ export const DeveloperCard = () => {
         }
         .dev-highlights {
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 10px;
         }
         .lp .dev-hl-card,
