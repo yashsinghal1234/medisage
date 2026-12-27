@@ -61,7 +61,7 @@ export const DeveloperCard = () => {
           <div className="dev-polaroid">
             <div className="dev-photo-box">
               <div className="dev-ms-mark" aria-hidden="true">
-                <span className="dev-ms-m">M</span>
+                <span className="dev-ms-m">Y</span>
                 <span className="dev-ms-s">S</span>
               </div>
 
