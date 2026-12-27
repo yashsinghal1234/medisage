@@ -261,7 +261,7 @@ export const Home = () => {
       .lp-phone { width:160px; height:300px; }
       .lp-laptop { width:440px; height:280px; border-radius:18px; }
       .lp-tablet { width:220px; height:290px; }
-      .ms-foot-wrap { width:100%; max-width:none; margin:72px auto 0; padding:38px 24px 0; position:relative; overflow-x:clip; overflow-y:visible; box-sizing:border-box; }
+      .ms-foot-wrap { width:100%; max-width:none; margin:72px auto 0; padding:38px clamp(20px, 4vw, 64px) 0; position:relative; overflow-x:clip; overflow-y:visible; box-sizing:border-box; }
       .ms-foot-grid { display:grid; grid-template-columns:minmax(320px, 30%) 1fr; gap:18px; position:relative; z-index:2; }
       .ms-foot-brand { background:linear-gradient(155deg,#08287c 0%,#1555c2 52%,#3a95f0 100%); border-radius:22px; padding:26px 26px 24px; color:#fff; display:flex; flex-direction:column; justify-content:space-between; min-height:330px; box-sizing:border-box; }
       .ms-foot-logo { display:inline-flex; filter:brightness(0) invert(1); align-self:flex-start; }
